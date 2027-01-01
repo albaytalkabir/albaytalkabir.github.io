@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://al-bayt-al-kabir-signal.fayzy856.workers.dev wss://al-bayt-al-kabir-signal.fayzy856.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>البيت الكبير — عاداتنا السودانية لسه معانا</title>
 <link rel="icon" id="appFavicon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%20100%20100%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20role%3D%22img%22%20aria-label%3D%22%D8%A7%D9%84%D8%A8%D9%8A%D8%AA%20%D8%A7%D9%84%D9%83%D8%A8%D9%8A%D8%B1%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2222%22%20fill%3D%22%23075B50%22%2F%3E%3Cpath%20d%3D%22M30%2070%20L27%2087%20L50%2074%20Z%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Crect%20x%3D%2227%22%20y%3D%2236%22%20width%3D%2246%22%20height%3D%2241%22%20rx%3D%2213%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpath%20d%3D%22M50%208%20Q84%2032%2088%2040%20H12%20Q16%2032%2050%208%20Z%22%20fill%3D%22%23C5A46D%22%2F%3E%3Crect%20x%3D%2233%22%20y%3D%2245%22%20width%3D%2234%22%20height%3D%2226%22%20fill%3D%22%23075B50%22%2F%3E%3Crect%20x%3D%2235.5%22%20y%3D%2247.5%22%20width%3D%2229%22%20height%3D%227.0%22%20fill%3D%22%23D21034%22%2F%3E%3Crect%20x%3D%2235.5%22%20y%3D%2254.5%22%20width%3D%2229%22%20height%3D%227.0%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Crect%20x%3D%2235.5%22%20y%3D%2261.5%22%20width%3D%2229%22%20height%3D%227.0%22%20fill%3D%22%23111111%22%2F%3E%3Cpath%20d%3D%22M35.5%2047.5%20L50.0%2058.0%20L35.5%2068.5%20Z%22%20fill%3D%22%23007229%22%2F%3E%3C%2Fsvg%3E">
@@ -798,19 +799,19 @@ input[type=checkbox]{accent-color:#075B50;width:20px;height:20px}::-webkit-scrol
     </div>
     <input id="welcomeName" placeholder="اسمك" maxlength="40" autocomplete="name">
     <div style="height:12px"></div>
-    <input id="welcomePin" type="password" inputmode="numeric" placeholder="الرقم السري (اختياري)" autocomplete="new-password">
+    <input id="welcomePin" type="password" inputmode="numeric" placeholder="الرقم السري — 6 أرقام على الأقل (اختياري)" autocomplete="new-password">
     <div style="height:18px"></div>
     <button class="primary" id="welcomeGo" style="width:100%;padding:15px;font-size:17px">ابدأ</button>
     <div style="text-align:center;margin-top:22px">
-      <button id="welcomeSecurityLink" style="background:none;border:none;color:var(--muted,#8fa3b8);text-decoration:underline;font-size:14px;cursor:pointer;padding:6px">الصلاحيات والأمان</button>
+      <button id="welcomeSecurityLink" style="background:none;border:none;color:var(--muted,#8fa3b8);text-decoration:underline;font-size:14px;cursor:pointer;padding:6px">الخصوصية والأمان</button>
     </div>
    </div>
   </main>
 </section>
 
-<!-- الصلاحيات والأمان -->
+<!-- الخصوصية والأمان -->
 <section id="viewSecurity" class="view">
-  <header><button class="fixed" id="securityBack" aria-label="رجوع"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><h1>الصلاحيات والأمان</h1></header>
+  <header><button class="fixed" id="securityBack" aria-label="رجوع"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><h1>الخصوصية والأمان</h1></header>
   <main class="pad"><div class="card" id="securityBody"></div></main>
 </section>
 
@@ -1309,7 +1310,7 @@ input[type=checkbox]{accent-color:#075B50;width:20px;height:20px}::-webkit-scrol
       <p class="muted" id="pinState"></p>
       <input id="pinCurrent" type="password" inputmode="numeric" placeholder="الرقم الحالي (لو في)" autocomplete="current-password">
       <div style="height:8px"></div>
-      <input id="pinNew" type="password" inputmode="numeric" placeholder="الرقم الجديد" autocomplete="new-password">
+      <input id="pinNew" type="password" inputmode="numeric" placeholder="الرقم الجديد — 6 أرقام على الأقل" autocomplete="new-password">
       <div style="height:8px"></div>
       <div class="row">
         <button class="primary" id="pinSetBtn">تفعيل / تغيير الرقم</button>
@@ -1333,7 +1334,7 @@ input[type=checkbox]{accent-color:#075B50;width:20px;height:20px}::-webkit-scrol
         <button id="bioRemoveBtn" class="danger">إلغاء البصمة</button>
       </div>
       <p class="muted small">افتح ببصمتك بسرعة وأمان.</p>
-      <p class="muted small">بصمة هويتك: <b dir="ltr" id="myFingerprint">—</b><br>قارنها مع صاحبك عشان تطمنوا.</p>
+      <p class="muted small">رمز أمانك: <b dir="ltr" id="myFingerprint">—</b><br>قارنها مع صاحبك عشان تطمنوا.</p>
     </div>
     <div class="card">
       <p class="muted" style="margin-top:0">فعّل الإشعارات عشان يوصلك تنبيه عام لو جاتك رسالة والتطبيق مقفول، بدون اسم المرسل وبدون نص الرسالة.</p>
@@ -1341,7 +1342,7 @@ input[type=checkbox]{accent-color:#075B50;width:20px;height:20px}::-webkit-scrol
       <button id="pushOffBtn" style="width:100%;display:none;margin-top:8px">إيقاف إشعارات الجهاز</button>
       <p class="muted small" id="notifyState"></p>
       <div class="switchRow" style="padding:8px 0 0">
-        <div style="flex:1"><b>إخفاء اسم المرسل في الإشعارات</b><div class="muted small">الإشعار بيظهر نص الرسالة بس، بدون اسم الزول البعتها.</div></div>
+        <div style="flex:1"><b>إخفاء اسم المرسل ونص الرسالة</b><div class="muted small">الإشعار بيقول بس: «في زول رسل ليك رسالة تعال التطبيق». لو قفلت الخيار ده، بيظهر الاسم ونص الرسالة.</div></div>
         <input type="checkbox" id="prefHideSender" checked>
       </div>
     </div>
@@ -1358,7 +1359,7 @@ input[type=checkbox]{accent-color:#075B50;width:20px;height:20px}::-webkit-scrol
       <p style="margin:0 0 10px">لذلك بُني البيت الكبير ليحفظ خصوصيتك، ويبقي بياناتك عندك، ويعمل بخفة وسرعة حتى على أضعف الشبكات.</p>
       <p style="margin:0">بيتنا كبير، وعاداتنا السودانية لسه معانا.</p>
     </div>
-    <div class="card"><button id="settingsSecurityLink" style="width:100%">الصلاحيات والأمان</button></div>
+    <div class="card"><button id="settingsSecurityLink" style="width:100%">الخصوصية والأمان</button></div>
     <div class="card">
       <b>مسح البيانات</b>
       <p class="muted">بيبدأ بيك من جديد في الجهاز ده.</p>
@@ -1543,12 +1544,12 @@ input[type=checkbox]{accent-color:#075B50;width:20px;height:20px}::-webkit-scrol
   align-items:center;justify-content:center;padding:20px">
   <div class="card" style="max-width:400px;width:100%;text-align:center">
     <div style="font-size:40px" id="fpIcon">🛡️</div>
-    <h3 id="fpTitle" style="margin:8px 0">تأكد إنو دي بصمة صاحبك</h3>
+    <h3 id="fpTitle" style="margin:8px 0">تأكد إنو ده رمز أمان صاحبك</h3>
     <p class="muted" id="fpText"></p>
     <div dir="ltr" id="fpValue" style="font-family:'Manrope',monospace;font-size:24px;font-weight:800;
       letter-spacing:2px;color:var(--gold);margin:12px 0"></div>
     <p class="muted small">قارنها مع البصمة الظاهرة في تلفون صاحبك.</p>
-    <button class="primary" id="fpOk" style="width:100%;padding:13px;margin-top:8px">تمام، دي بصمتو</button>
+    <button class="primary" id="fpOk" style="width:100%;padding:13px;margin-top:8px">تمام، ده رمز أمانو</button>
     <button id="fpNo" style="width:100%;padding:12px;margin-top:8px">ما متأكد / ما هي</button>
   </div>
 </div>
@@ -1587,9 +1588,13 @@ const SECURITY_HTML = `
 <h3 style="margin-top:0">خصوصيتك أولاً</h3>
 <p class="muted">البيت الكبير بيوصّلك بصاحبك مباشرة، بدون حساب وبدون رقم تلفون. رسائلك وملفاتك وحالاتك بتتحفظ عندك وعند أصحابك بس، واتصالك مشفّر عشان كلامك يفضل بينكم.</p>
 <h3>كيف بتتصل بصاحبك؟</h3>
-<p class="muted">امسح رمز QR وانتو مع بعض، أو تبادلوا كود الدعوة في الخاص. صاحبك ومحادثتكم ثابتين عندك، ورسائلك بتترسل براها أول ما تتصلوا.</p>
+<p class="muted">امسح رمز QR وانتو مع بعض، أو تبادلوا كود الدعوة في الخاص. كل دعوة بتشتغل مرة واحدة وبتنتهي بعد 30 دقيقة، وبياناتها بعد علامة # في الرابط فما بتصل أي خادم. الاتصال المباشر ممكن يوري صاحبك عنوان شبكتك (IP) زي أي اتصال مباشر، فتبادل الدعوات مع ناس بتثق فيهم بس. صاحبك ومحادثتكم ثابتين عندك، ورسائلك بتترسل براها أول ما تتصلوا.</p>
+<h3>رمز الأمان</h3>
+<p class="muted">لكل صاحب رمز أمان خاص بيهو. قارنو معاهو أول مرة، ولو اتغير بعدين التطبيق بيوقف الاتصال وبيحذّرك لحدي ما تقرر بنفسك.</p>
 <h3>الإشعارات</h3>
-<p class="muted">لو فعّلت الإشعارات، بيوصلك تنبيه عام لو جاتك رسالة والتطبيق مقفول، بدون اسم المرسل وبدون نص الرسالة. ورسائلك محفوظة وبتصلك أول ما تفتح.</p>
+<p class="muted">لو فعّلت الإشعارات، بيوصلك تنبيه عام لو جاتك رسالة والتطبيق مقفول: «في زول رسل ليك رسالة تعال التطبيق»، بدون اسم المرسل وبدون نص الرسالة. وده الافتراضي حتى والتطبيق مفتوح، وتقدر تغيرو من الإعدادات.</p>
+<h3>خادم التوصيل الصغير</h3>
+<p class="muted">عشان تلفونك وتلفون صاحبك يلقوا بعض بعد أول تعارف، في خادم توصيل صغير بيعرّفهم ببعض لحظياً وبيبعت التنبيه العام. رسائلك وملفاتك وحالاتك ما بتعدي عليهو ولا بتتحفظ فيهو، وبيشوف بس إنو في اتصال حصل ومتين.</p>
 <h3>وضع الميريا</h3>
 <p class="muted">لو إنت وصاحبك في نفس الواي فاي، بتتكلموا بدون إنترنت وبدون تنشيط، واتصالكم مشفّر وخصوصيتكم محفوظة.</p>
 <h3>القفل والبصمة</h3>
@@ -1597,7 +1602,11 @@ const SECURITY_HTML = `
 <h3>صلاحياتك في يدك</h3>
 <p class="muted">الكاميرا والمايكروفون والإشعارات بتشتغل بإذنك وقت الاستعمال بس.</p>
 <h3>نسختك الاحتياطية باختيارك</h3>
-<p class="muted">إنت البتقرر متين تعمل نسخة احتياطية ووين تحفظها، من الإعدادات وقت ما تحب.</p>
+<p class="muted">إنت البتقرر متين تعمل نسخة احتياطية ووين تحفظها، من الإعدادات وقت ما تحب. النسخة دايماً مشفرة بكلمة سر بتختارها، وما بتتفتح إلا بيها.</p>
+<h3>سياسة الخصوصية باختصار</h3>
+<p class="muted">ما في حساب ولا رقم تلفون ولا إعلانات ولا تتبّع. بياناتك محفوظة في تلفونك ومشفرة برقمك السري، ورسائلك بتمشي مباشرة بينك وبين أصحابك. خادم التوصيل بيعرّف التلفونات ببعض وبيبعت التنبيه العام بس، وما بيخزن محتوى. النسخة الاحتياطية باختيارك ومشفرة بكلمة سرك.</p>
+<h3>عندك مشكلة أو ملاحظة؟</h3>
+<p class="muted">تواصل مع الدعم: <b dir="ltr">0962768516</b> — مكالمة أو واتساب، ونرد عليك بأسرع ما نقدر.</p>
 <h3>الحالات والمقربون</h3>
 <p class="muted">حالتك بتوصل للناس الاخترتهم بس وبتقعد 24 ساعة. وقائمة مقربينك خاصة بيك.</p>`;
 let securityReturnTo = "viewWelcome";
@@ -1652,8 +1661,9 @@ function notifyBodyOf(m){
   return "ملف جديد";
 }
 /* تنبيه وارد: داخل التطبيق (toast) + إشعار جهاز. مع الإخفاء بيظهر النص بس في الاتنين. */
+const GENERIC_NOTICE="في زول رسل ليك رسالة تعال التطبيق";
 function alertIncoming(sender,body,legacyToast,legacyBody){
-  if(senderHidden()){ toast(body); notify(sender,body); }
+  if(senderHidden()){ toast(GENERIC_NOTICE); notify(sender,GENERIC_NOTICE); }
   else { toast(legacyToast); notify(sender,legacyBody||body); }
 }
 function toast(msg){ const t=$("#toast"); t.textContent=msg; t.style.display="block"; clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.style.display="none",3400); }
@@ -1688,7 +1698,7 @@ const rawAll=st=>tx(st,"readonly",s=>s.getAll());
    السجلات بتتشفر AES-GCM في IndexedDB. نسيت الرقم = البيانات ما بترجع. */
 let cryptoKey=null;         // CryptoKey في الذاكرة بس
 const ENC_STORES=new Set(["meta","friends","groups","messages","partials","blobs","statuses"]);
-const PLAIN_META=new Set(["salt","verifier","lockTimeout","bioWrap","appIconVariant"]);
+const PLAIN_META=new Set(["salt","verifier","lockTimeout","bioWrap","appIconVariant","usedCodes"]);
 const PBKDF2_ITER=310000;
 const te=new TextEncoder(), td=new TextDecoder();
 function bytesToB64(b){ let s=""; const u=new Uint8Array(b); for(let i=0;i<u.length;i+=8192) s+=String.fromCharCode(...u.subarray(i,i+8192)); return btoa(s); }
@@ -1979,7 +1989,7 @@ async function applyWakeLock(){
 }
 document.addEventListener("visibilitychange",()=>applyWakeLock());
 
-/* ============ تحقق بصمة الهوية ============ */
+/* ============ تحقق رمز الأمان ============ */
 function askFingerprint({title,text,fp,okLabel,noLabel,icon}){
   return new Promise(res=>{
     $("#fpTitle").textContent=title; $("#fpText").textContent=text;
@@ -1995,14 +2005,14 @@ function wireDC(dc,remote){
   dc.onopen=async()=>{
     const oldF0=friends.get(remote.id);
     if(oldF0&&oldF0.pub&&remote.pub&&oldF0.pub!==remote.pub){
-      // بصمة اتغيرت: ممكن انتحال — وقف كل شيء لحدي ما المستخدم يقرر
+      // رمز الأمان اتغير: ممكن انتحال — وقف كل شيء لحدي ما المستخدم يقرر
       const fpNew=await fingerprint(remote.pub), fpOld=await fingerprint(oldF0.pub);
       const ok=await askFingerprint({icon:"⚠️",
-        title:"بصمة "+remote.name+" اتغيرت",
-        text:"البصمة القديمة كانت "+fpOld+" وهسي جاية بصمة مختلفة. ممكن يكون صاحبك غيّر تلفونو أو بدأ من جديد. قارن البصمة معاهو أول، وبعدها قرر نكمّل ولا نوقف الاتصال.",
+        title:"رمز أمان "+remote.name+" اتغير",
+        text:"الرمز القديم كان "+fpOld+" وهسي جاي رمز مختلف. ممكن يكون صاحبك غيّر تلفونو أو بدأ من جديد. قارن رمز الأمان معاهو أول، وبعدها قرر نكمّل ولا نوقف الاتصال.",
         fp:fpNew,okLabel:"أنا متأكد، ده صاحبي — كمّل",noLabel:"أوقف الاتصال"});
       if(!ok){ try{dc.close();}catch(e){}
-        toast("اتوقف الاتصال عشان البصمة اتغيرت اتأكد من صاحبك بصوتو أول.");
+        toast("اتوقف الاتصال عشان رمز الأمان اتغير اتأكد من صاحبك بصوتو أول.");
         setConnState(remote.id,"needs-code"); refreshConnUI(); return; }
       await saveFriend({...oldF0,pub:remote.pub,fpVerified:true});
     }
@@ -2017,7 +2027,7 @@ function wireDC(dc,remote){
     startSignaling(); dc.send(JSON.stringify({t:"hello",id:me.id,name:me.name,pub:me.pub,profile:myProfile()}));
     syncGroupsWith(remote.id);
     setStatus("تم الاتصال بـ "+remote.name+"! افتح المحادثة من القائمة.","ok");
-    toast(senderHidden()?"متصل":"متصل بـ "+remote.name);
+    toast(senderHidden()?"متصل":("متصل بـ "+remote.name));
     refreshConnUI(); renderFriends();
     flushQueue(remote.id);
     flushOutbox(remote.id);
@@ -2025,11 +2035,11 @@ function wireDC(dc,remote){
     if(remote.pub&&!(oldF&&oldF.fpVerified)){
       const fp=await fingerprint(remote.pub);
       const ok=await askFingerprint({icon:"🛡️",
-        title:"تأكد إنو دي بصمة صاحبك",
-        text:"اتصلت بـ "+remote.name+". دي بصمة هويتو — قارنها مع الظاهرة عندو عشان تطمنوا إنو الاتصال بينكم.",
-        fp,okLabel:"تمام، دي بصمتو",noLabel:"ما متأكد هسي"});
+        title:"تأكد إنو ده رمز أمان صاحبك",
+        text:"اتصلت بـ "+remote.name+". دي رمز أمانو — قارنها مع الظاهرة عندو عشان تطمنوا إنو الاتصال بينكم.",
+        fp,okLabel:"تمام، ده رمز أمانو",noLabel:"ما متأكد هسي"});
       if(ok){ const f=friends.get(remote.id); if(f) await saveFriend({...f,fpVerified:true});
-        toast(senderHidden()?"اتأكدت البصمة":"اتأكدت بصمة "+remote.name); }
+        toast(senderHidden()?"اتأكد رمز الأمان":"اتأكد رمز أمان "+remote.name); }
     }
   };
   dc.onclose=async()=>{
@@ -2246,6 +2256,13 @@ async function makeInviteInner(){
                 :"الكود جاهز ("+code.length+" حرف) لكن QR ما اتعمل — انسخ الكود من «أو انسخ الكود» وارسلو لصاحبك.","ok");
   return code;
 }
+async function codeHash(code){ const h=await crypto.subtle.digest("SHA-256",te.encode(code.trim()));
+  return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,"0")).join("").slice(0,32); }
+async function codeUsed(code){ const rec=await rawGet("meta","usedCodes");
+  return !!(rec&&Array.isArray(rec.v)&&rec.v.includes(await codeHash(code))); }
+async function markCodeUsed(code){ const rec=await rawGet("meta","usedCodes");
+  const list=(rec&&Array.isArray(rec.v))?rec.v:[]; list.push(await codeHash(code));
+  await rawPut("meta",{k:"usedCodes",v:list.slice(-200)}); }
 let answerMaking=null;
 function makeAnswer(){ if(answerMaking) return answerMaking; answerMaking=makeAnswerInner().finally(()=>{answerMaking=null;}); return answerMaking; }
 async function makeAnswerInner(){
@@ -2254,6 +2271,8 @@ async function makeAnswerInner(){
   if(payload.k!=="offer"){ setStatus("ده كود رد، ما كود دعوة. الصق كود الدعوة الوصلك من صاحبك.","bad"); return; }
   if(payload.exp&&payload.exp<Date.now()){ setStatus("الدعوة دي انتهت — خلي صاحبك يرسل ليك رابط جديد.","bad"); return; }
   if(payload.from.id===me.id){ setStatus("ده كودك إنت! ارسلو لصاحبك وهو يلصقو عندو.","bad"); return; }
+  if(await codeUsed($("#inviteIn").value)){ setStatus("الدعوة دي اتستعملت قبل كده — خلي صاحبك يرسل دعوة جديدة.","bad"); return; }
+  await markCodeUsed($("#inviteIn").value);
   if(pendingPC) try{pendingPC.close()}catch(e){}
   const pc=newPC(); pendingPC=pc; pendingKind="answer";
   pc.ondatachannel=ev=>{ ev.channel._pc=pc; wireDC(ev.channel,payload.from); };
@@ -2281,6 +2300,7 @@ async function acceptAnswer(){
     // متصلين أصلاً (تلقائياً أو برد سابق): الرد المكرر بيتجاهل بهدوء
     if(isOnline(payload.from.id)){ setStatus("إنتو متصلين خلاص بـ "+payload.from.name+" ✅","ok"); return; }
     if(rawCode.trim()===appliedAnswerCode){ setStatus("بنتصل بـ "+payload.from.name+"… استنى لحظة.","warn"); return; }
+    if(await codeUsed(rawCode)){ setStatus("رابط الرد ده اتستعمل قبل كده — اعمل دعوة جديدة.","bad"); return; }
     if(!pendingPC||pendingKind!=="offer"){ setStatus("أول حاجة اعمل «إنشاء دعوة» في نفس الصفحة دي، بعدين الصق الرد.","bad"); return; }
     const pc=pendingPC;
     if(pc.signalingState!=="have-local-offer"){
@@ -2295,7 +2315,7 @@ async function acceptAnswer(){
       if(pc.remoteDescription){ setStatus("بنتصل بـ "+payload.from.name+"… استنى لحظة.","warn"); return; }
       pendingPC=null; pendingKind=null;
       setStatus("ما تم الاتصال — اعمل دعوة جديدة وجرّبوا تاني.","bad"); return; }
-    appliedAnswerCode=rawCode.trim();
+    appliedAnswerCode=rawCode.trim(); await markCodeUsed(rawCode);
     setStatus("بنتصل بـ "+payload.from.name+"…","warn");
     setTimeout(()=>{ if(!conns.has(payload.from.id)) setStatus("لسه ما تم الاتصال. اتأكدوا إنكم الاتنين فاتحين التطبيق، ولو الشبكة صارمة جرّبوا نفس الواي فاي أو شبكة تانية.","warn"); },12000);
   }finally{ acceptAnswering=false; }
@@ -2322,6 +2342,18 @@ async function verifyText(pub,sig,text){
     const key=await crypto.subtle.importKey("jwk",JSON.parse(pub),{name:"ECDSA",namedCurve:"P-256"},false,["verify"]);
     return await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},key,unb64url(sig),te.encode(text));
   }catch(e){ return false; }
+}
+/* توقيع العمليات الحساسة (تعديل/حذف/حذف حالة/مزامنة مجموعة): المستقبِل بيتحقق
+   بتوقيع المرسل بمفتاحو المعروف، ما بيكتفي بإخفاء الأزرار. */
+function stableStr(o){ if(Array.isArray(o)) return "["+o.map(stableStr).join(",")+"]";
+  if(o&&typeof o==="object") return "{"+Object.keys(o).filter(k=>k!=="sig").sort().map(k=>JSON.stringify(k)+":"+stableStr(o[k])).join(",")+"}";
+  return JSON.stringify(o); }
+async function signControl(fid,obj){ try{ obj.sig=await signText("bayt-ctl-v1:"+stableStr(obj)); }catch(e){} sendControl(fid,obj); }
+async function verifyControl(fid,o){
+  const pub=friends.get(fid)?.pub;
+  if(!pub) return !o.sig; // صاحب قديم بدون مفتاح معروف: بنقبل غير الموقّع بس
+  if(!o.sig) return false;
+  return verifyText(pub,o.sig,"bayt-ctl-v1:"+stableStr(o));
 }
 function signalSend(obj){ if(signalWS&&signalWS.readyState===1) signalWS.send(JSON.stringify(obj)); }
 async function startSignaling(){
@@ -2578,7 +2610,7 @@ async function onData(fid,data){
     try{ await c.pc.setRemoteDescription({type:"answer",sdp:o.sdp}); setConnState(fid,"connected"); toast("رجع الاتصال ✅"); }catch(e){}
     return;
   }
-  if(o.t==="gsync"){ for(const snap of o.groups||[]) await applyGroupSnapshot(snap,fid); }
+  if(o.t==="gsync"){ if(await verifyControl(fid,o)) for(const snap of o.groups||[]) await applyGroupSnapshot(snap,fid); }
   else if(o.t==="gnick"){ await applyGroupNick(fid,o); }
   else if(o.t==="hello"){
     const f=friends.get(fid)||{id:fid,unread:0};
@@ -2634,6 +2666,7 @@ async function onData(fid,data){
     if(rec&&rec.mine){ rec.seenBy=rec.seenBy||{}; rec.seenBy[fid]={name:friends.get(fid)?.name||"صاحب",ts:o.ts||Date.now()}; await saveStatus(rec); renderMyStatusList(); if(stView&&stView.ownerId===me.id) renderSeenBy(rec); }
   }
   else if(o.t==="st-del"){
+    if(!(await verifyControl(fid,o))) return;
     const rec=statuses.get(o.id);
     if(rec&&rec.ownerId===fid){ await deleteStatusLocal(rec); renderStatusStrip(); }
   }
@@ -2698,6 +2731,7 @@ async function onData(fid,data){
     if(m){ m.status="cancelled"; await dbPut("messages",m); if(currentFriend===fid) renderMsgs(); }
   }
   else if(o.t==="edit"){
+    if(!(await verifyControl(fid,o))) return;
     const m=await dbGet("messages",o.id);
     // التعديل بيُقبل من صاحب الرسالة بس
     if(m&&!m.deleted&&(m.senderId?m.senderId===fid:m.from==="them")){
@@ -2706,6 +2740,7 @@ async function onData(fid,data){
     }
   }
   else if(o.t==="del"){
+    if(!(await verifyControl(fid,o))) return;
     const m=await dbGet("messages",o.id);
     if(m&&(m.senderId?m.senderId===fid:m.from==="them")){
       // حذف لدى الجميع: الرسالة بتختفي تماماً، بدون أي أثر أو تنبيه
@@ -2731,6 +2766,7 @@ async function receiveMsg(fid,m,partial=false){
   const existing=await dbGet("messages",m.id);
   if(existing&&!partial) return true;               // منع التكرار
   if(m.groupId){
+    if(m.senderId&&m.senderId!==fid) return false; // المرسل المعلن لازم يكون صاحب الاتصال ذاتو
     const g=await applyGroupSnapshot(m.group,fid)||groups.get(m.groupId);
     if(!groupEnforcement(g,m.senderId||fid)){
       // رسالة من غير مشرف والمجموعة مقفولة، أو من زول ما عضو: بتترفض وبتتعدّ
@@ -2834,6 +2870,9 @@ async function applyGroupSnapshot(snap,fromId){
   if(!snap||!snap.id) return null;
   const existing=groups.get(snap.id);
   if(existing&&existing.updatedAt>=snap.updatedAt) return existing;
+  if(existing){ const senderMember=existing.members.find(m=>m.id===fromId);
+    if(!senderMember||!senderMember.admin) return existing; }
+  else if(snap.createdBy!==fromId&&!snap.members.some(m=>m.id===fromId&&m.admin)) return null;
   const iAmMember=snap.members.some(m=>m.id===me.id);
   if(!iAmMember){
     if(existing){ groups.delete(snap.id); await dbDel("groups",snap.id);
@@ -2858,12 +2897,12 @@ async function applyGroupSnapshot(snap,fromId){
   return g;
 }
 function broadcastGroup(g){
-  for(const m of g.members) if(m.id!==me.id) sendControl(m.id,{t:"gsync",groups:[groupSnapshot(g)]});
+  for(const m of g.members) if(m.id!==me.id) signControl(m.id,{t:"gsync",groups:[groupSnapshot(g)]});
 }
 async function touchGroup(g){ g.updatedAt=Date.now(); await saveGroup(g); broadcastGroup(g); }
 function syncGroupsWith(fid){
   const shared=[...groups.values()].filter(g=>g.members.some(m=>m.id===fid)&&g.members.some(m=>m.id===me.id));
-  if(shared.length) sendControl(fid,{t:"gsync",groups:shared.map(groupSnapshot)});
+  if(shared.length) signControl(fid,{t:"gsync",groups:shared.map(groupSnapshot)});
 }
 async function createGroup(name,memberIds){
   const members=[{id:me.id,name:me.name,admin:true},
@@ -3109,7 +3148,7 @@ function renderPrefsUI(){
       const h=document.createElement("div"); h.className="iconSec"; h.style.gridColumn="1/-1"; h.textContent="صورتي"; ig.appendChild(h);
       const b=document.createElement("button");
       b.className=(prefs.appIcon==="custom")?"on":"";
-      b.innerHTML=`<span class="icPrev"><img src="${prefs.appIconCustom}" alt="أيقونتي"></span><span>صورتي</span>`;
+      b.innerHTML=`<span class="icPrev"><img src="${safeImgSrc(prefs.appIconCustom)||""}" alt="أيقونتي"></span><span>صورتي</span>`;
       b.onclick=async()=>{ prefs.appIcon="custom"; await savePrefs(); renderPrefsUI(); ; };
       ig.appendChild(b);
     }
@@ -3208,14 +3247,16 @@ async function applyGroupNick(fid,o){
   await saveGroup(g);
   if(currentFriend===g.id){ renderMsgs(); if($("#viewGroupSettings").classList.contains("active")) openGroupSettings(); }
 }
+const safeImgSrc=u=>typeof u==="string"&&/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(u)?u:null;
 function avatarHTML(p,size=48,ring=""){
   const st=`style="width:${size}px;height:${size}px;font-size:${Math.round(size*0.42)}px"`;
-  if(p&&p.avatar) return `<div class="avatar ${ring}" ${st}><img src="${p.avatar}" alt=""></div>`;
+  const av=p&&safeImgSrc(p.avatar);
+  if(av) return `<div class="avatar ${ring}" ${st}><img src="${av}" alt=""></div>`;
   return `<div class="avatar ${ring}" ${st}>${esc(((p&&p.name)||"؟").trim()[0]||"؟")}</div>`;
 }
 function setAvatarEl(el,p){
   if(!el) return;
-  if(p&&p.avatar) el.innerHTML=`<img src="${p.avatar}" alt="">`;
+  const av=p&&safeImgSrc(p.avatar); if(av) el.innerHTML=`<img src="${av}" alt="">`;
   else el.textContent=((p&&p.name)||"؟").trim()[0]||"؟";
 }
 async function applyProfile(fid,prof){
@@ -3223,7 +3264,7 @@ async function applyProfile(fid,prof){
   const f=friends.get(fid)||{id:fid,unread:0};
   if((prof.updatedAt||0)<(f.profileUpdatedAt||0)) return;
   await saveFriend({...f,name:prof.name||f.name,bio:prof.bio||"",username:prof.username||"",
-    avatar:prof.avatar||null,profileUpdatedAt:prof.updatedAt||Date.now(),showPresence:prof.showPresence!==false});
+    avatar:safeImgSrc(prof.avatar),profileUpdatedAt:prof.updatedAt||Date.now(),showPresence:prof.showPresence!==false});
   if(currentProfileId===fid) openFriendProfile(fid,true);
 }
 async function broadcastProfile(){
@@ -3436,7 +3477,7 @@ async function deleteMyStatus(st){
   const targets=[...friends.keys()];
   await deleteStatusLocal(st);
   for(const fid of targets){
-    if(isOnline(fid)) sendControl(fid,{t:"st-del",id:st.id});
+    if(isOnline(fid)) signControl(fid,{t:"st-del",id:st.id});
     else await queueOutbox(fid,{t:"st-del",id:st.id});
   }
   closeStatusViewer(); renderStatusStrip(); renderMyStatusList();
@@ -3691,7 +3732,7 @@ async function openFriendProfile(fid,refreshOnly=false){
   $("#fpBio").textContent=f.bio||"";
   $("#fpBio").style.display=f.bio?"block":"none";
   const msgs=await dbByFriend(fid);
-  $("#fpInfo").innerHTML=(f.blocked?"محظور عندك • ":"")+(isOnline(fid)?(f.showPresence===false?"آخر ظهور: مخفي":"متصل هسي 🟢"):"ما متصل")+" • "+msgs.length+" رسالة<br>بصمة الهوية: <b dir=\"ltr\">"+await fingerprint(f.pub)+"</b>";
+  $("#fpInfo").innerHTML=(f.blocked?"محظور عندك • ":"")+(isOnline(fid)?(f.showPresence===false?"آخر ظهور: مخفي":"متصل هسي 🟢"):"ما متصل")+" • "+msgs.length+" رسالة<br>رمز الأمان: <b dir=\"ltr\">"+await fingerprint(f.pub)+"</b>";
   $("#fpMute").checked=!!f.muted;
   const isClose=closeFriends.has(fid);
   $("#fpCloseBtn").textContent=isClose?"من المقربين — اضغط للإزالة":"ضيفو للمقربين";
@@ -4235,7 +4276,7 @@ async function openChatSettings(){
   $("#csRealName").textContent=f.nick?("الاسم الحقيقي: "+(f.name||"صاحب")+" • الكنية دي خاصة بيك إنت بس"):"";
   $("#csNickInput").value=f.nick||"";
   const msgs=await dbByFriend(fid);
-  $("#csInfo").innerHTML=(f.username?"<span dir=\"ltr\">@"+esc(f.username)+"</span><br>":"")+(f.bio?esc(f.bio)+"<br>":"")+(isOnline(fid)?"متصل هسي 🟢":"ما متصل")+" • "+msgs.length+" رسالة<br>بصمة الهوية: <b dir=\"ltr\">"+await fingerprint(f.pub)+"</b>";
+  $("#csInfo").innerHTML=(f.username?"<span dir=\"ltr\">@"+esc(f.username)+"</span><br>":"")+(f.bio?esc(f.bio)+"<br>":"")+(isOnline(fid)?"متصل هسي 🟢":"ما متصل")+" • "+msgs.length+" رسالة<br>رمز الأمان: <b dir=\"ltr\">"+await fingerprint(f.pub)+"</b>";
   $("#csMute").checked=!!f.muted;
   const media=msgs.filter(m=>["image","video","audio","file"].includes(m.kind)&&m.blobId);
   const grid=$("#csMedia"); grid.innerHTML="";
@@ -4424,7 +4465,7 @@ async function openGroupSettings(){
         if(!confirm("تشيل "+m.name+" من المجموعة؟")) return;
         g.members=g.members.filter(x=>x.id!==m.id);
         await touchGroup(g);
-        sendControl(m.id,{t:"gsync",groups:[groupSnapshot(g)]}); // إشعار العضو المُزال نفسه
+        signControl(m.id,{t:"gsync",groups:[groupSnapshot(g)]}); // إشعار العضو المُزال نفسه
         openGroupSettings(); refreshConnUI();
       };
       row.append(pb,rb);
@@ -4511,7 +4552,7 @@ function openMsgMenu(m){
     if(!confirm("تحذف الرسالة دي عندك وعند الطرف التاني؟")) return;
     if(m.blobId) await dbDel("blobs",m.blobId);
     await dbDel("messages",m.id);
-    for(const rid of chatRecipients(m.friendId)) sendControl(rid,{t:"del",id:m.id});
+    for(const rid of chatRecipients(m.friendId)) signControl(rid,{t:"del",id:m.id});
     closeMsgMenu(); renderMsgs(); toast("اتحذفت لدى الجميع.");
   },"dangerOpt");
   $("#msgMenu").style.display="flex"; document.body.classList.add("sheetOpen");
@@ -4551,7 +4592,7 @@ async function saveEdit(){
   const text=$("#editText").value.trim(); if(!text) return;
   m.text=text; m.edited=true;
   await dbPut("messages",m);
-  for(const rid of chatRecipients(m.friendId)) sendControl(rid,{t:"edit",id:m.id,text});
+  for(const rid of chatRecipients(m.friendId)) signControl(rid,{t:"edit",id:m.id,text});
   closeMsgMenu(); renderMsgs(); ;
 }
 
@@ -4742,7 +4783,7 @@ function restructureSettings(){
     +'<textarea id="supportMsg" rows="4" maxlength="1000" placeholder="اكتب ملاحظتك…"></textarea><div style="height:8px"></div>'
     +'<div class="row"><button class="primary" id="supportShare" style="flex:1">أرسل ملاحظتك</button><button id="supportCopy" style="flex:1">نسخ الملاحظة</button></div>';
   const cats=[
-    ["account","key","الحساب","الرقم السري، البصمة، بصمة الهوية",[pin,strict,wipe]],
+    ["account","key","الحساب","الرقم السري، البصمة، رمز الأمان",[pin,strict,wipe]],
     ["privacy","lock","الخصوصية","الحالة، الاتصال، المحظورون",[privacy]],
     ["chats","chat","المحادثات","المظهر، الخط، الأيقونة، الخلفية",[appearance]],
     ["notify","bell","الإشعارات","إشعارات الجهاز وإخفاء اسم المرسل",[notify]],
@@ -4750,7 +4791,7 @@ function restructureSettings(){
     ["status","circle","الحالات والمقربون","حالاتي والأصدقاء المقربون",[status,close]],
     ["backup","refresh","النسخة الاحتياطية","تصدير واستيراد نسخة اختيارية",[backup]],
     ["help","help","المساعدة","الاتصال بالدعم",[supportCard]],
-    ["about","info","حول التطبيق","الصلاحيات والأمان والإصدار",[about,aboutText,secLink]],
+    ["about","info","حول التطبيق","الخصوصية والأمان والإصدار",[about,aboutText,secLink]],
   ];
   const home=document.createElement("div"); home.id="setHome";
   home.innerHTML='<button class="setProfile" id="setProfileRow" type="button"><div class="avatar" id="setHomeAvatar">؟</div><div class="spTxt"><div class="spName" id="setHomeName"></div><div class="spBio" id="setHomeBio"></div></div><span class="setChev">'+setSvg("chev")+'</span></button>'
@@ -4791,7 +4832,7 @@ function bind(){
     const name=$("#welcomeName").value.trim(); if(!name){toast("اكتب اسمك أول.");return;}
     const pin=$("#welcomePin").value;
     if(pin){
-      if(pin.length<4){ toast("الرقم السري 4 أرقام على الأقل."); return; }
+      if(pin.length<6){ toast("الرقم السري 6 أرقام على الأقل."); return; }
       cryptoKey=await setupPIN(pin);
     }
     me={id:uuid(),name}; await dbPut("meta",{k:"me",v:me});
@@ -5150,7 +5191,7 @@ function bind(){
 
   $("#pinSetBtn").onclick=async()=>{
     const cur=$("#pinCurrent").value, nw=$("#pinNew").value;
-    if(nw.length<4){ toast("الرقم الجديد لازم 4 أرقام على الأقل."); return; }
+    if(nw.length<6){ toast("الرقم الجديد لازم 6 أرقام على الأقل."); return; }
     let oldKey=null;
     if(await rawGet("meta","verifier")){
       oldKey=await verifyPIN(cur);
@@ -5343,32 +5384,45 @@ function bind(){
     const data={app:"localchat",version:1,exportedAt:new Date().toISOString(),me,
       friends:[...friends.values()],groups:[...groups.values()],
       messages:(await dbAll("messages")).filter(m=>m.kind==="text"||m.kind==="contact")};
-    let out=data;
-    if(await rawGet("meta","verifier")){
-      const pin=prompt("اكتب رقمك السري عشان النسخة تتشفر بيهو:");
-      if(!pin) return;
-      const key=await verifyPIN(pin);
-      if(!key){ toast("الرقم غلط — ما اتصدّرت النسخة."); return; }
-      const saltRec=await rawGet("meta","salt");
-      out={app:"localchat",encrypted:true,salt:saltRec.v,data:await encJSON(key,data)};
-    }
+    const pw=prompt("اختار كلمة سر للنسخة الاحتياطية (6 على الأقل) — بيها بس بتتفتح:");
+    if(!pw) return;
+    if(pw.length<6){ toast("كلمة السر لازم 6 على الأقل — ما اتصدّرت النسخة."); return; }
+    const salt=crypto.getRandomValues(new Uint8Array(16));
+    const key=await deriveKey(pw,salt);
+    const out={app:"localchat",encrypted:true,salt:bytesToB64(salt),data:await encJSON(key,data)};
     const a=document.createElement("a");
     a.href=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:"application/json"}));
     a.download="محادثات-محلية-نسخة-احتياطية.json"; a.click();
-    toast(out.encrypted?"اتصدّرت نسخة مشفرة برقمك السري 🔒":"اتصدّرت النسخة (نصوص بس، بدون ملفات).");
+    toast("اتصدّرت نسخة مشفرة بكلمة سرك 🔒 احفظها في مكان أمين.");
   };
   $("#importBtn").onclick=()=>$("#importPick").click();
   $("#importPick").onchange=async e=>{
     const f=e.target.files[0]; if(!f) return;
     try{
+      if(f.size>50*1024*1024) throw new Error("big");
       let data=JSON.parse(await f.text());
-      if(data.app!=="localchat") throw new Error("bad");
+      if(!data||data.app!=="localchat") throw new Error("bad");
       if(data.encrypted){
-        const pin=prompt("النسخة دي مشفرة — اكتب الرقم السري:");
+        const pin=prompt("النسخة دي مشفرة — اكتب كلمة سرها:");
         if(!pin) return;
         const key=await deriveKey(pin,b64ToBytes(data.salt));
         data=await decJSON(key,data.data);
       }
+      // فحص الملف قبل قبوله: بنية وأنواع وحدود، وأي حاجة غريبة بتترفض
+      const isStr=(v,m=500)=>typeof v==="string"&&v.length<=m;
+      if(!data||typeof data!=="object") throw new Error("bad");
+      for(const k of ["friends","groups","messages"]) if(data[k]!==undefined&&!Array.isArray(data[k])) throw new Error("bad");
+      if((data.friends||[]).length>5000||(data.groups||[]).length>1000||(data.messages||[]).length>200000) throw new Error("big");
+      data.friends=(data.friends||[]).filter(fr=>fr&&isStr(fr.id,100)&&isStr(fr.name,200))
+        .map(fr=>({id:fr.id,name:fr.name,pub:isStr(fr.pub,2000)?fr.pub:null,bio:isStr(fr.bio,500)?fr.bio:"",
+          username:isStr(fr.username,100)?fr.username:"",avatar:safeImgSrc(fr.avatar),unread:0,lastTs:0,lastPreview:""}));
+      data.groups=(data.groups||[]).filter(g=>g&&isStr(g.id,100)&&isStr(g.name,200)&&Array.isArray(g.members)&&g.members.length<=500)
+        .map(g=>({id:g.id,name:g.name,adminsOnly:!!g.adminsOnly,createdBy:isStr(g.createdBy,100)?g.createdBy:"",
+          updatedAt:+g.updatedAt||0,unread:0,lastTs:0,lastPreview:"",flagged:0,
+          members:g.members.filter(m=>m&&isStr(m.id,100)).map(m=>({id:m.id,name:isStr(m.name,200)?m.name:"عضو",admin:!!m.admin}))}));
+      data.messages=(data.messages||[]).filter(m=>m&&isStr(m.id,100)&&isStr(m.friendId,100)&&(m.kind==="text"||m.kind==="contact"))
+        .map(m=>({id:m.id,friendId:m.friendId,from:m.from==="me"?"me":"them",kind:m.kind,
+          text:isStr(m.text,20000)?m.text:"",ts:+m.ts||Date.now(),status:"received",reactions:{}}));
       for(const fr of data.friends||[]) if(!friends.has(fr.id)) await saveFriend(fr);
       for(const g of data.groups||[]) if(!groups.has(g.id)) await saveGroup(g);
       for(const m of data.messages||[]) if(!(await dbGet("messages",m.id))) await dbPut("messages",m);
