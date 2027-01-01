@@ -25,11 +25,15 @@ const SECURITY_HTML = `
 <h3>وضع الميريا</h3>
 <p class="muted">لو إنت وصاحبك في نفس الواي فاي، بتتكلموا بدون إنترنت وبدون تنشيط، واتصالكم مشفّر وخصوصيتكم محفوظة.</p>
 <h3>القفل والبصمة</h3>
-<p class="muted">بياناتك بتتشفر في تلفونك تلقائياً بمفتاح محفوظ في الجهاز، حتى بدون كلمة سر. ده بيحميها لو زول نسخ ملفات التطبيق، لكن أي زول يفتح التطبيق في تلفونك بيقدر يشوفها. كلمة السر بتضيف قفل بيطلبها كل مرة تفتح، فهي حماية أقوى — اختار كلمة أطول بتتذكرها، وفعّل فتح البصمة عشان تفتح بسرعة.</p>
+<p class="muted">بياناتك بتتشفر في تلفونك تلقائياً بمفتاح محفوظ في الجهاز، حتى بدون كلمة سر، لو جهازك دعم حفظ المفتاح — ولو ما دعم، التطبيق بيحذّرك وكلمة المرور هي البديل. ده بيحميها لو زول نسخ ملفات التطبيق، لكن أي زول يفتح التطبيق في تلفونك بيقدر يشوفها. كلمة السر بتضيف قفل بيطلبها كل مرة تفتح، فهي حماية أقوى — اختار كلمة أطول بتتذكرها، وفعّل فتح البصمة عشان تفتح بسرعة.</p>
 <h3>صلاحياتك في يدك</h3>
 <p class="muted">الكاميرا والمايكروفون والإشعارات بتشتغل بإذنك وقت الاستعمال بس.</p>
 <h3>نسختك الاحتياطية باختيارك</h3>
 <p class="muted">إنت البتقرر متين تعمل نسخة احتياطية ووين تحفظها، من الإعدادات وقت ما تحب. فيها أصحابك ومجموعاتك ورسائلك النصية وجهات الاتصال، وبدون الصور والملفات والصوتيات ومفتاحك الخاص. النسخة دايماً مشفرة بكلمة سر بتختارها، وما بتتفتح إلا بيها.</p>
+<h3>حدود التشفير بصراحة</h3>
+<p class="muted">اتصالك بصاحبك مشفّر بـ DTLS ومصادَق بمفتاح هويته، فالرسائل والملفات بتمشي مشفرة بين تلفونينكم وما بيقراها وسيط. لكن ده ما تشفير رسائل مستقل بمفاتيح بتتجدد كل رسالة: تقنية Double Ratchet ما مطبقة حالياً، فما بنوعد بخصائصها. الاتصال المباشر بيوري صاحبك عنوان شبكتك (IP). ولو أضفنا TURN مستقبلاً عشان يمرّر الاتصال، حيمرّر بيانات مشفرة لكنه حيشوف بيانات وصفية زي العناوين والتوقيت. التطبيق ما بيخفي هويتك إخفاءً كاملاً ولا بيعد بحماية مطلقة.</p>
+<h3>لو ضاع تلفونك أو مفتاحك</h3>
+<p class="muted">ما في حساب عندنا نرجّع ليك بيهو هويتك: مفتاحك الخاص في جهازك بس. لو ضاع الجهاز أو اتمسحت بيانات التطبيق بدون نسخة احتياطية، حسابك القديم ما بيترجع وبتبدأ بهوية جديدة وتعرّف أصحابك من جديد، ورمز أمانك حيتغير وهم حيتلقوا تحذير. النسخة الاحتياطية بترجّع أصحابك ورسائلك النصية لكن ما فيها مفتاحك الخاص، فالهوية الجديدة لسه لازمة. المفتاح المثبّت عند خادم التوصيل ما بيتبدل بطلب جديد ساكت.</p>
 <h3>سياسة الخصوصية باختصار</h3>
 <p class="muted">ما في حساب ولا رقم تلفون ولا إعلانات ولا تتبّع. بياناتك محفوظة في تلفونك ومشفرة تلقائياً، وكلمة السر بتضيف قفل عند الفتح، ورسائلك بتمشي مباشرة بينك وبين أصحابك. خادم التوصيل بيعرّف التلفونات ببعض وبيبعت التنبيه العام بس، وما بيخزن محتوى. النسخة الاحتياطية باختيارك ومشفرة بكلمة سرك.</p>
 <h3>عندك مشكلة أو ملاحظة؟</h3>
@@ -139,6 +143,7 @@ const rawAll=st=>tx(st,"readonly",s=>s.getAll());
    السجلات بتتشفر AES-GCM في IndexedDB، وكل تشفيرة بـ IV عشوائي جديد. */
 let cryptoKey=null;         // CryptoKey اليومي في الذاكرة بس (غير قابل للاستخراج)
 let deviceKeyCache=null;    // مفتاح الجهاز (بدون كلمة سر)
+let deviceKeyFailed=false;  // فشل تشفير الجهاز: تحذير صريح، ما ادعاء حماية
 let pinProtected=false;     // في كلمة سر مفعّلة؟ القفل التلقائي بيشتغل بس وقتها
 let bioRawKey=null;         // مفتاح البيانات الخام في جلسة البصمة بس، عشان تغيير كلمة السر بدون القديمة
 const ENC_STORES=new Set(["meta","friends","groups","messages","partials","blobs","statuses"]);
@@ -170,8 +175,8 @@ async function ensureDeviceKey(create=true){
   try{
     const rec=await rawGet("meta","deviceKey");
     if(rec){
-      if(isDeviceKey(rec.v)){ deviceKeyCache=rec.v; return deviceKeyCache; }
-      return null; // سجل موجود بصيغة غريبة: ما بنكتب فوقه أبداً
+      if(isDeviceKey(rec.v)){ deviceKeyCache=rec.v; deviceKeyFailed=false; return deviceKeyCache; }
+      deviceKeyFailed=true; return null; // سجل غريب: ما بنكتب فوقه، وبنحذّر
     }
     if(!create) return null;
     const k=await crypto.subtle.generateKey({name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
@@ -181,11 +186,11 @@ async function ensureDeviceKey(create=true){
     if(!back||!isDeviceKey(back.v)) throw new Error("deviceKey unsupported");
     const probe=await encJSON(back.v,{check:"device-ok"});
     if((await decJSON(back.v,probe)).check!=="device-ok") throw new Error("deviceKey probe");
-    deviceKeyCache=back.v; return deviceKeyCache;
+    deviceKeyCache=back.v; deviceKeyFailed=false; return deviceKeyCache;
   }catch(e){
     // مفتاح لسه منشأ وما اتشفّر بيهو أي سجل: مسحه آمن. سجل قديم ما بنلمسه.
     if(createdNew){ try{ await dbDel("meta","deviceKey"); }catch(_){} }
-    return null;
+    deviceKeyFailed=true; return null;
   }
 }
 async function encJSON(key,obj){
@@ -517,10 +522,39 @@ function newPC(){
   };
   return pc;
 }
-async function persistPartials(){
-  for(const [id,inc] of incoming){
-    try{ await dbPut("partials",{id,parts:inc.parts,got:inc.got,expected:inc.expected||0,meta:inc.meta}); }catch(e){}
+
+/* ملفات كبيرة بذاكرة محدودة: القطع بتتجمع في Blob (بيتخزن برا ذاكرة JS
+   غالباً) كل 32 قطعة، والجزئي بيتحفظ مشفراً في blobs بدل base64 في JSON. */
+const SPILL_EVERY=32;
+function spillParts(inc){
+  if(inc.parts.length>=SPILL_EVERY){
+    inc.blob=new Blob([inc.blob||new Blob([]),...inc.parts]);
+    inc.parts=[];
   }
+}
+function incBlob(inc,type){ return new Blob([inc.blob||new Blob([]),...inc.parts],{type:type||"application/octet-stream"}); }
+async function persistInc(id,inc,meta){
+  spillParts(inc);
+  try{
+    await dbPut("blobs",{id:"partial:"+id,blob:incBlob(inc)});
+    await dbPut("partials",{id,parts:[],got:inc.got,expected:inc.expected||0,meta,spilled:true});
+  }catch(e){}
+}
+async function loadInc(id,meta,fid){
+  const saved=await dbGet("partials",id);
+  if(!saved) return {parts:[],blob:null,got:0,expected:0,meta,fid};
+  let blob=null;
+  if(saved.spilled){ const b=await dbGet("blobs","partial:"+id); blob=b?b.blob:null; }
+  const parts=saved.parts||[];
+  const got=saved.got||0;
+  // لو الجزئي المُفرّغ ضاع، ما ندّعي استئناف كاذب: نبدأ من الصفر
+  if(saved.spilled&&(!blob||blob.size+parts.reduce((a,x)=>a+(x.byteLength||0),0)<got))
+    return {parts:[],blob:null,got:0,expected:0,meta,fid};
+  return {parts,blob,got,expected:saved.expected||0,meta,fid};
+}
+async function clearInc(id){ await dbDel("partials",id); await dbDel("blobs","partial:"+id); }
+async function persistPartials(){
+  for(const [id,inc] of incoming) await persistInc(id,inc,inc.meta);
 }
 /* حالة الاتصال: connected / reconnecting / needs-code
    الصاحب والمحادثة والتاريخ ثابتين للأبد. الاتصال نفسه بيتصلّح تلقائياً
@@ -1314,9 +1348,7 @@ async function onData(fid,data){
       else{
         let inc=incomingStatus.get(st.id);
         if(!inc){
-          const saved=await dbGet("partials",st.id);
-          inc=saved&&saved.meta&&saved.meta.status?{parts:saved.parts,got:saved.got,expected:saved.expected||0,meta:st,fid}
-                   :{parts:[],got:0,expected:0,meta:st,fid};
+          inc=await loadInc(st.id,st,fid);
           incomingStatus.set(st.id,inc);
         }
         sendControl(fid,{t:"st-resume",id:st.id,got:inc.got});
@@ -1335,8 +1367,8 @@ async function onData(fid,data){
     if(rec&&rec.ownerId!==fid) return;
     if(inc&&rec&&inc.got>=(rec.size||0)){
       incomingStatus.delete(o.id);
-      await dbDel("partials",o.id);
-      const blob=new Blob(inc.parts,{type:rec.mime||"application/octet-stream"});
+      const blob=incBlob(inc,rec.mime);
+      await clearInc(o.id);
       await dbPut("blobs",{id:o.id,blob});
       rec.mediaReady=true; rec.blobId=o.id; await saveStatus(rec);
       sendControl(fid,{t:"st-ack",id:o.id});
@@ -1402,9 +1434,7 @@ async function onData(fid,data){
     if(ok){
       let inc=incoming.get(o.m.id);
       if(!inc){
-        const saved=await dbGet("partials",o.m.id);
-        inc=saved?{parts:saved.parts,got:saved.got,expected:saved.expected||0,meta:o.m,fid}
-                 :{parts:[],got:0,expected:0,meta:o.m,fid};
+        inc=await loadInc(o.m.id,o.m,fid);
         incoming.set(o.m.id,inc);
       }
       sendControl(fid,{t:"fresume",id:o.m.id,got:inc.got});
@@ -1419,8 +1449,8 @@ async function onData(fid,data){
     const inc=incoming.get(o.id); if(!inc||inc.fid!==fid) return;
     if(inc.got<inc.meta.size){ await persistPartials(); return; } // ناقص: بيستنى الاستئناف
     incoming.delete(o.id);
-    await dbDel("partials",o.id);
-    const blob=new Blob(inc.parts,{type:inc.meta.mime||"application/octet-stream"});
+    const blob=incBlob(inc,inc.meta.mime);
+    await clearInc(o.id);
     await dbPut("blobs",{id:o.id,blob});
     const m=await dbGet("messages",o.id);
     if(m){ m.status="received"; m.blobId=o.id; await dbPut("messages",m); }
@@ -1429,7 +1459,7 @@ async function onData(fid,data){
   }
   else if(o.t==="fcancel"){
     const incC=incoming.get(o.id); if(incC&&incC.fid!==fid) return;
-    incoming.delete(o.id);
+    incoming.delete(o.id); await clearInc(o.id);
     const m0=await dbGet("messages",o.id);
     if(m0&&!(m0.friendId===fid||m0.senderId===fid)) return;
     const m=await dbGet("messages",o.id);
@@ -1558,9 +1588,9 @@ function onChunk(fid,data){
     if(inc.got+(buf.length-21)>(inc.meta.size||0)+CHUNK) return;
     const seq=new DataView(buf.buffer,buf.byteOffset).getUint32(17);
     if(seq!==(inc.expected||0)) return;
-    inc.parts.push(buf.slice(21).buffer);
+    inc.parts.push(buf.slice(21).buffer); spillParts(inc);
     inc.got+=buf.length-21; inc.expected=seq+1;
-    if(inc.expected%16===0) persistStatusPartial(id);
+    if(inc.expected%64===0) persistStatusPartial(id);
     return;
   }
   if(buf[0]!==1) return;
@@ -1570,11 +1600,11 @@ function onChunk(fid,data){
   const seq=new DataView(buf.buffer,buf.byteOffset).getUint32(17);
   if(seq<(inc.expected||0)) return;            // قطعة وصلت قبل كدا (استئناف)
   if(seq>(inc.expected||0)) return;            // فجوة: ما بنقبل برا الترتيب
-  inc.parts.push(buf.slice(21).buffer);
+  inc.parts.push(buf.slice(21).buffer); spillParts(inc);
   inc.got+=buf.length-21;
   inc.expected=seq+1;
   updateProgress(id,inc.got,inc.meta.size);
-  if(inc.expected%16===0) persistPartials();
+  if(inc.expected%64===0) persistPartials();
 }
 async function sendFile(fid,m,blob){
   const c=conns.get(fid); if(!c||c.dc.readyState!=="open") return;
@@ -2077,7 +2107,7 @@ async function deleteStatusLocal(st){
   statuses.delete(st.id);
   await dbDel("statuses",st.id);
   if(st.blobId) await dbDel("blobs",st.blobId);
-  await dbDel("partials",st.id);
+  await clearInc(st.id);
   incomingStatus.delete(st.id);
 }
 async function purgeExpiredStatuses(){
@@ -2105,7 +2135,7 @@ async function receiveStatus(fid,stRaw){
 }
 async function persistStatusPartial(id){
   const inc=incomingStatus.get(id); if(!inc) return;
-  try{ await dbPut("partials",{id,parts:inc.parts,got:inc.got,expected:inc.expected||0,meta:{status:true}}); }catch(e){}
+  await persistInc(id,inc,{status:true});
 }
 async function sendStatusTo(fid,st){
   if(st.expiresAt<=Date.now()){ st.pendingFor=(st.pendingFor||[]).filter(x=>x!==fid); await saveStatus(st); return; }
@@ -3619,7 +3649,7 @@ function bind(){
     const name=$("#welcomeName").value.trim(); if(!name){toast("اكتب اسمك أول.");return;}
     const pin=$("#welcomePin").value;
     if(pin){
-      if(pin.length<6){ toast("كلمة السر 6 حروف أو أرقام على الأقل."); return; }
+      if(pin.length<6){ toast("كلمة مرور من 6 أحرف أو أكثر."); return; }
       cryptoKey=await setupPIN(pin);
     } else {
       cryptoKey=await ensureDeviceKey(); // تشفير تلقائي بمفتاح الجهاز
@@ -3683,7 +3713,7 @@ function bind(){
     const hasPin=!!(await rawGet("meta","verifier"));
     $("#pinState").textContent=hasPin?"القفل مفعّل، وبياناتك مشفرة بكلمة سرك وبيطلبها عند الفتح."
       :deviceKeyCache?"بياناتك مشفرة في جهازك تلقائياً. فعّل كلمة سر لو داير قفل إضافي بيطلبها كل مرة تفتح."
-      :"فعّل كلمة سر عشان بياناتك تتقفل وتتشفر في جهازك.";
+      :"تنبيه: جهازك ما دعم تشفير البيانات التلقائي، فبياناتك ما مشفرة محلياً هسي. فعّل كلمة مرور من 6 أحرف أو أكثر عشان تتقفل وتتشفر.";
     $("#myFingerprint").textContent=await fingerprint(me.pub);
     const lt=await rawGet("meta","lockTimeout");
     $("#lockTimeoutSel").value=String(lt?lt.v:-1);
@@ -3983,7 +4013,7 @@ function bind(){
 
   $("#pinSetBtn").onclick=async()=>{
     const cur=$("#pinCurrent").value, nw=$("#pinNew").value;
-    if(nw.length<6){ toast("كلمة السر الجديدة لازم 6 حروف أو أرقام على الأقل."); return; }
+    if(nw.length<6){ toast("كلمة مرور من 6 أحرف أو أكثر."); return; }
     let oldRaw=null, fromBio=false;
     if(await rawGet("meta","verifier")){
       if(!cur&&bioUnlockedSession&&bioRawKey){ oldRaw=bioRawKey; fromBio=true; } // فتحت بالبصمة: تقدر تغيّر بدون القديمة
@@ -4463,6 +4493,7 @@ async function unlockApp(){
   } else {
     cryptoKey=await ensureDeviceKey(); // تشفير تلقائي حتى بدون كلمة سر
     if(cryptoKey) await encryptPlainRecords(); // ترحيل أي سجلات قديمة plain
+    else if(deviceKeyFailed) setTimeout(()=>toast("تنبيه: التشفير المحلي ما اشتغل في جهازك. فعّل كلمة مرور من الإعدادات عشان بياناتك تتقفل وتتشفر."),800);
     await loadAll(); await ensureIdentityKey();
     if(me){ show("viewHome"); renderFriends(); startSignaling(); refreshPushRegistration(); checkMirya(); } else show("viewWelcome");
   }
