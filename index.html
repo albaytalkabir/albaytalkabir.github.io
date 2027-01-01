@@ -836,6 +836,11 @@ input[type=checkbox]{accent-color:#075B50;width:20px;height:20px}::-webkit-scrol
   </header>
   <main>
     <div class="pad" style="padding-top:2px;padding-bottom:2px"><input id="homeSearch" placeholder="ابحث عن صاحب أو مجموعة" autocomplete="off"></div>
+    <div id="miryaBanner" style="display:none;margin:4px 14px 8px;padding:12px 14px;border-radius:16px;background:var(--panel,#fff);border:1px solid var(--border,#ddd)">
+      <b>وضع الميريا شغال</b>
+      <div class="muted small" style="margin:4px 0 10px">ما في إنترنت. لو صاحبك معاك على نفس الواي فاي، اتصلوا بدون تنشيط.</div>
+      <button class="primary" id="miryaConnectBtn" style="width:100%">اتصال بصاحب بدون تنشيط</button>
+    </div>
     <div id="filterChips" class="filterChips" role="tablist" aria-label="قوائم المحادثات"></div>
     <div class="pad homeActions" style="padding-bottom:8px">
       <button class="primary" id="addFriendBtn">إضافة صاحب</button>
@@ -1805,7 +1810,9 @@ function publicMe(){ return {id:me.id,name:me.name,pub:me.pub,bio:me.bio||"",use
 
 /* ============ الحالة ============ */
 let me=null;
-let strictMode=false; // وضع صارم: بدون STUN                       // {id,name}
+let strictMode=false; // وضع الميريا اليدوي: بدون STUN
+let autoMirya=false;  // وضع الميريا التلقائي: اشتغل براهو لما الإنترنت قطع
+const miryaOn=()=>strictMode||autoMirya;                       // {id,name}
 let friends=new Map();
 let statuses=new Map();           // id -> status record (mine + friends, 24h)
 let groups=new Map();             // id -> {id,name,unread,lastTs,lastPreview}
@@ -1900,7 +1907,7 @@ function waitICE(pc,timeout=4500){ return new Promise(res=>{
 /* ============ الاتصال ============ */
 function setStatus(msg,cls=""){ const el=$("#connectStatus"); el.textContent=msg; el.style.display=msg?"":"none"; el.className="status "+cls; if(cls==="bad") el.scrollIntoView({behavior:"smooth",block:"center"}); }
 function newPC(){
-  const pc=new RTCPeerConnection({iceServers:strictMode?[]:STUN});
+  const pc=new RTCPeerConnection({iceServers:miryaOn()?[]:STUN});
   pc.onconnectionstatechange=()=>{
     for(const [fid,c] of conns) if(c.pc!==pc) continue;
     else if(pc.connectionState==="connected"){ setConnState(fid,"connected"); const cur=connStates.get(fid); if(cur){cur.lastSeen=Date.now();cur.attempts=0;} }
@@ -2297,7 +2304,7 @@ async function verifyText(pub,sig,text){
 }
 function signalSend(obj){ if(signalWS&&signalWS.readyState===1) signalWS.send(JSON.stringify(obj)); }
 async function startSignaling(){
-  if(strictMode||!me||!me.priv||!friends.size) return;
+  if(miryaOn()||!me||!me.priv||!friends.size) return;
   if(signalWS&&signalWS.readyState===0) return;
   if(signalWS&&signalWS.readyState===1){ signalWS.onopen&&signalWS.onopen(); return; } // تحديث قائمة الأصحاب
   let ws; try{ ws=new WebSocket(SIGNAL_URL); }catch(e){ return; }
@@ -2326,7 +2333,7 @@ async function startSignaling(){
   };
   ws.onclose=()=>{
     if(signalWS===ws) signalWS=null;
-    if(!me||strictMode) return;
+    if(!me||miryaOn()) return;
     signalRetry=Math.min(signalRetry+1,6);
     clearTimeout(signalTimer);
     signalTimer=setTimeout(startSignaling,Math.min(60000,2000*Math.pow(2,signalRetry)));
@@ -2334,6 +2341,44 @@ async function startSignaling(){
   ws.onerror=()=>{ try{ws.close();}catch(e){} };
 }
 function stopSignaling(){ clearTimeout(signalTimer); if(signalWS){ const ws=signalWS; signalWS=null; try{ws.close();}catch(e){} } }
+
+/* وضع الميريا التلقائي: لو الإنترنت قطع وعندك أصحاب معروفين، بيشتغل براهو
+   (اتصال مباشر على نفس الواي فاي بدون تنشيط)، وبيقيف براهو لما الإنترنت يرجع.
+   المتصفح ما بيقدر يلقى التلفون التاني براهو على الواي فاي، فالاتصال بيتم
+   بضغطة واحدة ومسح QR — والاتنين لازم يكونوا فاتحين التطبيق. */
+let miryaToastShown=false;
+function paintMirya(){
+  const b=$("#miryaBanner"); if(b) b.style.display=autoMirya?"block":"none";
+  const snb=$("#sameNetBtn");
+  if(snb){ snb.textContent=strictMode?"وضع الميريا شغال — اضغط للإيقاف"
+    :autoMirya?"وضع الميريا شغال براهو — ما في إنترنت":"فعّل وضع الميريا";
+    snb.className=miryaOn()?"primary":""; }
+  if(currentFriend) refreshChatHeader();
+}
+async function internetReachable(){
+  if(!navigator.onLine) return false;
+  try{
+    const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(),4000);
+    await fetch(PUSH_HTTP+"/",{mode:"no-cors",cache:"no-store",signal:ctl.signal});
+    clearTimeout(t); return true;
+  }catch(e){ return false; }
+}
+async function checkMirya(){
+  if(!me||strictMode) return;
+  const online=await internetReachable();
+  if(!online&&friends.size&&!autoMirya){
+    autoMirya=true; stopSignaling(); paintMirya();
+    if(!miryaToastShown){ miryaToastShown=true;
+      toast("ما في إنترنت — وضع الميريا اشتغل براهو. لو صاحبك على نفس الواي فاي، اضغط «اتصال» في محادثتو."); }
+  }else if(online&&autoMirya){
+    autoMirya=false; miryaToastShown=false; paintMirya(); startSignaling();
+    toast("رجع الإنترنت — حتتصلوا براكم زي العادة.");
+  }
+}
+window.addEventListener("offline",()=>checkMirya());
+window.addEventListener("online",()=>checkMirya());
+setInterval(()=>{ if(me&&(autoMirya||!signalWS)) checkMirya(); },30000);
+
 
 /* ============ تنبيه عام والتطبيق مقفول (Web Push) ============
    التنبيه ثابت: «في زول رسل ليك رسالة تعال التطبيق» — بدون اسم وبدون نص.
@@ -2401,7 +2446,7 @@ async function disablePush(){
 }
 async function triggerPush(fid){
   // رسالة/حالة/مكالمة لصاحب معروف ما متصل: تنبيه عام يوقظ تلفونو
-  if(strictMode||!me||!me.priv||isOnline(fid)) return;
+  if(miryaOn()||!me||!me.priv||isOnline(fid)) return;
   const f=friends.get(fid); if(!f||f.blocked) return;
   const now=Date.now();
   if(now-(pushThrottle.get(fid)||0)<45000) return;
@@ -2415,7 +2460,7 @@ async function triggerPush(fid){
 }
 
 async function maybeAutoConnect(f){
-  if(strictMode||!f||f.blocked||isOnline(f.id)||autoPCs.has(f.id)) return;
+  if(miryaOn()||!f||f.blocked||isOnline(f.id)||autoPCs.has(f.id)) return;
   if(me.id>f.id) return; // واحد بس بيبدأ عشان ما يتصادموا: الأصغر معرفاً
   const pc=newPC(); autoPCs.set(f.id,pc);
   const dc=pc.createDataChannel("chat",{ordered:true}); dc._pc=pc; pc._dc=dc;
@@ -3779,7 +3824,7 @@ function refreshConnUI(){
   $("#chatState").textContent=(f&&f.blocked)?"محظور عندك"
     :cst==="reconnecting"?"انقطع — جارٍ إعادة الاتصال… 🟡"
     :on?((f&&f.showPresence===false?"آخر ظهور: مخفي":"متصل هسي 🟢")+quality)
-    :"ما متصل هسي — حيتصل براهو أول ما يفتح التطبيق";
+    :miryaOn()?"وضع الميريا — اضغط اتصال وورّي صاحبك الرمز":"ما متصل هسي — حيتصل براهو أول ما يفتح التطبيق";
   $("#chatConnectBtn").style.display=on?"none":"block";
   $("#chatConnectBtn").textContent="اتصال";
   $("#voiceCallBtn").style.display="block"; $("#videoCallBtn").style.display="block";
@@ -4733,6 +4778,10 @@ function bind(){
   };
   document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>{show("viewHome");renderFriends();});
   $("#addFriendBtn").onclick=()=>{show("viewConnect");};
+  { const mb=$("#miryaConnectBtn"); if(mb) mb.onclick=async()=>{
+      show("viewConnect"); $("#tabInvite").click();
+      try{ await makeInvite(); }catch(e){ setStatus("حصلت مشكلة: "+e.message,"bad"); }
+  }; }
   document.querySelectorAll("#bottomNav [data-nav]").forEach(b=>b.onclick=()=>{
     if(b.dataset.nav==="chats"){ show("viewHome"); renderFriends(); }
     else if(b.dataset.nav==="status"){ show("viewStatusPage"); }
@@ -4741,7 +4790,7 @@ function bind(){
   $("#chatConnectBtn").onclick=async()=>{
     show("viewConnect");
     $("#tabInvite").click();
-    toast("بنجهّز كود اتصال جديد — انسخو وارسلو لصاحبك، وخليكم فاتحين التطبيق.");
+    toast(miryaOn()?"بنجهّز رمز الاتصال — خلي صاحبك يمسحو من تلفونو.":"بنجهّز كود اتصال جديد — انسخو وارسلو لصاحبك، وخليكم فاتحين التطبيق.");
     try{ await makeInvite(); }catch(e){ setStatus("حصلت مشكلة: "+e.message,"bad"); }
   };
   $("#listCancelBtn").onclick=closeListEditor;
@@ -5008,8 +5057,7 @@ function bind(){
   $("#prefFontSize").onchange=async e=>{ prefs.fontSize=parseInt(e.target.value); await savePrefs(); ; };
   $("#prefEnterSend").onchange=async e=>{ prefs.enterSend=e.target.checked; await savePrefs(); };
   { const snb=$("#sameNetBtn");
-    const paint=()=>{ snb.textContent=strictMode?"وضع الميريا شغال — اضغط للإيقاف":"فعّل وضع الميريا";
-      snb.className=strictMode?"primary":""; };
+    const paint=paintMirya;
     snb.onclick=async()=>{ strictMode=!strictMode;
       await dbPut("meta",{k:"strict",v:strictMode});
       const t=$("#strictToggle"); if(t) t.checked=strictMode;
@@ -5072,6 +5120,7 @@ function bind(){
   $("#strictToggle").onchange=async e=>{
     strictMode=e.target.checked;
     await dbPut("meta",{k:"strict",v:strictMode});
+    paintMirya(); if(!strictMode) checkMirya();
     toast(strictMode?"وضع الميريا شغال.":"الوضع العادي شغال.");
   };
 
@@ -5400,7 +5449,7 @@ async function biometricUnlock(){
     if(v.check!=="localchat-ok") throw new Error("verifier mismatch");
     cryptoKey=key; bioUnlockedSession=true;
     await loadAll(); await ensureIdentityKey();
-    show("viewHome"); renderFriends(); resetLockTimer(); startSignaling(); refreshPushRegistration();
+    show("viewHome"); renderFriends(); resetLockTimer(); startSignaling(); refreshPushRegistration(); checkMirya();
     toast("اتفتح بالبصمة 👆 غيّر رقمك السري هسي من الإعدادات ← الأمان، بدون ما تحتاج الرقم القديم.");
   }catch(e){
     $("#lockError").textContent="فتح البصمة ما تم — جرّب تاني أو اكتب رقمك السري.";
@@ -5449,7 +5498,7 @@ async function unlockApp(){
   if(!key){ $("#lockError").textContent="الرقم غلط — حاول تاني."; navigator.vibrate&&navigator.vibrate(200); return; }
   cryptoKey=key;
   await loadAll(); await ensureIdentityKey();
-  show("viewHome"); renderFriends(); resetLockTimer(); startSignaling(); refreshPushRegistration();
+  show("viewHome"); renderFriends(); resetLockTimer(); startSignaling(); refreshPushRegistration(); checkMirya();
   if(pendingLinkCode){ const l=pendingLinkCode; pendingLinkCode=null; location.hash=l.kind+"="+l.code; }
 }
 
@@ -5464,7 +5513,7 @@ async function unlockApp(){
     renderBioState();
   } else {
     await loadAll(); await ensureIdentityKey();
-    if(me){ show("viewHome"); renderFriends(); startSignaling(); refreshPushRegistration(); } else show("viewWelcome");
+    if(me){ show("viewHome"); renderFriends(); startSignaling(); refreshPushRegistration(); checkMirya(); } else show("viewWelcome");
   }
   handleLinkFragment().catch(()=>{});
   // رسومات الإيموجي بتتحمّل بس لما لوحة الإيموجي تتفتح أول مرة (أخف على الذاكرة)
@@ -5488,7 +5537,7 @@ async function unlockApp(){
       const wrapped=await crypto.subtle.encrypt({name:"AES-GCM",iv},kek,raw);
       const back=await crypto.subtle.decrypt({name:"AES-GCM",iv},kek,wrapped);
       return bytesToB64(raw)===bytesToB64(back);
-    }, groups:()=>[...groups.values()], sendRaw:(fid,obj)=>sendControl(fid,obj), call:()=>call?{state:call.state,kind:call.kind}:null, strict:()=>strictMode, locked:()=>!cryptoKey&&!!document.querySelector("#viewLock.active"), fingerprint, pc:fid=>conns.get(fid)?.pc };
+    }, groups:()=>[...groups.values()], sendRaw:(fid,obj)=>sendControl(fid,obj), call:()=>call?{state:call.state,kind:call.kind}:null, strict:()=>strictMode, mirya:()=>({auto:autoMirya,on:miryaOn()}), checkMirya, locked:()=>!cryptoKey&&!!document.querySelector("#viewLock.active"), fingerprint, pc:fid=>conns.get(fid)?.pc };
 })();
 </script>
 </body>
