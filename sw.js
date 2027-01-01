@@ -1,12 +1,14 @@
 // البيت الكبير — تنبيه عام والتطبيق مقفول + فتح بدون شبكة.
 // الدفع بدون حمولة: ما في نص رسالة ولا اسم مرسل بيصل هنا، التنبيه ثابت دايماً.
 const VAPID_PUBLIC="BMcm2Lv8JsPGp76176EQ_XssyfWPZzSVHT-uhFPL3-8ai92b-y89fqI1N8cwbxZoxq-DPMC2VE0VHYmYwlsUCwk";
-const CACHE="bayt-29002944d4a2";
+const CACHE="bayt-77a7d145c42e";
 const CORE=["./","index.html","assets/app.js","assets/qrcode.js","assets/jsqr.js","assets/fonts.css"];
 self.addEventListener("install",e=>{
   e.waitUntil((async()=>{
     const c=await caches.open(CACHE);
-    await Promise.allSettled(CORE.map(u=>c.add(u)));
+    await Promise.allSettled(CORE.map(async u=>{
+      const r=await fetch(u,{cache:"reload"}); if(r&&r.ok) await c.put(u,r);
+    }));
     await self.skipWaiting();
   })());
 });
@@ -21,15 +23,21 @@ self.addEventListener("fetch",e=>{
   if(req.method!=="GET") return;
   const url=new URL(req.url);
   if(url.origin!==self.location.origin) return;
-  if(req.mode==="navigate"){
+  // ملفات التطبيق الأساسية: شبكة أولاً مع إعادة تحقق (ETag) عشان النسخة
+  // الجديدة توصل طوالي وما تفضل نسخة قديمة، والكاش بديل بدون شبكة بس.
+  const core=/\/(index\.html|sw\.js)?$/.test(url.pathname)||
+    /\/assets\/(app|qrcode|jsqr)\.js$/.test(url.pathname)||
+    /\/assets\/fonts\.css$/.test(url.pathname);
+  if(req.mode==="navigate"||core){
     e.respondWith((async()=>{
+      const c=await caches.open(CACHE);
       try{
-        const r=await fetch(req);
-        const c=await caches.open(CACHE); c.put("index.html",r.clone());
+        const r=await fetch(req,{cache:"no-cache"});
+        if(r&&r.ok) c.put(req.mode==="navigate"?"index.html":req,r.clone());
         return r;
       }catch(err){
-        const c=await caches.open(CACHE);
-        return (await c.match("index.html"))||(await c.match("./"))||Response.error();
+        return (await c.match(req))||(await c.match("index.html"))||
+          (await c.match("./"))||Response.error();
       }
     })());
     return;

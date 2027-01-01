@@ -33,7 +33,8 @@ const SECURITY_HTML = `
 <h3>حدود التشفير بصراحة</h3>
 <p class="muted">اتصالك بصاحبك مشفّر بـ DTLS ومصادَق بمفتاح هويته، فالرسائل والملفات بتمشي مشفرة بين تلفونينكم وما بيقراها وسيط. لكن ده ما تشفير رسائل مستقل بمفاتيح بتتجدد كل رسالة: تقنية Double Ratchet ما مطبقة حالياً، فما بنوعد بخصائصها. الاتصال المباشر بيوري صاحبك عنوان شبكتك (IP). ولو أضفنا TURN مستقبلاً عشان يمرّر الاتصال، حيمرّر بيانات مشفرة لكنه حيشوف بيانات وصفية زي العناوين والتوقيت. التطبيق ما بيخفي هويتك إخفاءً كاملاً ولا بيعد بحماية مطلقة.</p>
 <h3>لو ضاع تلفونك أو مفتاحك</h3>
-<p class="muted">ما في حساب عندنا نرجّع ليك بيهو هويتك: مفتاحك الخاص في جهازك بس. لو ضاع الجهاز أو اتمسحت بيانات التطبيق بدون نسخة احتياطية، حسابك القديم ما بيترجع وبتبدأ بهوية جديدة وتعرّف أصحابك من جديد، ورمز أمانك حيتغير وهم حيتلقوا تحذير. النسخة الاحتياطية بترجّع أصحابك ورسائلك النصية لكن ما فيها مفتاحك الخاص، فالهوية الجديدة لسه لازمة. المفتاح المثبّت عند خادم التوصيل ما بيتبدل بطلب جديد ساكت.</p>
+<p class="muted">ما في حساب عندنا نرجّع ليك بيهو هويتك: مفتاحك الخاص في جهازك بس. لو ضاع التلفون، أو حذفت بيانات المتصفح/الموقع، أو مسحت التطبيق، الهوية القديمة ما بتترجع — حتى لو عندك نسخة احتياطية — وبتبدأ بهوية جديدة وتعرّف أصحابك من جديد، ورمز أمانك حيتغير وهم حيتلقوا تحذير. نقل الهوية لجهاز جديد ما مدعوم حالياً، والمفتاح المثبّت عند خادم التوصيل ما بيتبدل بطلب جديد ساكت.</p>
+<p class="muted">النسخة الاحتياطية بترجّع: أصحابك ومجموعاتك ورسائلك النصية وجهات الاتصال. وما بترجّع: هويتك ومفتاحك الخاص، ولا الصور والملفات والصوتيات والحالات. عشان كده اعمل نسخة احتياطية من وقت لوقت واحفظ كلمة سرها، لكن اعرف إنها ما بديل عن التلفون ذاتو.</p>
 <h3>سياسة الخصوصية باختصار</h3>
 <p class="muted">ما في حساب ولا رقم تلفون ولا إعلانات ولا تتبّع. بياناتك محفوظة في تلفونك ومشفرة تلقائياً، وكلمة السر بتضيف قفل عند الفتح، ورسائلك بتمشي مباشرة بينك وبين أصحابك. خادم التوصيل بيعرّف التلفونات ببعض وبيبعت التنبيه العام بس، وما بيخزن محتوى. النسخة الاحتياطية باختيارك ومشفرة بكلمة سرك.</p>
 <h3>عندك مشكلة أو ملاحظة؟</h3>
@@ -423,6 +424,10 @@ const incoming=new Map();          // msgId -> {parts,got,meta}
 const sending=new Map();
 const resumeWaiters=new Map(); // msgId -> resolve(offset)           // msgId -> {cancelled}
 const blobURLs=new Map();
+const tempURLs=new Set();
+function makeTempURL(blob){ const u=makeTempURL(blob); tempURLs.add(u); return u; }
+function revokeTempURL(u){ if(u&&tempURLs.delete(u)) URL.revokeObjectURL(u); }
+function revokeBlobURL(id){ const u=blobURLs.get(id); if(u){ URL.revokeObjectURL(u); blobURLs.delete(id); } }
 
 async function loadAll(){
   const m=await dbGet("meta","me"); me=m?m.v:null;
@@ -533,16 +538,31 @@ function spillParts(inc){
   }
 }
 function incBlob(inc,type){ return new Blob([inc.blob||new Blob([]),...inc.parts],{type:type||"application/octet-stream"}); }
+let partialSaveWarned=false;
 async function persistInc(id,inc,meta){
   spillParts(inc);
   try{
     await dbPut("blobs",{id:"partial:"+id,blob:incBlob(inc)});
-    await dbPut("partials",{id,parts:[],got:inc.got,expected:inc.expected||0,meta,spilled:true});
+    await dbPut("partials",{id,parts:[],got:inc.got,expected:inc.expected||0,meta,spilled:true,savedAt:Date.now()});
+    return true;
+  }catch(e){
+    // فشل تخزين (مساحة ممتلئة غالباً): ما ندّعي إن الاستئناف محفوظ
+    if(!partialSaveWarned){ partialSaveWarned=true;
+      toast("مساحة الجهاز قربت تمتلئ — الملف الجاي ممكن ما يكمل لو الاتصال قطع. فضّي مساحة من الإعدادات."); }
+    return false;
+  }
+}
+async function cleanupExpiredPartials(){
+  try{
+    const cutoff=Date.now()-7*86400000;
+    for(const rec of await dbAll("partials"))
+      if(!rec.savedAt||rec.savedAt<cutoff) await clearInc(rec.id);
   }catch(e){}
 }
 async function loadInc(id,meta,fid){
   const saved=await dbGet("partials",id);
   if(!saved) return {parts:[],blob:null,got:0,expected:0,meta,fid};
+  if(!saved.savedAt||saved.savedAt<Date.now()-7*86400000){ await clearInc(id); return {parts:[],blob:null,got:0,expected:0,meta,fid}; }
   let blob=null;
   if(saved.spilled){ const b=await dbGet("blobs","partial:"+id); blob=b?b.blob:null; }
   const parts=saved.parts||[];
@@ -1156,9 +1176,20 @@ function pushSupported(){
 }
 async function registerSW(){
   if(swReg) return swReg;
-  if(!pushSupported()) return null;
-  try{ swReg=await navigator.serviceWorker.register("sw.js"); return swReg; }
-  catch(e){ return null; } // نسخة الملف الواحد ما فيها sw.js — بتشتغل بدون تنبيه مقفول
+  if(location.protocol!=="https:"||!("serviceWorker" in navigator)) return null;
+  try{
+    const hadController=!!navigator.serviceWorker.controller;
+    swReg=await navigator.serviceWorker.register("sw.js",{updateViaCache:"none"});
+    swReg.update().catch(()=>{});
+    // نسخة جديدة فعّلت نفسها: إعادة تحميل مرة واحدة عشان ما تفضل نسخة قديمة
+    navigator.serviceWorker.addEventListener("controllerchange",()=>{
+      if(!hadController) return;
+      try{ if(sessionStorage.getItem("bayt-sw-reloaded")) return;
+        sessionStorage.setItem("bayt-sw-reloaded","1"); }catch(e){}
+      location.reload();
+    });
+    return swReg;
+  }catch(e){ return null; } // نسخة الملف الواحد ما فيها sw.js — بتشتغل بدون تنبيه مقفول
 }
 async function pushFriendHashes(){
   const out=[];
@@ -2069,7 +2100,7 @@ async function broadcastProfile(){
   }
 }
 async function squareAvatarDataURL(file){
-  const url=URL.createObjectURL(file);
+  const url=makeTempURL(file);
   try{
     const img=await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=url; });
     for(const [size,q] of [[256,0.82],[192,0.75],[160,0.7]]){
@@ -2080,7 +2111,7 @@ async function squareAvatarDataURL(file){
       if(out.length<90000) return out;
     }
     return null;
-  } finally { URL.revokeObjectURL(url); }
+  } finally { revokeTempURL(url); }
 }
 
 /* ---- صندوق صادر للحاجات البتستنى الاتصال (شوهد/حذف حالة) ---- */
@@ -2374,7 +2405,7 @@ async function openStatusCreate(){
   show("viewStatusCreate");
 }
 async function compressStatusImage(file,maxDim=1080,quality=0.85){
-  const url=URL.createObjectURL(file);
+  const url=makeTempURL(file);
   try{
     const img=await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=url; });
     const scale=Math.min(1,maxDim/Math.max(img.naturalWidth,img.naturalHeight));
@@ -2382,7 +2413,7 @@ async function compressStatusImage(file,maxDim=1080,quality=0.85){
     cv.width=Math.round(img.naturalWidth*scale); cv.height=Math.round(img.naturalHeight*scale);
     cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
     return await new Promise(res=>cv.toBlob(res,"image/jpeg",quality));
-  } finally { URL.revokeObjectURL(url); }
+  } finally { revokeTempURL(url); }
 }
 async function statusMediaPicked(file,kind){
   if(kind==="file"){
@@ -2391,16 +2422,16 @@ async function statusMediaPicked(file,kind){
     $("#stMediaPrev").innerHTML=`<div class="filecard" style="justify-content:center"><div class="ic">📄</div><div>${esc(file.name)}<br><span class="small">${fmtSize(file.size)}</span></div></div>`;
   } else if(kind==="video"){
     if(file.size>STATUS_VIDEO_MAX){ toast("فيديو الحالة لحدي 25 ميغابايت — اختار فيديو أصغر أو قصّو."); return; }
-    const url=URL.createObjectURL(file);
+    const url=makeTempURL(file);
     const dur=await new Promise(res=>{ const v=document.createElement("video"); v.preload="metadata"; v.onloadedmetadata=()=>res(v.duration||0); v.onerror=()=>res(0); v.src=url; });
-    if(isFinite(dur)&&dur>60){ URL.revokeObjectURL(url); toast("فيديو الحالة لحدي 60 ثانية — الفيديو ده "+Math.round(dur)+" ثانية."); return; }
+    if(isFinite(dur)&&dur>60){ revokeTempURL(url); toast("فيديو الحالة لحدي 60 ثانية — الفيديو ده "+Math.round(dur)+" ثانية."); return; }
     stDraft={kind:"video",blob:file};
     $("#stMediaPrev").innerHTML=`<video src="${url}" controls playsinline style="max-width:100%;max-height:44dvh;border-radius:12px"></video>`;
   } else {
     const blob=await compressStatusImage(file);
     if(!blob){ toast("ما قدرنا نقرا الصورة دي."); return; }
     stDraft={kind:"image",blob};
-    $("#stMediaPrev").innerHTML=`<img src="${URL.createObjectURL(blob)}" style="max-width:100%;max-height:44dvh;border-radius:12px">`;
+    $("#stMediaPrev").innerHTML=`<img src="${makeTempURL(blob)}" style="max-width:100%;max-height:44dvh;border-radius:12px">`;
   }
   $("#stTextBox").style.display="none";
 }
@@ -2710,9 +2741,11 @@ function refreshConnUI(){
   $("#voiceCallBtn").style.display="block"; $("#videoCallBtn").style.display="block";
 }
 async function blobURL(id){
-  if(blobURLs.has(id)) return blobURLs.get(id);
+  if(blobURLs.has(id)){ const u=blobURLs.get(id); blobURLs.delete(id); blobURLs.set(id,u); return u; }
   const b=await dbGet("blobs",id); if(!b) return null;
-  const u=URL.createObjectURL(b.blob); blobURLs.set(id,u); return u;
+  const u=URL.createObjectURL(b.blob); blobURLs.set(id,u);
+  while(blobURLs.size>80){ const oldest=blobURLs.keys().next().value; revokeBlobURL(oldest); }
+  return u;
 }
 async function renderMsgs(){
   if(!currentFriend) return;
@@ -2943,7 +2976,7 @@ async function startVidRec(onSend){
     const type=rec.mimeType||mime||"video/webm";
     vidRec.blob=new Blob(chunks,{type});
     stream.getTracks().forEach(t=>t.stop());
-    const pv=$("#vidRecPreview"); pv.srcObject=null; pv.src=URL.createObjectURL(vidRec.blob);
+    const pv=$("#vidRecPreview"); pv.srcObject=null; pv.src=makeTempURL(vidRec.blob);
     pv.muted=false; pv.controls=true; pv.loop=true; pv.play().catch(()=>{});
     $("#vidRecHint").textContent="دي المعاينة — ترسلها ولا تعيد؟";
     $("#vidRecActions").style.display="flex";
@@ -3129,7 +3162,7 @@ function openEditor(file,kind){
   $("#edImageTools").style.display=kind==="image"?"block":"none";
   $("#edVideoTools").style.display=kind==="video"?"block":"none";
   const prev=$("#edPreview"); prev.innerHTML="";
-  const url=URL.createObjectURL(file);
+  const url=makeTempURL(file);
   if(kind==="image"){
     const img=new Image();
     img.onload=()=>{ ed.img=img; drawEditor(); };
@@ -3204,7 +3237,7 @@ function drawEditor(){
 }
 async function trimVideo(file,start,end){
   const v=document.createElement("video");
-  v.src=URL.createObjectURL(file); v.muted=false; v.playsInline=true;
+  v.src=makeTempURL(file); v.muted=false; v.playsInline=true;
   await new Promise((res,rej)=>{ v.onloadedmetadata=res; v.onerror=rej; });
   const stream=v.captureStream ? v.captureStream() : null;
   if(!stream||!window.MediaRecorder) throw new Error("unsupported");
@@ -3900,7 +3933,7 @@ function bind(){
     if(e.target.dataset.nativeVideo==="status"){ e.target.dataset.nativeVideo=""; await statusMediaPicked(f,"video"); show("viewStatusCreate"); }
     else openEditor(f,attachKind); };
   $("#audioPick").onchange=async e=>{ const f=e.target.files[0]; if(!f) return;
-    const dur=await new Promise(res=>{ const a=document.createElement("audio"); a.preload="metadata"; a.onloadedmetadata=()=>res(isFinite(a.duration)?a.duration:0); a.onerror=()=>res(0); a.src=URL.createObjectURL(f); });
+    const dur=await new Promise(res=>{ const a=document.createElement("audio"); a.preload="metadata"; a.onloadedmetadata=()=>res(isFinite(a.duration)?a.duration:0); a.onerror=()=>res(0); a.src=makeTempURL(f); });
     const extra={duration:Math.round(dur*10)/10,wave:Array(28).fill(.35)};
     if(audioFallbackDone){ const cb=audioFallbackDone; audioFallbackDone=null; await cb(f,extra); }
     else await sendAttachment(f,"voice",null,extra); };
@@ -3967,7 +4000,7 @@ function bind(){
     if(!confirm("تمسح الوسائط المحفوظة؟")) return;
     const blobs=await dbAll("blobs");
     let freed=0;
-    for(const b of blobs){ freed+=b.blob?b.blob.size:0; await dbDel("blobs",b.id); blobURLs.delete(b.id); }
+    for(const b of blobs){ freed+=b.blob?b.blob.size:0; await dbDel("blobs",b.id); revokeBlobURL(b.id); }
     for(const st of [...statuses.values()]) if(st.kind!=="text") await deleteStatusLocal(st);
     renderStorageDetail(); renderStatusStrip();
     toast("اتمسحت الوسائط واتحررت "+fmtSize(freed)+" 🧹");
@@ -4132,7 +4165,7 @@ function bind(){
           <button class="voicePlay" title="تشغيل">▶</button><div class="voiceBars">${bars}</div>
           <span class="voiceDur" data-total="${cleanNum(extra.duration,86400)}">${fmtDur(extra.duration)}</span>
           <button class="voiceSpeed">1×</button>
-          <audio src="${URL.createObjectURL(file)}" preload="metadata" style="display:none"></audio></div>
+          <audio src="${makeTempURL(file)}" preload="metadata" style="display:none"></audio></div>
           <p class="muted small">دي حالتك الصوتية — اختار الجمهور واضغط نشر الحالة.</p>`;
         wireVoicePlayers($("#stMediaPrev"));
       }); });
@@ -4237,8 +4270,9 @@ function bind(){
     const key=await deriveKey(pw,salt);
     const out={app:"localchat",encrypted:true,salt:bytesToB64(salt),iter:PBKDF2_ITER,data:await encJSON(key,data)};
     const a=document.createElement("a");
-    a.href=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:"application/json"}));
+    a.href=makeTempURL(new Blob([JSON.stringify(out)],{type:"application/json"}));
     a.download="محادثات-محلية-نسخة-احتياطية.json"; a.click();
+    setTimeout(()=>revokeTempURL(a.href),4000);
     toast("اتصدّرت نسخة مشفرة بكلمة سرك 🔒 احفظها في مكان أمين.");
   };
   $("#importBtn").onclick=()=>$("#importPick").click();
@@ -4294,6 +4328,8 @@ function bind(){
     for(const pc of autoPCs.values()){ try{pc.close();}catch(e){} } autoPCs.clear();
     if(pendingPC){ try{pendingPC.close();}catch(e){} pendingPC=null; pendingKind=null; }
     for(const st of ["meta","friends","messages","blobs","groups","partials","statuses"]) await tx(st,"readwrite",s=>s.clear());
+    for(const id of [...blobURLs.keys()]) revokeBlobURL(id);
+    for(const u of [...tempURLs]) revokeTempURL(u);
     cryptoKey=null; deviceKeyCache=null; pinProtected=false; if(bioRawKey){bioRawKey.fill(0);bioRawKey=null;} me=null; friends.clear(); groups.clear(); statuses.clear(); closeFriends.clear(); currentFriend=null; bioUnlockedSession=false;
     try{ localStorage.removeItem("lc-answer-link"); }catch(e){}
     try{ if(window.caches){ for(const k of await caches.keys()) await caches.delete(k); } }catch(e){}
@@ -4482,7 +4518,7 @@ async function unlockApp(){
 
 /* ============ البداية + خطافات اختبار ============ */
 (async()=>{
-  await openDB(); bind(); await applyPreUnlockIcon();
+  await openDB(); bind(); await applyPreUnlockIcon(); registerSW();
   $("#unlockBtn").onclick=unlockApp;
   $("#lockPin").addEventListener("keydown",e=>{ if(e.key==="Enter") unlockApp(); });
   for(const ev of ["pointerdown","keydown"]) document.addEventListener(ev,()=>resetLockTimer(),{passive:true});
@@ -4494,7 +4530,7 @@ async function unlockApp(){
     cryptoKey=await ensureDeviceKey(); // تشفير تلقائي حتى بدون كلمة سر
     if(cryptoKey) await encryptPlainRecords(); // ترحيل أي سجلات قديمة plain
     else if(deviceKeyFailed) setTimeout(()=>toast("تنبيه: التشفير المحلي ما اشتغل في جهازك. فعّل كلمة مرور من الإعدادات عشان بياناتك تتقفل وتتشفر."),800);
-    await loadAll(); await ensureIdentityKey();
+    await loadAll(); await ensureIdentityKey(); cleanupExpiredPartials();
     if(me){ show("viewHome"); renderFriends(); startSignaling(); refreshPushRegistration(); checkMirya(); } else show("viewWelcome");
   }
   handleLinkFragment().catch(()=>{});
