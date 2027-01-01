@@ -803,7 +803,8 @@ input[type=checkbox]{accent-color:#075B50;width:20px;height:20px}::-webkit-scrol
     </div>
     <input id="welcomeName" placeholder="اسمك" maxlength="40" autocomplete="name">
     <div style="height:12px"></div>
-    <input id="welcomePin" type="password" inputmode="numeric" placeholder="الرقم السري — 6 أرقام على الأقل (اختياري)" autocomplete="new-password">
+    <input id="welcomePin" type="password" placeholder="كلمة السر — 6 حروف أو أرقام على الأقل (اختياري)" autocomplete="new-password">
+    <div class="muted small" style="margin-top:8px">بياناتك بتتشفر في جهازك تلقائياً. كلمة السر بتضيف قفل عند الفتح — كلمة أطول بتتذكرها، زي كلمتين بتحبهم، أقوى.</div>
     <div style="height:18px"></div>
     <button class="primary" id="welcomeGo" style="width:100%;padding:15px;font-size:17px">ابدأ</button>
     <div style="text-align:center;margin-top:22px">
@@ -824,7 +825,7 @@ input[type=checkbox]{accent-color:#075B50;width:20px;height:20px}::-webkit-scrol
   <main class="pad" style="display:flex;flex-direction:column;justify-content:center;min-height:100%;box-sizing:border-box;max-width:420px;margin:0 auto;width:100%">
     <div class="glassCard" style="text-align:center">
       <div class="lockLogo appIconSlot" id="lockLogo"></div><div style="font-size:20px;font-weight:800">البيت الكبير</div><div class="appSub" style="margin-bottom:8px">عاداتنا السودانية لسه معانا</div>
-      <input id="lockPin" type="password" inputmode="numeric" placeholder="الرقم السري" autocomplete="current-password" style="text-align:center; font-size:20px">
+      <input id="lockPin" type="password" placeholder="كلمة السر" autocomplete="current-password" style="text-align:center; font-size:20px">
       <div class="muted small" id="lockError" style="color:#ff8a8a; min-height:20px; margin:7px 0"></div>
       <button class="primary" id="unlockBtn" style="width:100%; padding:14px">فتح</button>
       <button id="bioUnlockBtn" style="width:100%; padding:14px; margin-top:9px; display:none">فتح بالبصمة</button>
@@ -1302,7 +1303,7 @@ input[type=checkbox]{accent-color:#075B50;width:20px;height:20px}::-webkit-scrol
     <div class="secTitle">الأمان والنسخ الاحتياطي</div>
     <div class="card">
       <b>نسخة احتياطية</b>
-      <p class="muted">احفظ نسخة خفيفة من أصحابك ورسائلك النصية عندك، وقت ما تحب.</p>
+      <p class="muted">احفظ نسخة خفيفة عندك وقت ما تحب. فيها أصحابك ومجموعاتك ورسائلك النصية وجهات الاتصال، وبدون الصور والملفات والصوتيات. النسخة بتتشفر بكلمة سر بتختارها، والاستيراد بيضيف الناقص بس وما بيمسح الموجود.</p>
       <div class="row">
         <button id="exportBtn">تصدير نسخة</button>
         <button id="importBtn">استيراد نسخة</button>
@@ -1310,17 +1311,17 @@ input[type=checkbox]{accent-color:#075B50;width:20px;height:20px}::-webkit-scrol
       <input type="file" id="importPick" accept=".json,application/json" style="display:none">
     </div>
     <div class="card">
-      <b>القفل برقم سري والتشفير المحلي</b>
+      <b>القفل بكلمة سر والتشفير المحلي</b>
       <p class="muted" id="pinState"></p>
-      <input id="pinCurrent" type="password" inputmode="numeric" placeholder="الرقم الحالي (لو في)" autocomplete="current-password">
+      <input id="pinCurrent" type="password" placeholder="كلمة السر الحالية (لو في)" autocomplete="current-password">
       <div style="height:8px"></div>
-      <input id="pinNew" type="password" inputmode="numeric" placeholder="الرقم الجديد — 6 أرقام على الأقل" autocomplete="new-password">
+      <input id="pinNew" type="password" placeholder="كلمة السر الجديدة — 6 حروف أو أرقام على الأقل" autocomplete="new-password">
       <div style="height:8px"></div>
       <div class="row">
-        <button class="primary" id="pinSetBtn">تفعيل / تغيير الرقم</button>
+        <button class="primary" id="pinSetBtn">تفعيل / تغيير كلمة السر</button>
         <button id="pinRemoveBtn" class="danger">إلغاء القفل</button>
       </div>
-      <p class="muted small">اختار رقم بتتذكرو بسهولة.</p>
+      <p class="muted small">كلمة أطول بتتذكرها، زي كلمتين بتحبهم، أقوى من أرقام بس. كلمة السر ما بتتحفظ عندنا — لو نسيتها وما في بصمة مفعّلة، البيانات المقفولة ما بترجع.</p>
       <div class="sliderRow"><span>قفل تلقائي</span>
         <select id="lockTimeoutSel" style="flex:1; padding:9px; border-radius:10px; background:var(--panel2); color:var(--text); border:1px solid #2b3d50">
           <option value="-1">فوراً عند الخروج</option>
@@ -1331,7 +1332,7 @@ input[type=checkbox]{accent-color:#075B50;width:20px;height:20px}::-webkit-scrol
         </select>
       </div>
       <div style="height:10px"></div>
-      <b>فتح بالبصمة (لو نسيت الرقم)</b>
+      <b>فتح بالبصمة (لو نسيت كلمة السر)</b>
       <p class="muted" id="bioState"></p>
       <div class="row">
         <button id="bioEnrollBtn">تفعيل فتح البصمة</button>

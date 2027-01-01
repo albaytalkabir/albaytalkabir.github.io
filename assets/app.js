@@ -15,7 +15,7 @@ const SECURITY_HTML = `
 <h3 style="margin-top:0">خصوصيتك أولاً</h3>
 <p class="muted">البيت الكبير بيوصّلك بصاحبك مباشرة، بدون حساب وبدون رقم تلفون. رسائلك وملفاتك وحالاتك بتتحفظ عندك وعند أصحابك بس، واتصالك مشفّر عشان كلامك يفضل بينكم.</p>
 <h3>كيف بتتصل بصاحبك؟</h3>
-<p class="muted">امسح رمز QR وانتو مع بعض، أو تبادلوا كود الدعوة في الخاص. كل دعوة بتشتغل مرة واحدة وبتنتهي بعد 30 دقيقة، وبياناتها بعد علامة # في الرابط فما بتصل أي خادم. الاتصال المباشر ممكن يوري صاحبك عنوان شبكتك (IP) زي أي اتصال مباشر، فتبادل الدعوات مع ناس بتثق فيهم بس. صاحبك ومحادثتكم ثابتين عندك، ورسائلك بتترسل براها أول ما تتصلوا.</p>
+<p class="muted">امسح رمز QR وانتو مع بعض، أو تبادلوا كود الدعوة في الخاص. كل دعوة بتشتغل مرة واحدة وبتنتهي بعد 30 دقيقة، وبياناتها بعد علامة # في الرابط فما بتصل أي خادم. الاتصال المباشر ممكن يوري صاحبك عنوان شبكتك (IP) زي أي اتصال مباشر، فتبادل الدعوات مع ناس بتثق فيهم بس. بنستخدم STUN بس عشان التلفونات تلقى بعض (وهو بيشوف عنوان IP بتاعك)، وما في TURN بيمرّر كلامك — عشان كده لو الشبكة منعت الاتصال المباشر، ممكن الاتصال ما يتم. صاحبك ومحادثتكم ثابتين عندك، ورسائلك بتترسل براها أول ما تتصلوا.</p>
 <h3>رمز الأمان</h3>
 <p class="muted">لكل صاحب رمز أمان خاص بيهو. قارنو معاهو أول مرة، ولو اتغير بعدين التطبيق بيوقف الاتصال وبيحذّرك لحدي ما تقرر بنفسك.</p>
 <h3>الإشعارات</h3>
@@ -25,13 +25,13 @@ const SECURITY_HTML = `
 <h3>وضع الميريا</h3>
 <p class="muted">لو إنت وصاحبك في نفس الواي فاي، بتتكلموا بدون إنترنت وبدون تنشيط، واتصالكم مشفّر وخصوصيتكم محفوظة.</p>
 <h3>القفل والبصمة</h3>
-<p class="muted">الرقم السري بيقفل التطبيق وبيشفّر بياناتك في تلفونك. اختار رقم بتتذكرو بسهولة، وفعّل فتح البصمة عشان تفتح بسرعة وأمان.</p>
+<p class="muted">بياناتك بتتشفر في تلفونك تلقائياً بمفتاح محفوظ في الجهاز، حتى بدون كلمة سر. ده بيحميها لو زول نسخ ملفات التطبيق، لكن أي زول يفتح التطبيق في تلفونك بيقدر يشوفها. كلمة السر بتضيف قفل بيطلبها كل مرة تفتح، فهي حماية أقوى — اختار كلمة أطول بتتذكرها، وفعّل فتح البصمة عشان تفتح بسرعة.</p>
 <h3>صلاحياتك في يدك</h3>
 <p class="muted">الكاميرا والمايكروفون والإشعارات بتشتغل بإذنك وقت الاستعمال بس.</p>
 <h3>نسختك الاحتياطية باختيارك</h3>
-<p class="muted">إنت البتقرر متين تعمل نسخة احتياطية ووين تحفظها، من الإعدادات وقت ما تحب. النسخة دايماً مشفرة بكلمة سر بتختارها، وما بتتفتح إلا بيها.</p>
+<p class="muted">إنت البتقرر متين تعمل نسخة احتياطية ووين تحفظها، من الإعدادات وقت ما تحب. فيها أصحابك ومجموعاتك ورسائلك النصية وجهات الاتصال، وبدون الصور والملفات والصوتيات ومفتاحك الخاص. النسخة دايماً مشفرة بكلمة سر بتختارها، وما بتتفتح إلا بيها.</p>
 <h3>سياسة الخصوصية باختصار</h3>
-<p class="muted">ما في حساب ولا رقم تلفون ولا إعلانات ولا تتبّع. بياناتك محفوظة في تلفونك ومشفرة برقمك السري، ورسائلك بتمشي مباشرة بينك وبين أصحابك. خادم التوصيل بيعرّف التلفونات ببعض وبيبعت التنبيه العام بس، وما بيخزن محتوى. النسخة الاحتياطية باختيارك ومشفرة بكلمة سرك.</p>
+<p class="muted">ما في حساب ولا رقم تلفون ولا إعلانات ولا تتبّع. بياناتك محفوظة في تلفونك ومشفرة تلقائياً، وكلمة السر بتضيف قفل عند الفتح، ورسائلك بتمشي مباشرة بينك وبين أصحابك. خادم التوصيل بيعرّف التلفونات ببعض وبيبعت التنبيه العام بس، وما بيخزن محتوى. النسخة الاحتياطية باختيارك ومشفرة بكلمة سرك.</p>
 <h3>عندك مشكلة أو ملاحظة؟</h3>
 <p class="muted">تواصل مع الدعم: <b dir="ltr">0962768516</b> — مكالمة أو واتساب، ونرد عليك بأسرع ما نقدر.</p>
 <h3>الحالات والمقربون</h3>
@@ -130,21 +130,63 @@ const rawPut=(st,v)=>tx(st,"readwrite",s=>s.put(v));
 const dbDel=(st,k)=>tx(st,"readwrite",s=>s.delete(k));
 const rawAll=st=>tx(st,"readonly",s=>s.getAll());
 
-/* ============ التشفير المحلي برقم سري (PIN) ============
-   المفتاح بيُشتق من الرقم السري بـ PBKDF2 وما بيتحفظ لا الرقم لا المفتاح.
-   السجلات بتتشفر AES-GCM في IndexedDB. نسيت الرقم = البيانات ما بترجع. */
-let cryptoKey=null;         // CryptoKey في الذاكرة بس
+/* ============ التشفير المحلي ============
+   بدون كلمة سر: مفتاح جهاز عشوائي غير قابل للاستخراج بيتحفظ كـ CryptoKey
+   في IndexedDB وبيشفّر السجلات تلقائياً. ده بيحمي نسخة ملفات التطبيق،
+   لكنه ما قفل: أي زول يفتح التطبيق في الجهاز بيقدر يشوف البيانات.
+   بكلمة سر: مفتاح بيانات عشوائي بيتلفّ بمفتاح مشتق منها بـ PBKDF2،
+   وكلمة السر نفسها ما بتتحفظ ولا بتتسجل في أي مكان.
+   السجلات بتتشفر AES-GCM في IndexedDB، وكل تشفيرة بـ IV عشوائي جديد. */
+let cryptoKey=null;         // CryptoKey اليومي في الذاكرة بس (غير قابل للاستخراج)
+let deviceKeyCache=null;    // مفتاح الجهاز (بدون كلمة سر)
+let pinProtected=false;     // في كلمة سر مفعّلة؟ القفل التلقائي بيشتغل بس وقتها
+let bioRawKey=null;         // مفتاح البيانات الخام في جلسة البصمة بس، عشان تغيير كلمة السر بدون القديمة
 const ENC_STORES=new Set(["meta","friends","groups","messages","partials","blobs","statuses"]);
-const PLAIN_META=new Set(["salt","verifier","lockTimeout","bioWrap","appIconVariant","usedCodes","pinWrap","kdfIter"]);
+const PLAIN_META=new Set(["salt","verifier","lockTimeout","bioWrap","appIconVariant","usedCodes","pinWrap","kdfIter","deviceKey","unlockThrottle"]);
 const PBKDF2_ITER=600000;
 const PBKDF2_LEGACY_ITER=310000;
 const te=new TextEncoder(), td=new TextDecoder();
 function bytesToB64(b){ let s=""; const u=new Uint8Array(b); for(let i=0;i<u.length;i+=8192) s+=String.fromCharCode(...u.subarray(i,i+8192)); return btoa(s); }
 function b64ToBytes(s){ const bin=atob(s); const u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return u; }
+async function deriveRaw(pin,salt,iter=PBKDF2_ITER){
+  const base=await crypto.subtle.importKey("raw",te.encode(pin),"PBKDF2",false,["deriveBits"]);
+  const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:iter,hash:"SHA-256"},base,256);
+  return new Uint8Array(bits);
+}
+/* المفتاح اليومي دايماً غير قابل للاستخراج؛ الخام بيظهر بس لحظة اللفّ/الفكّ */
+const importDataKey=raw=>crypto.subtle.importKey("raw",raw,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
 async function deriveKey(pin,salt,iter=PBKDF2_ITER){
-  const base=await crypto.subtle.importKey("raw",te.encode(pin),"PBKDF2",false,["deriveKey"]);
-  return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:iter,hash:"SHA-256"},
-    base,{name:"AES-GCM",length:256},true,["encrypt","decrypt"]);
+  const raw=await deriveRaw(pin,salt,iter);
+  try{ return await importDataKey(raw); } finally{ raw.fill(0); }
+}
+const keyKind=key=>!key?null:(key===deviceKeyCache?"d":"p");
+const isDeviceKey=k=>!!k&&k.type==="secret"&&k.extractable===false&&k.algorithm&&k.algorithm.name==="AES-GCM"&&k.usages.includes("encrypt")&&k.usages.includes("decrypt");
+/* مفتاح الجهاز: بيتنشئ وبيتحفظ قبل تشفير أي سجل، وبنتأكد إنو رجع من
+   IndexedDB شغال قبل ما نعتمد عليهو. لو الجهاز/المتصفح ما بيدعم حفظ
+   CryptoKey، بنرجع null وبنفضل بدون تشفير تلقائي بدل ما نضيّع بيانات. */
+async function ensureDeviceKey(create=true){
+  if(deviceKeyCache) return deviceKeyCache;
+  let createdNew=false;
+  try{
+    const rec=await rawGet("meta","deviceKey");
+    if(rec){
+      if(isDeviceKey(rec.v)){ deviceKeyCache=rec.v; return deviceKeyCache; }
+      return null; // سجل موجود بصيغة غريبة: ما بنكتب فوقه أبداً
+    }
+    if(!create) return null;
+    const k=await crypto.subtle.generateKey({name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+    createdNew=true;
+    await rawPut("meta",{k:"deviceKey",v:k});
+    const back=await rawGet("meta","deviceKey");
+    if(!back||!isDeviceKey(back.v)) throw new Error("deviceKey unsupported");
+    const probe=await encJSON(back.v,{check:"device-ok"});
+    if((await decJSON(back.v,probe)).check!=="device-ok") throw new Error("deviceKey probe");
+    deviceKeyCache=back.v; return deviceKeyCache;
+  }catch(e){
+    // مفتاح لسه منشأ وما اتشفّر بيهو أي سجل: مسحه آمن. سجل قديم ما بنلمسه.
+    if(createdNew){ try{ await dbDel("meta","deviceKey"); }catch(_){} }
+    return null;
+  }
 }
 async function encJSON(key,obj){
   const iv=crypto.getRandomValues(new Uint8Array(12));
@@ -184,9 +226,9 @@ function partialFromJSON(v){ return {...v,parts:(v.parts||[]).map(x=>b64ToBytes(
 async function encryptRecord(st,v,key=cryptoKey){
   if(!key||!ENC_STORES.has(st)) return v;
   if(st==="meta"&&PLAIN_META.has(v.k)) return v;
-  if(st==="blobs") return {id:v.id,mime:v.blob.type,encBlob:await encBlob(key,v.blob)};
+  if(st==="blobs") return {id:v.id,mime:v.blob.type,encBlob:await encBlob(key,v.blob),kk:keyKind(key)};
   const data=st==="partials"?partialToJSON(v):v;
-  const rec={enc:await encJSON(key,data)};
+  const rec={enc:await encJSON(key,data),kk:keyKind(key)}; // kk: نوع المفتاح بس، عشان استكمال الترحيل لو اتقفل في النص
   if(v.id) rec.id=v.id;
   if(v.k) rec.k=v.k;
   if(st==="messages") rec.friendId=v.friendId; // للفهرس بس، المحتوى مشفر
@@ -217,56 +259,122 @@ async function dbByFriend(fid){
   const out=[]; for(const r of rows) out.push(await decryptRecord("messages",r));
   return out.sort((a,b)=>a.ts-b.ts);
 }
-/* مفتاح بيانات عشوائي ثابت، بيتلفّ بمفتاح مشتق من الرقم السري.
-   تغيير الرقم بيعيد لفّ المفتاح بس — البيانات ما بتتلمس، فما في ضياع
-   لو التطبيق اتقفل في النص. */
-async function setupPIN(pin,dataKey){
-  const dk=dataKey||await crypto.subtle.generateKey({name:"AES-GCM",length:256},true,["encrypt","decrypt"]);
-  const salt=crypto.getRandomValues(new Uint8Array(16));
-  const kek=await deriveKey(pin,salt,PBKDF2_ITER);
-  const raw=await crypto.subtle.exportKey("raw",dk);
-  const wrap={v:2,salt:bytesToB64(salt),iter:PBKDF2_ITER,wrapped:await encJSON(kek,{key:bytesToB64(raw)})};
-  const verifier=await encJSON(dk,{check:"localchat-ok"});
-  await rawPut("meta",{k:"pinWrap",v:wrap}); // علامة الالتزام أولاً
-  await rawPut("meta",{k:"salt",v:bytesToB64(salt)});
-  await rawPut("meta",{k:"kdfIter",v:PBKDF2_ITER});
-  await rawPut("meta",{k:"verifier",v:verifier});
-  return dk;
+/* مفتاح بيانات عشوائي ثابت، بيتلفّ بمفتاح مشتق من كلمة السر (ملح عشوائي
+   جديد كل مرة). تغيير كلمة السر بيعيد لفّ المفتاح بس — البيانات ما بتتلمس،
+   فما في ضياع لو التطبيق اتقفل في النص. rawKey اختياري: الخام الحالي عند
+   تغيير كلمة السر أو الترحيل من البيانات القديمة. */
+async function setupPIN(pin,rawKey){
+  const raw=rawKey?new Uint8Array(rawKey):crypto.getRandomValues(new Uint8Array(32));
+  try{
+    const salt=crypto.getRandomValues(new Uint8Array(16));
+    const kek=await deriveKey(pin,salt,PBKDF2_ITER);
+    const wrap={v:2,salt:bytesToB64(salt),iter:PBKDF2_ITER,wrapped:await encJSON(kek,{key:bytesToB64(raw)})};
+    const dk=await importDataKey(raw);
+    const verifier=await encJSON(dk,{check:"localchat-ok"});
+    await rawPut("meta",{k:"pinWrap",v:wrap}); // علامة الالتزام أولاً
+    await rawPut("meta",{k:"salt",v:bytesToB64(salt)});
+    await rawPut("meta",{k:"kdfIter",v:PBKDF2_ITER});
+    await rawPut("meta",{k:"verifier",v:verifier});
+    pinProtected=true;
+    return dk;
+  } finally{ raw.fill(0); }
 }
-async function verifyPIN(pin){
+/* بيرجع {key,raw} أو null. الخام للّفّ من جديد بس (تغيير كلمة السر/بصمة)،
+   والمستدعي مسؤول يصفّرو. كلمة السر ما بتتحفظ ولا بتتسجل. */
+async function verifyPINRaw(pin){
   const verRec=await rawGet("meta","verifier");
   if(!verRec) return null;
   const wrapRec=await rawGet("meta","pinWrap");
   if(wrapRec&&wrapRec.v&&wrapRec.v.wrapped){
+    let raw=null;
     try{
-      const kek=await deriveKey(pin,b64ToBytes(wrapRec.v.salt),wrapRec.v.iter||PBKDF2_ITER);
+      const iter=Math.floor(Number(wrapRec.v.iter)||PBKDF2_ITER);
+      if(iter<100000||iter>2000000) return null;
+      const kek=await deriveKey(pin,b64ToBytes(wrapRec.v.salt),iter);
       const out=await decJSON(kek,wrapRec.v.wrapped);
-      const dk=await crypto.subtle.importKey("raw",b64ToBytes(out.key),{name:"AES-GCM",length:256},true,["encrypt","decrypt"]);
+      raw=b64ToBytes(out.key);
+      if(raw.length!==32){ raw.fill(0); return null; }
+      const dk=await importDataKey(raw);
       const v=await decJSON(dk,verRec.v);
-      return v.check==="localchat-ok"?dk:null;
-    }catch(e){ return null; }
+      if(v.check!=="localchat-ok"){ raw.fill(0); return null; }
+      return {key:dk,raw};
+    }catch(e){ if(raw) raw.fill(0); return null; }
   }
-  // بيانات قديمة: المفتاح مشتق مباشرة من الرقم (310 ألف) — نفتح ونرحّل للفّ
+  // بيانات قديمة: المفتاح مشتق مباشرة من كلمة السر (310 ألف) — نفتح ونرحّل للفّ
   const saltRec=await rawGet("meta","salt");
   if(!saltRec) return null;
   const iterRec=await rawGet("meta","kdfIter");
-  const key=await deriveKey(pin,b64ToBytes(saltRec.v),iterRec?iterRec.v:PBKDF2_LEGACY_ITER);
-  try{ const v=await decJSON(key,verRec.v);
-    if(v.check!=="localchat-ok") return null;
-    try{ await setupPIN(pin,key); }catch(e){/* الترحيل بيحاول تاني المرة الجاية */}
-    return key;
-  }catch(e){ return null; }
+  let raw;
+  try{ raw=await deriveRaw(pin,b64ToBytes(saltRec.v),iterRec?iterRec.v:PBKDF2_LEGACY_ITER); }
+  catch(e){ return null; }
+  try{
+    const key=await importDataKey(raw);
+    const v=await decJSON(key,verRec.v);
+    if(v.check!=="localchat-ok"){ raw.fill(0); return null; }
+    try{ await setupPIN(pin,raw); }catch(e){/* الترحيل بيحاول تاني المرة الجاية */}
+    return {key,raw};
+  }catch(e){ raw.fill(0); return null; }
 }
-/* لو التطبيق اتقفل في نص تفعيل القفل، سجلات لسه plain بتتشفر عند الفتح */
+async function verifyPIN(pin){
+  const r=await verifyPINRaw(pin);
+  if(!r) return null;
+  r.raw.fill(0);
+  return r.key;
+}
+/* إبطاء محاولات الفتح: بعد 3 غلطات انتظار بيزيد (5،10،20… لحدي 60 ثانية).
+   بيتحفظ في الجهاز عشان إعادة الفتح ما تصفّرو. الحماية الأساسية هي
+   PBKDF2 بـ600 ألف دورة، وده بس بيصعّب التجريب من واجهة التطبيق. */
+async function unlockWaitMs(){
+  try{ const rec=await rawGet("meta","unlockThrottle");
+    return rec&&rec.v?Math.max(0,(+rec.v.until||0)-Date.now()):0; }catch(e){ return 0; }
+}
+async function recordUnlockFail(){
+  try{ const rec=await rawGet("meta","unlockThrottle");
+    const n=((rec&&rec.v&&+rec.v.n)||0)+1;
+    const delay=n<=2?0:Math.min(60,5*Math.pow(2,n-3))*1000;
+    await rawPut("meta",{k:"unlockThrottle",v:{n,until:Date.now()+delay}});
+  }catch(e){}
+}
+async function recordUnlockOk(){
+  try{ await rawPut("meta",{k:"unlockThrottle",v:{n:0,until:0}}); }catch(e){}
+}
+/* محاولة تحقق واحدة مع الإبطاء. بيرجع {key,raw?} أو {wait} أو null */
+async function attemptVerifyPIN(pin,needRaw=false){
+  const wait=await unlockWaitMs();
+  if(wait>0) return {wait};
+  const r=await verifyPINRaw(pin);
+  if(!r){ await recordUnlockFail(); return null; }
+  await recordUnlockOk();
+  if(!needRaw){ r.raw.fill(0); delete r.raw; }
+  return r;
+}
+/* استكمال الترحيل بأمان لو التطبيق اتقفل في النص:
+   - سجلات لسه plain (من قبل التشفير التلقائي/كلمة السر) بتتشفر بالمفتاح الحالي.
+   - سجلات مشفرة بمفتاح الجهاز ولسه ما اترحّلت لكلمة السر بتتفك بمفتاح
+     الجهاز وتتعاد بالمفتاح الحالي، وبعد اكتمالها بيتمسح مفتاح الجهاز.
+   كل سجل بيتبدّل في مكانه، فإعادة التشغيل بتكمّل من محل ما وقفت. */
 async function encryptPlainRecords(){
   if(!cryptoKey) return;
+  const curKind=keyKind(cryptoKey);
+  let deviceLeft=false;
   for(const st of ENC_STORES){
     const rows=await rawAll(st);
     for(const rec of rows){
       if(st==="meta"&&PLAIN_META.has(rec.k)) continue;
-      if(rec.enc||rec.encBlob) continue;
-      await rawPut(st,await encryptRecord(st,rec,cryptoKey));
+      if(!rec.enc&&!rec.encBlob){ await rawPut(st,await encryptRecord(st,rec,cryptoKey)); continue; }
+      if(rec.kk&&rec.kk!==curKind){
+        if(rec.kk==="d"&&curKind==="p"){
+          const dk=deviceKeyCache||await ensureDeviceKey(false);
+          if(!dk){ deviceLeft=true; continue; }
+          try{ const plain=await decryptRecord(st,rec,dk);
+            await rawPut(st,await encryptRecord(st,plain,cryptoKey));
+          }catch(e){ deviceLeft=true; }
+        } else deviceLeft=true; // مشفر بمفتاح تاني ما عندنا هسي: بنخليه زي ما هو
+      }
     }
+  }
+  if(curKind==="p"&&!deviceLeft){
+    try{ await dbDel("meta","deviceKey"); deviceKeyCache=null; }catch(e){}
   }
 }
 async function reencryptAll(oldKey,newKey){
@@ -1730,7 +1838,8 @@ const APP_ICONS={
 };
 let iconUid=0;
 function appIconHTML(variant,custom){
-  if(variant==="custom"&&custom) return `<img src="${custom}" alt="أيقونة التطبيق">`;
+  const safeCustom=variant==="custom"?safeImgSrc(custom):null;
+  if(safeCustom) return `<img src="${safeCustom}" alt="أيقونة التطبيق">`;
   const ic=APP_ICONS[variant]||APP_ICONS.quttiyaFlag;
   return ic.svg("i"+(++iconUid));
 }
@@ -1740,7 +1849,8 @@ function applyAppIcon(variantOverride){
   document.querySelectorAll(".appIconSlot").forEach(el=>{ el.innerHTML=appIconHTML(variant,custom); });
   const fav=document.getElementById("appFavicon");
   if(fav){
-    if(variant==="custom"&&custom) fav.href=custom;
+    const safeCustom=variant==="custom"?safeImgSrc(custom):null;
+    if(safeCustom) fav.href=safeCustom;
     else { const ic=APP_ICONS[variant]||APP_ICONS.quttiyaFlag; fav.href="data:image/svg+xml,"+encodeURIComponent(ic.svg("fav")); }
   }
 }
@@ -2330,7 +2440,7 @@ async function showStatusAt(i){
     const url=await blobURL(st.blobId);
     if(st.kind==="image") box.innerHTML=`<img src="${url}" alt="">`;
     else if(st.kind==="voice"){
-      const bars=(st.wave&&st.wave.length?st.wave:Array(28).fill(.4)).map(h=>`<i style="height:${Math.max(3,Math.round(h*44))}px"></i>`).join("");
+      const bars=(st.wave&&st.wave.length?st.wave:Array(28).fill(.4)).map(h=>`<i style="height:${Math.max(3,Math.min(44,Math.round((Number(h)||0)*44)))}px"></i>`).join("");
       box.innerHTML=`<div style="color:#fff;text-align:center;padding:24px;width:100%">
         <div style="font-size:44px">🎤</div><div style="font-weight:700;margin:8px 0">رسالة صوتية</div>
         <div class="voiceBox" data-voice="${esc(st.id)}" style="max-width:340px;margin:0 auto">
@@ -2887,7 +2997,7 @@ function releaseTwemoji(){
 function emojiHTML(e){
   if(twReady&&TW_MAP.has(e)){
     const src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(TW_SVGS[TW_MAP.get(e)]);
-    return `<span class="emj" role="img" aria-label="${e}"><img src="${src}" alt="${e}" loading="lazy" decoding="async"><span class="emjTxt">${e}</span></span>`;
+    return `<span class="emj" role="img" aria-label="${esc(e)}"><img src="${src}" alt="${esc(e)}" loading="lazy" decoding="async"><span class="emjTxt">${esc(e)}</span></span>`;
   }
   return esc(e);
 }
@@ -3460,7 +3570,7 @@ function restructureSettings(){
     +'<textarea id="supportMsg" rows="4" maxlength="1000" placeholder="اكتب ملاحظتك…"></textarea><div style="height:8px"></div>'
     +'<div class="row"><button class="primary" id="supportShare" style="flex:1">أرسل ملاحظتك</button><button id="supportCopy" style="flex:1">نسخ الملاحظة</button></div>';
   const cats=[
-    ["account","key","الحساب","الرقم السري، البصمة، رمز الأمان",[pin,strict,wipe]],
+    ["account","key","الحساب","كلمة السر، البصمة، رمز الأمان",[pin,strict,wipe]],
     ["privacy","lock","الخصوصية","الحالة، الاتصال، المحظورون",[privacy]],
     ["chats","chat","المحادثات","المظهر، الخط، الأيقونة، الخلفية",[appearance]],
     ["notify","bell","الإشعارات","إشعارات الجهاز وإخفاء اسم المرسل",[notify]],
@@ -3509,9 +3619,12 @@ function bind(){
     const name=$("#welcomeName").value.trim(); if(!name){toast("اكتب اسمك أول.");return;}
     const pin=$("#welcomePin").value;
     if(pin){
-      if(pin.length<6){ toast("الرقم السري 6 أرقام على الأقل."); return; }
+      if(pin.length<6){ toast("كلمة السر 6 حروف أو أرقام على الأقل."); return; }
       cryptoKey=await setupPIN(pin);
+    } else {
+      cryptoKey=await ensureDeviceKey(); // تشفير تلقائي بمفتاح الجهاز
     }
+    $("#welcomePin").value="";
     me={id:uuid(),name}; await dbPut("meta",{k:"me",v:me});
     await ensureIdentityKey();
     show("viewHome"); renderFriends();
@@ -3568,7 +3681,9 @@ function bind(){
     show("viewSettings");
     $("#strictToggle").checked=strictMode;
     const hasPin=!!(await rawGet("meta","verifier"));
-    $("#pinState").textContent=hasPin?"القفل مفعّل وبياناتك مشفرة في الجهاز":"القفل ما مفعّل — بياناتك محفوظة بدون تشفير.";
+    $("#pinState").textContent=hasPin?"القفل مفعّل، وبياناتك مشفرة بكلمة سرك وبيطلبها عند الفتح."
+      :deviceKeyCache?"بياناتك مشفرة في جهازك تلقائياً. فعّل كلمة سر لو داير قفل إضافي بيطلبها كل مرة تفتح."
+      :"فعّل كلمة سر عشان بياناتك تتقفل وتتشفر في جهازك.";
     $("#myFingerprint").textContent=await fingerprint(me.pub);
     const lt=await rawGet("meta","lockTimeout");
     $("#lockTimeoutSel").value=String(lt?lt.v:-1);
@@ -3868,27 +3983,38 @@ function bind(){
 
   $("#pinSetBtn").onclick=async()=>{
     const cur=$("#pinCurrent").value, nw=$("#pinNew").value;
-    if(nw.length<6){ toast("الرقم الجديد لازم 6 أرقام على الأقل."); return; }
-    let oldKey=null;
+    if(nw.length<6){ toast("كلمة السر الجديدة لازم 6 حروف أو أرقام على الأقل."); return; }
+    let oldRaw=null, fromBio=false;
     if(await rawGet("meta","verifier")){
-      oldKey=await verifyPIN(cur);
-      if(!oldKey&&bioUnlockedSession&&cryptoKey) oldKey=cryptoKey; // فتحت بالبصمة: تقدر تغيّر بدون القديم
-      if(!oldKey){ toast("الرقم الحالي غلط."); return; }
+      if(!cur&&bioUnlockedSession&&bioRawKey){ oldRaw=bioRawKey; fromBio=true; } // فتحت بالبصمة: تقدر تغيّر بدون القديمة
+      else{
+        const r=await attemptVerifyPIN(cur,true);
+        if(r&&r.wait){ toast("استنى "+Math.ceil(r.wait/1000)+" ثانية وحاول تاني."); return; }
+        if(r) oldRaw=r.raw;
+      }
+      if(!oldRaw){ toast("كلمة السر الحالية غلط."); return; }
     }
-    if(!confirm("تحفظ الرقم السري ده؟")) return;
-    if(oldKey){
-      // تغيير رقم: إعادة لفّ مفتاح البيانات بس، البيانات ما بتتلمس
-      cryptoKey=await setupPIN(nw,oldKey);
-    }else{
-      // أول تفعيل: نثبّت القفل أولاً، بعدين نشفّر — لو اتقفل في النص
-      // الفتح بالرقم بيكمّل تشفير الباقي (encryptPlainRecords)
-      cryptoKey=await setupPIN(nw);
-      await reencryptAll(null,cryptoKey);
+    if(!confirm("تحفظ كلمة السر دي؟")){ if(oldRaw&&!fromBio) oldRaw.fill(0); return; }
+    try{
+      if(oldRaw){
+        // تغيير كلمة السر: إعادة لفّ مفتاح البيانات بس، البيانات ما بتتلمس
+        cryptoKey=await setupPIN(nw,oldRaw);
+      }else{
+        // أول تفعيل: نثبّت القفل أولاً، بعدين نرحّل من مفتاح الجهاز —
+        // لو اتقفل في النص، الفتح بكلمة السر بيكمّل الترحيل (encryptPlainRecords)
+        const devKey=deviceKeyCache;
+        cryptoKey=await setupPIN(nw);
+        await reencryptAll(devKey,cryptoKey);
+        await encryptPlainRecords(); // بيكمّل أي باقي وبيمسح مفتاح الجهاز
+      }
+    } finally{
+      if(oldRaw) oldRaw.fill(0);
+      if(fromBio) bioRawKey=null;
     }
     bioUnlockedSession=false;
     if(await rawGet("meta","bioWrap")){
       await dbDel("meta","bioWrap");
-      toast("اتغيّر الرقم — فعّل فتح البصمة من جديد بالرقم الجديد.");
+      toast("اتغيّرت كلمة السر — فعّل فتح البصمة من جديد بيها.");
     }
     $("#pinCurrent").value=""; $("#pinNew").value="";
     toast("اتفعّل القفل والتشفير 🔒");
@@ -3896,14 +4022,19 @@ function bind(){
   };
   $("#pinRemoveBtn").onclick=async()=>{
     if(!(await rawGet("meta","verifier"))){ toast("القفل ما مفعّل أصلاً."); return; }
-    const key=await verifyPIN($("#pinCurrent").value);
-    if(!key){ toast("الرقم الحالي غلط."); return; }
-    if(!confirm("تلغي القفل؟")) return;
-    await reencryptAll(key,null);
+    const r=await attemptVerifyPIN($("#pinCurrent").value);
+    if(r&&r.wait){ toast("استنى "+Math.ceil(r.wait/1000)+" ثانية وحاول تاني."); return; }
+    const key=r&&r.key;
+    if(!key){ toast("كلمة السر الحالية غلط."); return; }
+    if(!confirm("تلغي القفل؟ بياناتك حتفضل مشفرة في جهازك تلقائياً، بس بدون كلمة سر عند الفتح.")) return;
+    const devKey=await ensureDeviceKey();
+    await reencryptAll(key,devKey); // لو اتقفل في النص، الفتح بكلمة السر بيرجّع الباقي
     await dbDel("meta","salt"); await dbDel("meta","verifier"); await dbDel("meta","bioWrap"); await dbDel("meta","pinWrap"); await dbDel("meta","kdfIter");
-    cryptoKey=null;
+    pinProtected=false; bioUnlockedSession=false;
+    if(bioRawKey){ bioRawKey.fill(0); bioRawKey=null; }
+    cryptoKey=devKey;
     $("#pinCurrent").value=""; $("#pinNew").value="";
-    toast("اتلغى القفل.");
+    toast(devKey?"اتلغى القفل، وبياناتك لسه مشفرة في جهازك.":"اتلغى القفل.");
     window.__setKeepSub=true; $("#settingsBtn").click();
   };
   $("#lockTimeoutSel").onchange=async e=>{
@@ -4082,7 +4213,7 @@ function bind(){
   };
   $("#importBtn").onclick=()=>$("#importPick").click();
   $("#importPick").onchange=async e=>{
-    const f=e.target.files[0]; if(!f) return;
+    const f=e.target.files[0]; e.target.value=""; if(!f) return;
     try{
       if(f.size>50*1024*1024) throw new Error("big");
       let data=JSON.parse(await f.text());
@@ -4091,10 +4222,13 @@ function bind(){
         const pin=prompt("النسخة دي مشفرة — اكتب كلمة سرها:");
         if(!pin) return;
         const iter=Math.floor(Number(data.iter)||PBKDF2_LEGACY_ITER);
-        if(iter<100000||iter>2000000||typeof data.salt!=="string"||data.salt.length>64||typeof data.data!=="string"||data.data.length>60*1024*1024) throw new Error("bad");
-        const key=await deriveKey(pin,b64ToBytes(data.salt),iter);
-        data=await decJSON(key,data.data);
-      }
+        if(iter<100000||iter>2000000||typeof data.salt!=="string"||data.salt.length>64||typeof data.data!=="string"||data.data.length<40||data.data.length>60*1024*1024) throw new Error("bad");
+        const salt=b64ToBytes(data.salt);
+        if(salt.length<16||salt.length>32) throw new Error("bad");
+        const key=await deriveKey(pin,salt,iter);
+        data=await decJSON(key,data.data); // AES-GCM: أي تعديل في الملف بيخلي الفك يفشل
+        if(!data||data.app!=="localchat") throw new Error("bad");
+      } else if(!confirm("النسخة دي ما مشفرة (من إصدار قديم). تستوردها؟")) return;
       // فحص الملف قبل قبوله: بنية وأنواع وحدود، وأي حاجة غريبة بتترفض
       const isStr=(v,m=500)=>typeof v==="string"&&v.length<=m;
       if(!data||typeof data!=="object") throw new Error("bad");
@@ -4109,11 +4243,17 @@ function bind(){
           members:g.members.filter(m=>m&&validId(m.id)).map(m=>({id:m.id,name:isStr(m.name,200)?m.name:"عضو",admin:!!m.admin}))}));
       data.messages=(data.messages||[]).filter(m=>m&&validId(m.id)&&validId(m.friendId)&&(m.kind==="text"||m.kind==="contact"))
         .map(m=>({id:m.id,friendId:m.friendId,from:m.from==="me"?"me":"them",kind:m.kind,
-          text:isStr(m.text,20000)?m.text:"",ts:+m.ts||Date.now(),status:"received",reactions:{}}));
-      for(const fr of data.friends||[]) if(!friends.has(fr.id)) await saveFriend(fr);
-      for(const g of data.groups||[]) if(!groups.has(g.id)) await saveGroup(g);
-      for(const m of data.messages||[]) if(!(await dbGet("messages",m.id))) await dbPut("messages",m);
-      renderFriends(); toast("اتستوردت النسخة ✅");
+          text:isStr(m.text,20000)?m.text:"",
+          contact:m.kind==="contact"&&m.contact?{name:isStr(m.contact.name,200)?m.contact.name:"",phone:isStr(m.contact.phone,40)?m.contact.phone:""}:undefined,
+          ts:Math.min(Math.max(+m.ts||Date.now(),0),Date.now()+86400000),status:"received",reactions:{}}));
+      let addedF=0,addedG=0,addedM=0;
+      for(const fr of data.friends||[]) if(!friends.has(fr.id)){ await saveFriend(fr); addedF++; }
+      for(const g of data.groups||[]) if(!groups.has(g.id)){ await saveGroup(g); addedG++; }
+      for(const m of data.messages||[]){
+        if(!friends.has(m.friendId)&&!groups.has(m.friendId)) continue; // رسالة بدون صاحب/مجموعة معروفة بتتساب
+        if(!(await dbGet("messages",m.id))){ await dbPut("messages",m); addedM++; }
+      }
+      renderFriends(); toast("اتستوردت النسخة ✅ أضفنا "+addedF+" صاحب و"+addedG+" مجموعة و"+addedM+" رسالة.");
     }catch(err){ toast("الملف ده ما نسخة صحيحة من التطبيق."); }
   };
   $("#wipeBtn").onclick=async()=>{
@@ -4124,7 +4264,7 @@ function bind(){
     for(const pc of autoPCs.values()){ try{pc.close();}catch(e){} } autoPCs.clear();
     if(pendingPC){ try{pendingPC.close();}catch(e){} pendingPC=null; pendingKind=null; }
     for(const st of ["meta","friends","messages","blobs","groups","partials","statuses"]) await tx(st,"readwrite",s=>s.clear());
-    cryptoKey=null; me=null; friends.clear(); groups.clear(); statuses.clear(); closeFriends.clear(); currentFriend=null; bioUnlockedSession=false;
+    cryptoKey=null; deviceKeyCache=null; pinProtected=false; if(bioRawKey){bioRawKey.fill(0);bioRawKey=null;} me=null; friends.clear(); groups.clear(); statuses.clear(); closeFriends.clear(); currentFriend=null; bioUnlockedSession=false;
     try{ localStorage.removeItem("lc-answer-link"); }catch(e){}
     try{ if(window.caches){ for(const k of await caches.keys()) await caches.delete(k); } }catch(e){}
     location.reload();
@@ -4136,13 +4276,13 @@ function bind(){
    بيشتغل بس لو اتفعّل قبل نسيان الرقم، وفي متصفح/جهاز بيدعم PRF. */
 let bioUnlockedSession=false;
 async function bioSupported(){
-  if(location.protocol==="file:") return {ok:false,why:"البصمة بتشتغل لما تفتح التطبيق من الرابط في كروم، وبتكون أساسية في نسخة التطبيق. رقمك السري شغال عادي هسي."};
+  if(location.protocol==="file:") return {ok:false,why:"البصمة بتشتغل لما تفتح التطبيق من الرابط في كروم، وبتكون أساسية في نسخة التطبيق. كلمة سرك شغالة عادي هسي."};
   if(!window.isSecureContext||!window.PublicKeyCredential||!navigator.credentials)
-    return {ok:false,why:"البصمة بتشتغل في نسخة التطبيق. رقمك السري شغال عادي هسي."};
+    return {ok:false,why:"البصمة بتشتغل في نسخة التطبيق. كلمة سرك شغالة عادي هسي."};
   try{
     const avail=await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
-    if(!avail) return {ok:false,why:"فعّل قفل الشاشة وبصمة جهازك من إعدادات التلفون أول، وبعدين ارجع هنا. رقمك السري شغال عادي هسي."};
-  }catch(e){ return {ok:false,why:"البصمة بتشتغل في نسخة التطبيق. رقمك السري شغال عادي هسي."}; }
+    if(!avail) return {ok:false,why:"فعّل قفل الشاشة وبصمة جهازك من إعدادات التلفون أول، وبعدين ارجع هنا. كلمة سرك شغالة عادي هسي."};
+  }catch(e){ return {ok:false,why:"البصمة بتشتغل في نسخة التطبيق. كلمة سرك شغالة عادي هسي."}; }
   return {ok:true};
 }
 async function prfKEK(prfBytes){
@@ -4153,10 +4293,11 @@ async function prfKEK(prfBytes){
 async function enrollBiometric(){
   const sup=await bioSupported();
   if(!sup.ok){ toast(sup.why); return; }
-  if(!(await rawGet("meta","verifier"))){ toast("فعّل القفل برقم سري أول، بعدين فعّل البصمة."); return; }
+    if(!(await rawGet("meta","verifier"))){ toast("فعّل القفل بكلمة سر أول، بعدين فعّل البصمة."); return; }
   const pin=$("#pinCurrent").value;
-  const key=await verifyPIN(pin);
-  if(!key){ toast("اكتب رقمك السري الحالي في خانة «الرقم الحالي» أول عشان نفعّل البصمة."); return; }
+  const vr=await attemptVerifyPIN(pin,true);
+  if(vr&&vr.wait){ toast("استنى "+Math.ceil(vr.wait/1000)+" ثانية وحاول تاني."); return; }
+  if(!vr){ toast("اكتب كلمة سرك الحالية في خانة «كلمة السر الحالية» أول عشان نفعّل البصمة."); return; }
   try{
     const prfSalt=crypto.getRandomValues(new Uint8Array(32));
     const cred=await navigator.credentials.create({publicKey:{
@@ -4182,20 +4323,19 @@ async function enrollBiometric(){
       const ext2=assertion.getClientExtensionResults();
       prfOut=ext2&&ext2.prf&&ext2.prf.results&&ext2.prf.results.first;
     }
-    if(!prfOut){ toast("جهازك ما بيدعم فتح البصمة من المتصفح — البصمة بتشتغل في نسخة التطبيق. رقمك السري شغال عادي."); return; }
+    if(!prfOut){ toast("جهازك ما بيدعم فتح البصمة من المتصفح — البصمة بتشتغل في نسخة التطبيق. كلمة سرك شغالة عادي."); return; }
     const kek=await prfKEK(new Uint8Array(prfOut));
-    const rawKey=await crypto.subtle.exportKey("raw",key);
     const iv=crypto.getRandomValues(new Uint8Array(12));
-    const wrapped=await crypto.subtle.encrypt({name:"AES-GCM",iv},kek,rawKey);
+    const wrapped=await crypto.subtle.encrypt({name:"AES-GCM",iv},kek,vr.raw);
     await rawPut("meta",{k:"bioWrap",v:{
       credId:bytesToB64(cred.rawId), prfSalt:bytesToB64(prfSalt),
       iv:bytesToB64(iv), wrapped:bytesToB64(wrapped), createdAt:Date.now()
     }});
-    toast("اتفعّل فتح البصمة 👆 لو نسيت رقمك، افتح بيها وغيّر الرقم من الإعدادات.");
+    toast("اتفعّل فتح البصمة 👆 لو نسيت كلمة سرك، افتح بيها وغيّرها من الإعدادات.");
     renderBioState();
   }catch(e){
-    toast(e&&e.name==="NotAllowedError"?"اتلغى تفعيل البصمة أو اترفض — اتأكد إنو قفل الشاشة والبصمة مفعّلين في جهازك. رقمك السري شغال عادي.":"تفعيل البصمة ما تم هسي — البصمة بتشتغل في نسخة التطبيق. رقمك السري شغال عادي.");
-  }
+    toast(e&&e.name==="NotAllowedError"?"اتلغى تفعيل البصمة أو اترفض — اتأكد إنو قفل الشاشة والبصمة مفعّلين في جهازك. كلمة سرك شغالة عادي.":"تفعيل البصمة ما تم هسي — البصمة بتشتغل في نسخة التطبيق. كلمة سرك شغالة عادي.");
+  } finally{ vr.raw.fill(0); }
 }
 async function biometricUnlock(){
   const rec=await rawGet("meta","bioWrap");
@@ -4214,18 +4354,19 @@ async function biometricUnlock(){
     const prfOut=ext&&ext.prf&&ext.prf.results&&ext.prf.results.first;
     if(!prfOut) throw new Error("PRF غير متاح");
     const kek=await prfKEK(new Uint8Array(prfOut));
-    const rawKey=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64ToBytes(rec.v.iv)},kek,b64ToBytes(rec.v.wrapped));
-    const key=await crypto.subtle.importKey("raw",rawKey,{name:"AES-GCM",length:256},true,["encrypt","decrypt"]);
+    const rawKey=new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:b64ToBytes(rec.v.iv)},kek,b64ToBytes(rec.v.wrapped)));
+    const key=await importDataKey(rawKey);
     const verRec=await rawGet("meta","verifier");
     const v=await decJSON(key,verRec.v);
-    if(v.check!=="localchat-ok") throw new Error("verifier mismatch");
-    cryptoKey=key; bioUnlockedSession=true;
+    if(v.check!=="localchat-ok"){ rawKey.fill(0); throw new Error("verifier mismatch"); }
+    cryptoKey=key; bioUnlockedSession=true; bioRawKey=rawKey; pinProtected=true;
+    await recordUnlockOk();
     await encryptPlainRecords();
     await loadAll(); await ensureIdentityKey();
     show("viewHome"); renderFriends(); resetLockTimer(); startSignaling(); refreshPushRegistration(); checkMirya();
-    toast("اتفتح بالبصمة 👆 غيّر رقمك السري هسي من الإعدادات ← الأمان، بدون ما تحتاج الرقم القديم.");
+    toast("اتفتح بالبصمة 👆 غيّر كلمة سرك هسي من الإعدادات ← الأمان، بدون ما تحتاج القديمة.");
   }catch(e){
-    $("#lockError").textContent="فتح البصمة ما تم — جرّب تاني أو اكتب رقمك السري.";
+    $("#lockError").textContent="فتح البصمة ما تم — جرّب تاني أو اكتب كلمة سرك.";
     navigator.vibrate&&navigator.vibrate(200);
   }
 }
@@ -4250,7 +4391,7 @@ let lockTimer=null, hiddenAt=0;
 async function lockTimeoutMins(){ const lt=await rawGet("meta","lockTimeout"); return lt?lt.v:-1; } // الافتراضي: فوراً عند الخروج
 async function resetLockTimer(){
   clearTimeout(lockTimer);
-  if(!cryptoKey) return;
+  if(!pinProtected||!cryptoKey) return; // بدون كلمة سر ما في قفل تلقائي
   const mins=await lockTimeoutMins();
   if(mins<=0) return; // -1 فوراً عند الخروج، 0 أبداً
   lockTimer=setTimeout(lockApp,mins*60*1000);
@@ -4260,7 +4401,7 @@ function lockDeferred(){ // ما نقفل وسط دعوة/مسح/مشاركة ع
   return active==="viewConnect"||active==="viewInviteAccept"||$("#scanOverlay").style.display==="flex";
 }
 async function onAppHidden(){
-  if(!cryptoKey||lockDeferred()) return;
+  if(!pinProtected||!cryptoKey||lockDeferred()) return;
   hiddenAt=Date.now();
   const mins=await lockTimeoutMins();
   if(mins===-1) lockApp();
@@ -4282,12 +4423,13 @@ document.addEventListener("visibilitychange",()=>{ document.hidden?onAppHidden()
 window.addEventListener("pagehide",()=>{ onAppHidden(); });
 window.addEventListener("pageshow",e=>{ if(e.persisted) onAppVisible(); }); // رجوع من ذاكرة المتصفح
 function lockApp(){
-  if(!cryptoKey) return;
+  if(!pinProtected||!cryptoKey) return;
   bioUnlockedSession=false;
+  if(bioRawKey){ bioRawKey.fill(0); bioRawKey=null; }
   stopSignaling(); stopScan();
   for(const c of conns.values()){ try{c.dc.close();c.pc.close();}catch(e){} } conns.clear();
   if(pendingPC){ try{pendingPC.close();}catch(e){} pendingPC=null; pendingKind=null; }
-  cryptoKey=null; me=null; friends.clear(); groups.clear(); statuses.clear(); closeFriends.clear(); currentFriend=null;
+  cryptoKey=null; deviceKeyCache=null; me=null; friends.clear(); groups.clear(); statuses.clear(); closeFriends.clear(); currentFriend=null;
   closeStatusViewer();
   $("#lockPin").value=""; $("#lockError").textContent="";
   show("viewLock");
@@ -4296,9 +4438,12 @@ function lockApp(){
 }
 async function unlockApp(){
   const pin=$("#lockPin").value;
-  const key=await verifyPIN(pin);
-  if(!key){ $("#lockError").textContent="الرقم غلط — حاول تاني."; navigator.vibrate&&navigator.vibrate(200); return; }
-  cryptoKey=key;
+  const r=await attemptVerifyPIN(pin);
+  if(r&&r.wait){ $("#lockError").textContent="استنى "+Math.ceil(r.wait/1000)+" ثانية وحاول تاني."; return; }
+  const key=r&&r.key;
+  if(!key){ $("#lockError").textContent="كلمة السر غلط — حاول تاني."; navigator.vibrate&&navigator.vibrate(200); return; }
+  $("#lockPin").value="";
+  cryptoKey=key; pinProtected=true;
   await encryptPlainRecords();
   await loadAll(); await ensureIdentityKey();
   show("viewHome"); renderFriends(); resetLockTimer(); startSignaling(); refreshPushRegistration(); checkMirya();
@@ -4312,9 +4457,12 @@ async function unlockApp(){
   $("#lockPin").addEventListener("keydown",e=>{ if(e.key==="Enter") unlockApp(); });
   for(const ev of ["pointerdown","keydown"]) document.addEventListener(ev,()=>resetLockTimer(),{passive:true});
   if(await rawGet("meta","verifier")){
+    pinProtected=true;
     show("viewLock");
     renderBioState();
   } else {
+    cryptoKey=await ensureDeviceKey(); // تشفير تلقائي حتى بدون كلمة سر
+    if(cryptoKey) await encryptPlainRecords(); // ترحيل أي سجلات قديمة plain
     await loadAll(); await ensureIdentityKey();
     if(me){ show("viewHome"); renderFriends(); startSignaling(); refreshPushRegistration(); checkMirya(); } else show("viewWelcome");
   }
