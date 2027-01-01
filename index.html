@@ -881,7 +881,7 @@ input[type=checkbox]{accent-color:#075B50;width:20px;height:20px}::-webkit-scrol
   </header>
   <main class="pad">
     <div class="card" id="sameNetCard">
-      <b>نفس الشبكة — بدون إنترنت</b>
+      <b>وضع الميريا</b>
       <p class="muted small" style="margin:6px 0">فعّلوه عندكم الاتنين وانتو على نفس الواي فاي، واتكلموا <b>بدون تنشيط</b>.</p>
       <button id="sameNetBtn" style="width:100%"></button>
       <p class="muted small" style="margin:6px 0 0"></p>
@@ -1337,8 +1337,9 @@ input[type=checkbox]{accent-color:#075B50;width:20px;height:20px}::-webkit-scrol
       <p class="muted small">بصمة هويتك: <b dir="ltr" id="myFingerprint">—</b><br>قارنها مع صاحبك عشان تطمنوا.</p>
     </div>
     <div class="card">
-      <p class="muted" style="margin-top:0">إشعاراتك بتوصلك والتطبيق مفتوح أو في الخلفية، ورسائلك محفوظة وبتصلك أول ما تفتح.</p>
+      <p class="muted" style="margin-top:0">فعّل الإشعارات عشان يوصلك تنبيه عام لو جاتك رسالة والتطبيق مقفول، بدون اسم المرسل وبدون نص الرسالة.</p>
       <button id="notifyBtn" style="width:100%">تفعيل إشعارات الجهاز</button>
+      <button id="pushOffBtn" style="width:100%;display:none;margin-top:8px">إيقاف إشعارات الجهاز</button>
       <p class="muted small" id="notifyState"></p>
       <div class="switchRow" style="padding:8px 0 0">
         <div style="flex:1"><b>إخفاء اسم المرسل في الإشعارات</b><div class="muted small">الإشعار بيظهر نص الرسالة بس، بدون اسم الزول البعتها.</div></div>
@@ -1346,7 +1347,7 @@ input[type=checkbox]{accent-color:#075B50;width:20px;height:20px}::-webkit-scrol
       </div>
     </div>
     <div class="card switchRow">
-      <div style="flex:1"><b>وضع نفس الشبكة فقط</b>
+      <div style="flex:1"><b>وضع الميريا</b>
       <div class="muted small">لما تكونوا في نفس الواي فاي، بتتكلموا بدون إنترنت.</div></div>
       <input type="checkbox" id="strictToggle">
     </div>
@@ -1589,8 +1590,8 @@ const SECURITY_HTML = `
 <h3>كيف بتتصل بصاحبك؟</h3>
 <p class="muted">امسح رمز QR وانتو مع بعض، أو تبادلوا كود الدعوة في الخاص. صاحبك ومحادثتكم ثابتين عندك، ورسائلك بتترسل براها أول ما تتصلوا.</p>
 <h3>الإشعارات</h3>
-<p class="muted">إشعاراتك بتوصلك والتطبيق مفتوح أو في الخلفية، ورسائلك محفوظة وبتصلك أول ما تفتح. وتقدر تخفي اسم المرسل عشان يظهر نص الرسالة بس.</p>
-<h3>نفس الشبكة</h3>
+<p class="muted">لو فعّلت الإشعارات، بيوصلك تنبيه عام لو جاتك رسالة والتطبيق مقفول، بدون اسم المرسل وبدون نص الرسالة. ورسائلك محفوظة وبتصلك أول ما تفتح.</p>
+<h3>وضع الميريا</h3>
 <p class="muted">لو إنت وصاحبك في نفس الواي فاي، بتتكلموا بدون إنترنت وبدون تنشيط، واتصالكم مشفّر وخصوصيتكم محفوظة.</p>
 <h3>القفل والبصمة</h3>
 <p class="muted">الرقم السري بيقفل التطبيق وبيشفّر بياناتك في تلفونك. اختار رقم بتتذكرو بسهولة، وفعّل فتح البصمة عشان تفتح بسرعة وأمان.</p>
@@ -1623,8 +1624,9 @@ function refreshNotifyUI(){
     return;
   }
   const perm=Notification.permission;
+  const off=$("#pushOffBtn"); if(off) off.style.display=perm==="granted"?"block":"none";
   if(perm==="granted"){ btn.textContent="الإشعارات مفعّلة ✓"; btn.disabled=true;
-    st.textContent="إشعاراتك بتوصلك والتطبيق مفتوح أو في الخلفية، ورسائلك محفوظة وبتصلك أول ما تفتح."; }
+    st.textContent="الإشعارات شغالة: لو جاتك رسالة والتطبيق مقفول بيوصلك تنبيه عام، ورسائلك محفوظة وبتصلك أول ما تفتح."; }
   else if(perm==="denied"){ btn.textContent="تفعيل إشعارات الجهاز"; btn.disabled=false;
     st.textContent="الإذن مرفوض من المتصفح. عشان تفعّلو: اضغط علامة القفل جنب الرابط ← الأذونات ← الإشعارات ← سماح، وبعدين ارجع هنا. التنبيه داخل التطبيق شغال عندك دايماً."; }
   else { btn.textContent="تفعيل إشعارات الجهاز"; btn.disabled=false;
@@ -2339,6 +2341,86 @@ async function startSignaling(){
   ws.onerror=()=>{ try{ws.close();}catch(e){} };
 }
 function stopSignaling(){ clearTimeout(signalTimer); if(signalWS){ const ws=signalWS; signalWS=null; try{ws.close();}catch(e){} } }
+
+/* ============ تنبيه عام والتطبيق مقفول (Web Push) ============
+   التنبيه ثابت: «في زول رسل ليك رسالة تعال التطبيق» — بدون اسم وبدون نص.
+   الدفع بدون حمولة، فما في محتوى بيعدي على خادم التوصيل. */
+const PUSH_HTTP="https://al-bayt-al-kabir-signal.fayzy856.workers.dev";
+const VAPID_PUBLIC="BMcm2Lv8JsPGp76176EQ_XssyfWPZzSVHT-uhFPL3-8ai92b-y89fqI1N8cwbxZoxq-DPMC2VE0VHYmYwlsUCwk";
+let swReg=null;
+const pushThrottle=new Map(); // fid -> آخر تنبيه مرسل
+function pushSupported(){
+  return location.protocol==="https:"&&"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+}
+async function registerSW(){
+  if(swReg) return swReg;
+  if(!pushSupported()) return null;
+  try{ swReg=await navigator.serviceWorker.register("sw.js"); return swReg; }
+  catch(e){ return null; } // نسخة الملف الواحد ما فيها sw.js — بتشتغل بدون تنبيه مقفول
+}
+async function pushFriendHashes(){
+  const out=[];
+  for(const f of friends.values()) if(!f.blocked&&!f.muted) out.push(await idHash(f.id));
+  return out;
+}
+async function registerPushSubscription(sub){
+  if(!me||!me.priv||!sub) return false;
+  try{
+    const hash=await idHash(me.id), ts=Date.now();
+    const r=await fetch(PUSH_HTTP+"/push/subscribe",{method:"POST",headers:{"content-type":"application/json"},
+      body:JSON.stringify({hash,pub:me.pub,ts,subscription:sub.toJSON(),friends:await pushFriendHashes(),
+        sig:await signText("bayt-push-sub-v1:"+hash+":"+ts+":"+sub.endpoint)})});
+    return r.ok;
+  }catch(e){ return false; }
+}
+async function enablePush(){
+  if(!pushSupported()) return false;
+  const reg=await registerSW(); if(!reg) return false;
+  try{
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub) sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:VAPID_PUBLIC});
+    return await registerPushSubscription(sub);
+  }catch(e){ return false; }
+}
+async function refreshPushRegistration(){
+  // بعد الفتح أو تغيير الكتم/الأصحاب: نحدّث قائمة المسموح ليهم ينبّهوك
+  if(!pushSupported()||Notification.permission!=="granted"||!me||!me.priv) return;
+  const reg=await registerSW(); if(!reg) return;
+  try{
+    const sub=await reg.pushManager.getSubscription();
+    if(sub) await registerPushSubscription(sub);
+  }catch(e){}
+}
+async function disablePush(){
+  const reg=await registerSW();
+  try{
+    const sub=reg&&await reg.pushManager.getSubscription();
+    if(sub){
+      if(me&&me.priv){
+        const hash=await idHash(me.id), ts=Date.now();
+        await fetch(PUSH_HTTP+"/push/unsubscribe",{method:"POST",headers:{"content-type":"application/json"},
+          body:JSON.stringify({hash,pub:me.pub,ts,endpoint:sub.endpoint,
+            sig:await signText("bayt-push-unsub-v1:"+hash+":"+ts+":"+sub.endpoint)})}).catch(()=>{});
+      }
+      await sub.unsubscribe();
+    }
+  }catch(e){}
+}
+async function triggerPush(fid){
+  // رسالة/حالة/مكالمة لصاحب معروف ما متصل: تنبيه عام يوقظ تلفونو
+  if(strictMode||!me||!me.priv||isOnline(fid)) return;
+  const f=friends.get(fid); if(!f||f.blocked) return;
+  const now=Date.now();
+  if(now-(pushThrottle.get(fid)||0)<45000) return;
+  pushThrottle.set(fid,now);
+  try{
+    const from=await idHash(me.id), to=await idHash(fid), ts=now;
+    await fetch(PUSH_HTTP+"/push/notify",{method:"POST",headers:{"content-type":"application/json"},
+      body:JSON.stringify({from,to,pub:me.pub,ts,
+        sig:await signText("bayt-push-v1:"+from+":"+to+":"+ts)})});
+  }catch(e){}
+}
+
 async function maybeAutoConnect(f){
   if(strictMode||!f||f.blocked||isOnline(f.id)||autoPCs.has(f.id)) return;
   if(me.id>f.id) return; // واحد بس بيبدأ عشان ما يتصادموا: الأصغر معرفاً
@@ -2758,6 +2840,7 @@ async function addMyMsg(fid,m){
       if(m.kind==="text"||m.kind==="contact") sendControl(mid,{t:"msg",m:publicMsg(m)});
       else { const b=await dbGet("blobs",m.blobId); if(b) sendFile(mid,m,b.blob); }
     }
+    for(const mid of m.pendingFor) if(!isOnline(mid)) triggerPush(mid);
     if(!anyOnline&&m.pendingFor.length) toast("ما في عضو متصل هسي — الرسالة اتحفظت وحتترسل أول ما تتصلوا.");
     return m;
   }
@@ -2768,7 +2851,7 @@ async function addMyMsg(fid,m){
   if(isOnline(fid)){
     if(m.kind==="text"||m.kind==="contact") sendControl(fid,{t:"msg",m:publicMsg(m)});
     else { const b=await dbGet("blobs",m.blobId); if(b) sendFile(fid,m,b.blob); }
-  } else toast("ما متصل هسي، الرسالة حتترسل أول ما تتصلوا");
+  } else { triggerPush(fid); toast("ما متصل هسي، الرسالة حتترسل أول ما تتصلوا"); }
   return m;
 }
 async function sendText(){
@@ -3285,7 +3368,7 @@ async function publishStatus(){
   stDraft=null;
   show("viewHome"); renderFriends();
   toast("اتنشرت حالتك ⭕ بتقعد 24 ساعة. "+audienceLabelText());
-  for(const fid of st.pendingFor) sendStatusTo(fid,st);
+  for(const fid of st.pendingFor){ if(isOnline(fid)) sendStatusTo(fid,st); else triggerPush(fid); }
 }
 async function deleteMyStatus(st){
   if(!confirm("تحذف الحالة دي عندك وعند أصحابك؟")) return;
@@ -4467,7 +4550,7 @@ async function logCall(fid,text){
 async function startCall(kind){
   const fid=currentFriend;
   if(!fid||isGroup(fid)){ toast("المكالمات الجماعية لسه ما جاهزة — المكالمات بين شخصين بس هسي."); return; }
-  if(!isOnline(fid)){ toast("لازم تكونوا متصلين أول (تبادل الأكواد) عشان تتصل."); return; }
+  if(!isOnline(fid)){ triggerPush(fid); toast("صاحبك ما متصل هسي — رسلنا ليهو تنبيه يفتح التطبيق، وحاول تاني بعد شوية."); return; }
   if(call){ toast("في مكالمة شغالة أصلاً."); return; }
   let stream;
   try{ stream=await getMedia(kind); }
@@ -4858,7 +4941,7 @@ function bind(){
   $("#csBack").onclick=()=>{ show("viewChat"); refreshConnUI(); };
   $("#csMute").onchange=async e=>{
     const f=friends.get(currentFriend); if(!f) return;
-    await saveFriend({...f,muted:e.target.checked}); renderFriends();
+    await saveFriend({...f,muted:e.target.checked}); renderFriends(); refreshPushRegistration();
     toast(e.target.checked?"اتكتمت إشعارات المحادثة 🔇":"اتفتحت إشعارات المحادثة 🔔");
   };
   $("#csClear").onclick=clearChat;
@@ -4932,13 +5015,13 @@ function bind(){
   $("#prefFontSize").onchange=async e=>{ prefs.fontSize=parseInt(e.target.value); await savePrefs(); ; };
   $("#prefEnterSend").onchange=async e=>{ prefs.enterSend=e.target.checked; await savePrefs(); };
   { const snb=$("#sameNetBtn");
-    const paint=()=>{ snb.textContent=strictMode?"وضع نفس الشبكة شغال — اضغط للإيقاف":"فعّل وضع نفس الشبكة (بدون إنترنت)";
+    const paint=()=>{ snb.textContent=strictMode?"وضع الميريا شغال — اضغط للإيقاف":"فعّل وضع الميريا";
       snb.className=strictMode?"primary":""; };
     snb.onclick=async()=>{ strictMode=!strictMode;
       await dbPut("meta",{k:"strict",v:strictMode});
       const t=$("#strictToggle"); if(t) t.checked=strictMode;
       paint();
-      toast(strictMode?"وضع نفس الشبكة شغال: بدون إنترنت — لازم صاحبك يفعّلو برضو وتكونوا على نفس الواي فاي."
+      toast(strictMode?"وضع الميريا شغال: بدون إنترنت — لازم صاحبك يفعّلو برضو وتكونوا على نفس الواي فاي."
                       :"رجعنا للوضع العادي (بيحتاج إنترنت عشان تلقوا بعض)."); };
     paint();
   }
@@ -4985,13 +5068,18 @@ function bind(){
       toast("الإذن مرفوض — فعّلو من علامة القفل جنب الرابط ← الأذونات ← الإشعارات ← سماح."); refreshNotifyUI(); return; }
     let perm="default";
     try{ perm=await Notification.requestPermission(); }catch(e){}
-    toast(perm==="granted"?"اتفعّلت الإشعارات ✓":perm==="denied"?"الإذن اترفض — فعّلو من علامة القفل جنب الرابط.":"لسه ما اتفعّلت — اضغط الزر واسمح بالإشعارات.");
+    if(perm==="granted"){
+      const ok=await enablePush();
+      toast(ok?"اتفعّلت الإشعارات ✓ حيوصلك تنبيه عام لو جاتك رسالة والتطبيق مقفول.":"الإذن تمام، لكن تنبيه التطبيق المقفول ما اتفعّل هنا — جرّب من رابط التطبيق في كروم.");
+    } else toast(perm==="denied"?"الإذن اترفض — فعّلو من علامة القفل جنب الرابط.":"لسه ما اتفعّلت — اضغط الزر واسمح بالإشعارات.");
     refreshNotifyUI();
   };
+  const pushOff=$("#pushOffBtn");
+  if(pushOff) pushOff.onclick=async()=>{ await disablePush(); toast("اتوقفت إشعارات الجهاز."); refreshNotifyUI(); };
   $("#strictToggle").onchange=async e=>{
     strictMode=e.target.checked;
     await dbPut("meta",{k:"strict",v:strictMode});
-    toast(strictMode?"وضع نفس الشبكة شغال.":"الوضع العادي شغال.");
+    toast(strictMode?"وضع الميريا شغال.":"الوضع العادي شغال.");
   };
 
   $("#pinSetBtn").onclick=async()=>{
@@ -5176,7 +5264,7 @@ function bind(){
   $("#fpNickRemove").onclick=async()=>{ $("#fpNickInput").value=""; await setPrivateNick(currentProfileId,""); openFriendProfile(currentProfileId,true); };
   $("#fpMute").onchange=async e=>{
     const f=friends.get(currentProfileId); if(!f) return;
-    await saveFriend({...f,muted:e.target.checked}); renderFriends();
+    await saveFriend({...f,muted:e.target.checked}); renderFriends(); refreshPushRegistration();
     toast(e.target.checked?"اتكتمت إشعارات الصاحب ده 🔇":"اتفتحت إشعارات الصاحب ده 🔔");
   };
   const openHeaderProfile=()=>{
@@ -5319,7 +5407,7 @@ async function biometricUnlock(){
     if(v.check!=="localchat-ok") throw new Error("verifier mismatch");
     cryptoKey=key; bioUnlockedSession=true;
     await loadAll(); await ensureIdentityKey();
-    show("viewHome"); renderFriends(); resetLockTimer(); startSignaling();
+    show("viewHome"); renderFriends(); resetLockTimer(); startSignaling(); refreshPushRegistration();
     toast("اتفتح بالبصمة 👆 غيّر رقمك السري هسي من الإعدادات ← الأمان، بدون ما تحتاج الرقم القديم.");
   }catch(e){
     $("#lockError").textContent="فتح البصمة ما تم — جرّب تاني أو اكتب رقمك السري.";
@@ -5368,7 +5456,7 @@ async function unlockApp(){
   if(!key){ $("#lockError").textContent="الرقم غلط — حاول تاني."; navigator.vibrate&&navigator.vibrate(200); return; }
   cryptoKey=key;
   await loadAll(); await ensureIdentityKey();
-  show("viewHome"); renderFriends(); resetLockTimer(); startSignaling();
+  show("viewHome"); renderFriends(); resetLockTimer(); startSignaling(); refreshPushRegistration();
   if(pendingLinkCode){ const l=pendingLinkCode; pendingLinkCode=null; location.hash=l.kind+"="+l.code; }
 }
 
@@ -5383,7 +5471,7 @@ async function unlockApp(){
     renderBioState();
   } else {
     await loadAll(); await ensureIdentityKey();
-    if(me){ show("viewHome"); renderFriends(); startSignaling(); } else show("viewWelcome");
+    if(me){ show("viewHome"); renderFriends(); startSignaling(); refreshPushRegistration(); } else show("viewWelcome");
   }
   handleLinkFragment().catch(()=>{});
   // رسومات الإيموجي بتتحمّل بس لما لوحة الإيموجي تتفتح أول مرة (أخف على الذاكرة)
