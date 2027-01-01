@@ -53,6 +53,10 @@ main{flex:1 1 auto; overflow-y:auto; -webkit-overflow-scrolling:touch}
 .dot{width:10px; height:10px; border-radius:50%; background:#5a6b7a; flex:0 0 auto}
 .dot.on{background:var(--ok)}
 .dot.reconnecting{background:var(--warn);animation:pulse 1s infinite}
+.avWrap{position:relative;flex:0 0 auto;display:inline-flex}
+.avDot{position:absolute;bottom:0;left:0;width:13px;height:13px;border-radius:50%;background:#25D366;border:2.5px solid var(--bg,#F1EEE6);z-index:2;box-sizing:border-box}
+.avDot.reconnecting{background:#F0B429;animation:pulse 1s infinite}
+.tickRead{color:#53BDEB!important;font-weight:700}
 @keyframes pulse{50%{opacity:.35}}
 #chatMsgs{flex:1 1 auto; overflow-y:auto; padding:12px 10px; display:flex; flex-direction:column; gap:6px}
 .bubble{max-width:82%; padding:8px 11px; border-radius:14px; background:var(--theirs); align-self:flex-start; line-height:1.55; word-break:break-word; position:relative}
@@ -980,7 +984,7 @@ input[type=checkbox]{accent-color:#075B50;width:20px;height:20px}::-webkit-scrol
 <section id="viewChat" class="view">
   <header>
     <button class="fixed" data-back aria-label="رجوع"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-    <button class="avatar fixed" id="chatAvatar" title="البروفايل" style="width:42px;height:42px;font-size:17px">؟</button>
+    <span class="avWrap"><button class="avatar fixed" id="chatAvatar" title="البروفايل" style="width:42px;height:42px;font-size:17px">؟</button><span class="avDot" id="chatAvDot" style="display:none"></span></span>
     <div class="dot" id="chatDot"></div>
     <div style="flex:1; min-width:0; cursor:pointer" id="chatTitleBox">
       <h1 id="chatName" style="font-size:17px"></h1>
@@ -2671,6 +2675,16 @@ async function onData(fid,data){
     if(rec&&rec.ownerId===fid){ await deleteStatusLocal(rec); renderStatusStrip(); }
   }
   else if(o.t==="msg"){ if(await receiveMsg(fid,o.m)) sendControl(fid,{t:"ack",id:o.m.id}); }
+  else if(o.t==="read"){
+    let changed=false;
+    for(const id of o.ids||[]){ const m=await dbGet("messages",id); if(!m) continue;
+      m.readBy=[...new Set([...(m.readBy||[]),fid])];
+      const g=m.groupId?groups.get(m.groupId):null;
+      m.read=g?g.members.filter(x=>x.id!==me.id).every(x=>m.readBy.includes(x.id)):true;
+      if(m.read&&m.status!=="delivered") m.status="delivered";
+      await dbPut("messages",m); changed=true; }
+    if(changed&&currentFriend) renderMsgs();
+  }
   else if(o.t==="ack"){
     const m=await dbGet("messages",o.id);
     if(m){
@@ -2779,6 +2793,7 @@ async function receiveMsg(fid,m,partial=false){
     await saveGroup({...g,unread,lastTs:msg.ts,lastPreview:(m.senderName?m.senderName+": ":"")+previewOf(msg)});
     renderFriends(); if(currentFriend===m.groupId) renderMsgs();
     if(currentFriend!==m.groupId&&!partial&&!g.muted){ alertIncoming("مجموعة «"+g.name+"»",notifyBodyOf(msg),"رسالة في مجموعة «"+g.name+"»",(m.senderName?m.senderName+": ":"")+previewOf(msg)); }
+    if(currentFriend===m.groupId&&!document.hidden) sendReadReceipts(m.groupId);
     return true;
   }
   const msg={...m,friendId:fid,from:"them",status:partial?"receiving":"received"};
@@ -2788,6 +2803,7 @@ async function receiveMsg(fid,m,partial=false){
   await saveFriend({...f,unread,lastTs:msg.ts,lastPreview:previewOf(msg)});
   renderFriends(); if(currentFriend===fid) renderMsgs();
   if(currentFriend!==fid&&!partial&&!f.muted){ alertIncoming(dispName(f),notifyBodyOf(msg),"رسالة جديدة من "+dispName(f),previewOf(msg)); }
+  if(currentFriend===fid&&!document.hidden) sendReadReceipts(fid);
   return true;
 }
 function previewOf(m){
@@ -3732,7 +3748,7 @@ async function openFriendProfile(fid,refreshOnly=false){
   $("#fpBio").textContent=f.bio||"";
   $("#fpBio").style.display=f.bio?"block":"none";
   const msgs=await dbByFriend(fid);
-  $("#fpInfo").innerHTML=(f.blocked?"محظور عندك • ":"")+(isOnline(fid)?(f.showPresence===false?"آخر ظهور: مخفي":"متصل هسي 🟢"):"ما متصل")+" • "+msgs.length+" رسالة<br>رمز الأمان: <b dir=\"ltr\">"+await fingerprint(f.pub)+"</b>";
+  $("#fpInfo").innerHTML=(f.blocked?"محظور عندك • ":"")+(isOnline(fid)?(f.showPresence===false?"آخر ظهور: مخفي":"متصل هسي"):"ما متصل")+" • "+msgs.length+" رسالة<br>رمز الأمان: <b dir=\"ltr\">"+await fingerprint(f.pub)+"</b>";
   $("#fpMute").checked=!!f.muted;
   const isClose=closeFriends.has(fid);
   $("#fpCloseBtn").textContent=isClose?"من المقربين — اضغط للإزالة":"ضيفو للمقربين";
@@ -3837,19 +3853,35 @@ function renderFriends(){
     if(grp) av.textContent=(f.name||"م").trim().charAt(0); else setAvatarEl(av,f);
     av.title=grp?"المجموعة":"البروفايل";
     av.onclick=()=>{ if(grp) openChat(f.id); else openFriendProfile(f.id); };
+    const avWrap=document.createElement("span"); avWrap.className="avWrap"; avWrap.appendChild(av);
+    if(!grp&&f.showPresence!==false&&(connState(f.id)==="connected"||connState(f.id)==="reconnecting")){
+      const d=document.createElement("span"); d.className="avDot"+(connState(f.id)==="reconnecting"?" reconnecting":"");
+      d.title=connState(f.id)==="connected"?"متصل هسي":"جارٍ إعادة الاتصال"; avWrap.appendChild(d);
+    }
     const main=document.createElement("button"); main.className="friendMain";
     const tstr=f.lastTs?fmtListTime(f.lastTs):"";
     main.innerHTML=`<div style="flex:1;min-width:0"><div class="nm">${esc(grp?f.name:dispName(f))}${f.muted?' <span style="color:#8A968E;font-size:12px;font-weight:400">· صامت</span>':""}</div>
       <div class="pv">${esc(f.lastPreview||"")}</div></div>
       <div class="rowMeta"><span class="rowTime${f.unread?" unreadT":""}">${tstr}</span>
-      ${f.unread?`<span class="badge">${f.unread}</span>`:grp?"":`<div class="dot ${connState(f.id)==="connected"?"on":connState(f.id)==="reconnecting"?"reconnecting":""}"></div>`}</div>`;
+      ${f.unread?`<span class="badge">${f.unread}</span>`:""}</div>`;
     main.onclick=()=>openChat(f.id);
-    b.append(av,main);
+    b.append(avWrap,main);
     list.appendChild(b);
   }
   $("#myNameLine").textContent="عاداتنا السودانية لسه معانا"; $("#myNameLine").title=me?("إنت: "+me.name+(me.username?" • @"+me.username:"")):"";
   const ha=$("#homeAvatar"); if(ha&&me) setAvatarEl(ha,me);
   renderStatusStrip();
+}
+async function sendReadReceipts(fid){
+  if(!prefs.readReceipts) return;
+  const msgs=await dbByFriend(fid);
+  const ids=msgs.filter(m=>m.from==="them"&&!m.readSent).map(m=>m.id);
+  if(!ids.length) return;
+  for(const m of msgs) if(ids.includes(m.id)){ m.readSent=true; await dbPut("messages",m); }
+  const g=groups.get(fid);
+  const targets=g?g.members.filter(x=>x.id!==me.id).map(x=>x.id):[fid];
+  for(const t of targets){ if(isOnline(t)) sendControl(t,{t:"read",ids,groupId:g?fid:undefined});
+    else await queueOutbox(t,{t:"read",ids,groupId:g?fid:undefined}); }
 }
 async function openChat(fid){
   currentFriend=fid;
@@ -3857,6 +3889,7 @@ async function openChat(fid){
   if(f&&f.unread) await saveFriend({...f,unread:0});
   if(g&&g.unread) await saveGroup({...g,unread:0});
   show("viewChat"); refreshConnUI(); renderFriends(); renderMsgs();
+  sendReadReceipts(fid);
   applyWakeLock();
 }
 function refreshConnUI(){
@@ -3867,6 +3900,7 @@ function refreshConnUI(){
     $("#chatName").textContent=g.name;
     setAvatarEl($("#chatAvatar"),{name:"👥"}); $("#chatAvatar").textContent="👥";
     $("#chatDot").className="dot"+(onlineCount?" on":"");
+    $("#chatAvDot").style.display=onlineCount?"block":"none"; $("#chatAvDot").className="avDot";
     $("#chatState").textContent=g.members.length+" عضو • "+onlineCount+" متصل هسي"+(g.adminsOnly?" • المشرفين بس":"");
     $("#chatConnectBtn").style.display="none";
     $("#voiceCallBtn").style.display="none"; $("#videoCallBtn").style.display="none";
@@ -3885,9 +3919,12 @@ function refreshConnUI(){
   const rtt=(connStates.get(currentFriend)||{}).rtt;
   const quality=on&&rtt?(" • الشبكة "+(rtt<250?"جيدة 🟢":rtt<900?"متوسطة 🟡":"ضعيفة 🔴")+" ("+rtt+"ms)"):"";
   $("#chatDot").className="dot"+(cst==="connected"?" on":cst==="reconnecting"?" reconnecting":"");
+  const avDot=$("#chatAvDot");
+  if(f&&f.showPresence!==false&&(cst==="connected"||cst==="reconnecting")){ avDot.style.display="block"; avDot.className="avDot"+(cst==="reconnecting"?" reconnecting":""); }
+  else avDot.style.display="none";
   $("#chatState").textContent=(f&&f.blocked)?"محظور عندك"
     :cst==="reconnecting"?"انقطع — جارٍ إعادة الاتصال… 🟡"
-    :on?((f&&f.showPresence===false?"آخر ظهور: مخفي":"متصل هسي 🟢")+quality)
+    :on?((f&&f.showPresence===false?"آخر ظهور: مخفي":"متصل هسي")+quality)
     :miryaOn()?"وضع الميريا — اضغط اتصال وورّي صاحبك الرمز":"ما متصل هسي — حيتصل براهو أول ما يفتح التطبيق";
   $("#chatConnectBtn").style.display=on?"none":"block";
   $("#chatConnectBtn").textContent="اتصال";
@@ -3943,12 +3980,12 @@ async function renderMsgs(){
         ${url?`<a href="${url}" download="${esc(m.fileName||"file")}"><button>⬇️</button></a>`:""}</div>`;
       inner+=`<div class="progress" data-prog="${m.id}" style="display:none"><div></div></div>
         <div class="small" data-proglbl="${m.id}"></div>
-        ${(m.from==="me"||m.senderId===me.id)?`<div class="small" data-sendstate="${m.id}">${m.status==="delivered"?"تم الإرسال ✓✓":m.status==="queued"?"بانتظار الاتصال…":""}</div>`:""}`;
+        ${(m.from==="me"||m.senderId===me.id)?`<div class="small" data-sendstate="${m.id}">${m.read?'<span class="tickRead">اتقرت ✓✓</span>':m.status==="delivered"?"تم الإرسال ✓✓":m.status==="queued"?"بانتظار الاتصال…":""}</div>`:""}`;
     }
     const reacts=Object.values(m.reactions||{});
     if(reacts.length) inner+=`<div class="react">${reacts.map(r=>emojiHTML(r)).join(" ")}</div>`;
-    const tick=(m.from==="me"||m.senderId===me.id)?(m.status==="delivered"?"✓✓":m.status==="queued"?"◷":"✓"):"";
-    inner+=`<div class="meta">${m.edited&&!m.deleted?'<span class="editedMark">معدّلة</span>':""}<span>${fmtTime(m.ts)}</span><span>${tick}</span></div>`;
+    const tick=(m.from==="me"||m.senderId===me.id)?((m.read||m.status==="delivered")?"✓✓":m.status==="queued"?"◷":"✓"):"";
+    inner+=`<div class="meta">${m.edited&&!m.deleted?'<span class="editedMark">معدّلة</span>':""}<span>${fmtTime(m.ts)}</span><span class="${m.read?"tickRead":""}" title="${m.read?"اتقرت":""}">${tick}</span></div>`;
     d.innerHTML=inner;
     let pressTimer=null, pressMoved=false;
     d.addEventListener("pointerdown",e=>{
@@ -4276,7 +4313,7 @@ async function openChatSettings(){
   $("#csRealName").textContent=f.nick?("الاسم الحقيقي: "+(f.name||"صاحب")+" • الكنية دي خاصة بيك إنت بس"):"";
   $("#csNickInput").value=f.nick||"";
   const msgs=await dbByFriend(fid);
-  $("#csInfo").innerHTML=(f.username?"<span dir=\"ltr\">@"+esc(f.username)+"</span><br>":"")+(f.bio?esc(f.bio)+"<br>":"")+(isOnline(fid)?"متصل هسي 🟢":"ما متصل")+" • "+msgs.length+" رسالة<br>رمز الأمان: <b dir=\"ltr\">"+await fingerprint(f.pub)+"</b>";
+  $("#csInfo").innerHTML=(f.username?"<span dir=\"ltr\">@"+esc(f.username)+"</span><br>":"")+(f.bio?esc(f.bio)+"<br>":"")+(isOnline(fid)?"متصل هسي":"ما متصل")+" • "+msgs.length+" رسالة<br>رمز الأمان: <b dir=\"ltr\">"+await fingerprint(f.pub)+"</b>";
   $("#csMute").checked=!!f.muted;
   const media=msgs.filter(m=>["image","video","audio","file"].includes(m.kind)&&m.blobId);
   const grid=$("#csMedia"); grid.innerHTML="";
