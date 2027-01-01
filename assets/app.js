@@ -889,6 +889,10 @@ async function idHash(id){
   const h=await crypto.subtle.digest("SHA-256",te.encode("bayt-id:"+id));
   return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,"0")).join("");
 }
+function sigNonce(){ return [...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,"0")).join(""); }
+const seenSignalNonces=new Set(); // منع إعادة إرسال عرض/رد موقّع
+function nonceFresh(n){ if(!/^[0-9a-f]{32}$/.test(n||"")||seenSignalNonces.has(n)) return false;
+  seenSignalNonces.add(n); if(seenSignalNonces.size>500) seenSignalNonces.clear(),seenSignalNonces.add(n); return true; }
 async function signText(text){
   const key=await crypto.subtle.importKey("jwk",JSON.parse(me.priv),{name:"ECDSA",namedCurve:"P-256"},false,["sign"]);
   const sig=await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},key,te.encode(text));
@@ -920,9 +924,9 @@ async function startSignaling(){
     // تحديث قائمة الأصحاب برسالة موقّعة، بدون hello تانية
     const myHash=await idHash(me.id), friendHashes=[];
     for(const f of friends.values()) if(!f.blocked) friendHashes.push(await idHash(f.id));
-    const ts=Date.now();
-    signalSend({t:"friends",ts,friends:friendHashes,
-      sig:await signText("bayt-friends-v1:"+myHash+":"+ts+":"+friendHashes.join(","))});
+    const ts=Date.now(), nonce=sigNonce();
+    signalSend({t:"friends",ts,nonce,friends:friendHashes,
+      sig:await signText("bayt-friends-v1:"+myHash+":"+ts+":"+nonce+":"+friendHashes.join(","))});
     return;
   }
   let ws; try{ ws=new WebSocket(SIGNAL_URL); }catch(e){ return; }
@@ -932,9 +936,9 @@ async function startSignaling(){
     const myHash=await idHash(me.id);
     const friendHashes=[];
     for(const f of friends.values()) if(!f.blocked) friendHashes.push(await idHash(f.id));
-    const ts=Date.now();
-    signalSend({t:"hello",hash:myHash,pub:me.pub,ts,friends:friendHashes,
-      sig:await signText("bayt-signal-v1:"+myHash+":"+ts)});
+    const ts=Date.now(), nonce=sigNonce();
+    signalSend({t:"hello",hash:myHash,pub:me.pub,ts,nonce,friends:friendHashes,
+      sig:await signText("bayt-signal-v1:"+myHash+":"+ts+":"+nonce)});
   };
   ws.onmessage=async ev=>{
     let m; try{m=JSON.parse(ev.data);}catch(e){return;}
@@ -1022,10 +1026,10 @@ async function pushFriendHashes(){
 async function registerPushSubscription(sub){
   if(!me||!me.priv||!sub) return false;
   try{
-    const hash=await idHash(me.id), ts=Date.now(), friendHashes=await pushFriendHashes();
+    const hash=await idHash(me.id), ts=Date.now(), nonce=sigNonce(), friendHashes=await pushFriendHashes();
     const r=await fetch(PUSH_HTTP+"/push/subscribe",{method:"POST",headers:{"content-type":"application/json"},
-      body:JSON.stringify({hash,pub:me.pub,ts,subscription:sub.toJSON(),friends:friendHashes,
-        sig:await signText("bayt-push-sub-v1:"+hash+":"+ts+":"+sub.endpoint+":"+friendHashes.join(","))})});
+      body:JSON.stringify({hash,pub:me.pub,ts,nonce,subscription:sub.toJSON(),friends:friendHashes,
+        sig:await signText("bayt-push-sub-v1:"+hash+":"+ts+":"+nonce+":"+sub.endpoint+":"+friendHashes.join(","))})});
     return r.ok;
   }catch(e){ return false; }
 }
@@ -1053,10 +1057,10 @@ async function disablePush(){
     const sub=reg&&await reg.pushManager.getSubscription();
     if(sub){
       if(me&&me.priv){
-        const hash=await idHash(me.id), ts=Date.now();
+        const hash=await idHash(me.id), ts=Date.now(), nonce=sigNonce();
         await fetch(PUSH_HTTP+"/push/unsubscribe",{method:"POST",headers:{"content-type":"application/json"},
-          body:JSON.stringify({hash,pub:me.pub,ts,endpoint:sub.endpoint,
-            sig:await signText("bayt-push-unsub-v1:"+hash+":"+ts+":"+sub.endpoint)})}).catch(()=>{});
+          body:JSON.stringify({hash,pub:me.pub,ts,nonce,endpoint:sub.endpoint,
+            sig:await signText("bayt-push-unsub-v1:"+hash+":"+ts+":"+nonce+":"+sub.endpoint)})}).catch(()=>{});
       }
       await sub.unsubscribe();
     }
@@ -1070,10 +1074,10 @@ async function triggerPush(fid){
   if(now-(pushThrottle.get(fid)||0)<45000) return;
   pushThrottle.set(fid,now);
   try{
-    const from=await idHash(me.id), to=await idHash(fid), ts=now;
+    const from=await idHash(me.id), to=await idHash(fid), ts=now, nonce=sigNonce();
     await fetch(PUSH_HTTP+"/push/notify",{method:"POST",headers:{"content-type":"application/json"},
-      body:JSON.stringify({from,to,pub:me.pub,ts,
-        sig:await signText("bayt-push-v1:"+from+":"+to+":"+ts)})});
+      body:JSON.stringify({from,to,pub:me.pub,ts,nonce,
+        sig:await signText("bayt-push-v1:"+from+":"+to+":"+ts+":"+nonce)})});
   }catch(e){}
 }
 
@@ -1087,9 +1091,9 @@ async function maybeAutoConnect(f){
   try{
     await pc.setLocalDescription(await pc.createOffer());
     await waitICE(pc);
-    const sdp=shrinkSDP(pc.localDescription.sdp), ts=Date.now(), toHash=await idHash(f.id);
-    signalSend({t:"offer",to:toHash,sdp,profile:publicMe(),ts,
-      sig:await signText("bayt-offer-v1:"+toHash+":"+JSON.stringify(sdp)+":"+ts)});
+    const sdp=shrinkSDP(pc.localDescription.sdp), ts=Date.now(), nonce=sigNonce(), toHash=await idHash(f.id);
+    signalSend({t:"offer",to:toHash,sdp,profile:publicMe(),ts,nonce,
+      sig:await signText("bayt-offer-v1:"+toHash+":"+JSON.stringify(sdp)+":"+ts+":"+nonce)});
     setTimeout(()=>{ if(autoPCs.get(f.id)===pc&&!isOnline(f.id)){ autoPCs.delete(f.id); try{pc.close();}catch(e){} setConnState(f.id,"needs-code"); } },45000);
   }catch(e){ autoPCs.delete(f.id); setConnState(f.id,"needs-code"); }
 }
@@ -1099,7 +1103,8 @@ async function onAutoOffer(m){
   if(!f||f.blocked||isOnline(f.id)||autoPCs.has(f.id)) return; // بس أصحاب معروفين
   if(!m.profile||m.profile.id!==f.id||m.profile.pub!==f.pub) return;
   if(Math.abs(Date.now()-(m.ts||0))>5*60000) return;
-  if(!await verifyText(f.pub,m.sig,"bayt-offer-v1:"+(await idHash(me.id))+":"+JSON.stringify(m.sdp)+":"+m.ts)) return;
+  if(!nonceFresh(m.nonce)) return;
+  if(!await verifyText(f.pub,m.sig,"bayt-offer-v1:"+(await idHash(me.id))+":"+JSON.stringify(m.sdp)+":"+m.ts+":"+m.nonce)) return;
   const pc=newPC(); autoPCs.set(f.id,pc);
   pc.ondatachannel=ev=>{ ev.channel._pc=pc; wireDC(ev.channel,m.profile); };
   setConnState(f.id,"reconnecting");
@@ -1107,9 +1112,9 @@ async function onAutoOffer(m){
     await pc.setRemoteDescription(expandSDP(m.sdp,"offer"));
     await pc.setLocalDescription(await pc.createAnswer());
     await waitICE(pc);
-    const sdp=shrinkSDP(pc.localDescription.sdp), ts=Date.now();
-    signalSend({t:"answer",to:m.from,sdp,profile:publicMe(),ts,
-      sig:await signText("bayt-answer-v1:"+m.from+":"+JSON.stringify(sdp)+":"+ts)});
+    const sdp=shrinkSDP(pc.localDescription.sdp), ts=Date.now(), nonce=sigNonce();
+    signalSend({t:"answer",to:m.from,sdp,profile:publicMe(),ts,nonce,
+      sig:await signText("bayt-answer-v1:"+m.from+":"+JSON.stringify(sdp)+":"+ts+":"+nonce)});
     setTimeout(()=>{ if(autoPCs.get(f.id)===pc&&!isOnline(f.id)){ autoPCs.delete(f.id); try{pc.close();}catch(e){} setConnState(f.id,"needs-code"); } },45000);
   }catch(e){ autoPCs.delete(f.id); setConnState(f.id,"needs-code"); }
 }
@@ -1120,7 +1125,8 @@ async function onAutoAnswer(m){
   if(!f||!pc||isOnline(f.id)) return;
   if(!m.profile||m.profile.id!==f.id||m.profile.pub!==f.pub) return;
   if(Math.abs(Date.now()-(m.ts||0))>5*60000) return;
-  if(!await verifyText(f.pub,m.sig,"bayt-answer-v1:"+(await idHash(me.id))+":"+JSON.stringify(m.sdp)+":"+m.ts)) return;
+  if(!nonceFresh(m.nonce)) return;
+  if(!await verifyText(f.pub,m.sig,"bayt-answer-v1:"+(await idHash(me.id))+":"+JSON.stringify(m.sdp)+":"+m.ts+":"+m.nonce)) return;
   if(pc.signalingState!=="have-local-offer") return;
   try{ await pc.setRemoteDescription(expandSDP(m.sdp,"answer")); }catch(e){}
 }
@@ -1152,14 +1158,18 @@ async function flushQueue(fid){
 function publicMsg(m){ const {status,pendingFor,...rest}=m; return rest; }
 function sendControl(fid,obj){ const c=conns.get(fid); if(c&&c.dc.readyState==="open") c.dc.send(JSON.stringify(obj)); }
 
+const inboundRate=new Map(); // fid -> [timestamps] حد معدل الرسائل الواردة
 async function onData(fid,data){
   if(typeof data!=="string"){ onChunk(fid,data); return; }
+  if(data.length>1024*1024) return; // رسالة تحكم أكبر من 1MB بتترفض
+  { const now=Date.now(), arr=(inboundRate.get(fid)||[]).filter(t=>now-t<10000);
+    arr.push(now); inboundRate.set(fid,arr); if(arr.length>600) return; }
   let o; try{o=JSON.parse(data)}catch(e){return}
   const cs=connStates.get(fid); if(cs){ cs.lastSeen=Date.now(); if(cs.state==="reconnecting"&&o.t!=="ping") setConnState(fid,"connected"); }
   if(o.t==="ping"){ sendControl(fid,{t:"pong",ts:o.ts}); return; }
   if(o.t==="pong"){ if(cs&&o.ts) cs.rtt=Date.now()-o.ts; if(currentFriend===fid) refreshConnUI(); return; }
   if(o.t==="ice-restart"){
-    const c=conns.get(fid); if(!c) return;
+    const c=conns.get(fid); if(!c||typeof o.sdp!=="string"||o.sdp.length>65536) return;
     try{
       await c.pc.setRemoteDescription({type:"offer",sdp:o.sdp});
       const answer=await c.pc.createAnswer();
@@ -1170,7 +1180,7 @@ async function onData(fid,data){
     return;
   }
   if(o.t==="ice-restart-answer"){
-    const c=conns.get(fid); if(!c) return;
+    const c=conns.get(fid); if(!c||typeof o.sdp!=="string"||o.sdp.length>65536) return;
     if(c.pc.signalingState!=="have-local-offer") return;
     try{ await c.pc.setRemoteDescription({type:"answer",sdp:o.sdp}); setConnState(fid,"connected"); toast("رجع الاتصال ✅"); }catch(e){}
     return;
@@ -1208,7 +1218,7 @@ async function onData(fid,data){
   }
   else if(o.t==="st-resume"){
     const w=resumeWaiters.get(o.id);
-    if(w){ resumeWaiters.delete(o.id); w(o.got||0); }
+    if(w&&w.fid===fid){ resumeWaiters.delete(o.id); w.res(Math.max(-1,Math.min(cleanNum(o.got,MAX_FILE)||0,MAX_FILE))); }
   }
   else if(o.t==="st-end"){
     const inc=incomingStatus.get(o.id);
@@ -1295,7 +1305,7 @@ async function onData(fid,data){
   }
   else if(o.t==="fresume"){
     const w=resumeWaiters.get(o.id);
-    if(w){ resumeWaiters.delete(o.id); w(o.got||0); }
+    if(w&&w.fid===fid){ resumeWaiters.delete(o.id); w.res(Math.max(-1,Math.min(cleanNum(o.got,MAX_FILE)||0,MAX_FILE))); }
   }
   else if(o.t==="fend"){
     const inc=incoming.get(o.id); if(!inc||inc.fid!==fid) return;
@@ -1341,9 +1351,9 @@ async function onData(fid,data){
   }
   else if(o.t==="call-offer") await onCallOffer(fid,o);
   else if(o.t==="call-answer") await onCallAnswer(fid,o);
-  else if(o.t==="call-ice"){ const c=conns.get(fid); if(c&&o.candidate) try{ await c.pc.addIceCandidate(o.candidate); }catch(e){} }
-  else if(o.t==="call-reject") endCallUI(o.reason==="busy"?"مشغول هسي":"اترفضت المكالمة",true);
-  else if(o.t==="call-end") endCallUI("انتهت المكالمة",false,true);
+  else if(o.t==="call-ice"){ const c=conns.get(fid); if(call&&call.fid===fid&&c&&o.candidate&&JSON.stringify(o.candidate).length<4096) try{ await c.pc.addIceCandidate(o.candidate); }catch(e){} }
+  else if(o.t==="call-reject"){ if(call&&call.fid===fid) endCallUI(o.reason==="busy"?"مشغول هسي":"اترفضت المكالمة",true); }
+  else if(o.t==="call-end"){ if(call&&call.fid===fid) endCallUI("انتهت المكالمة",false,true); }
   else if(o.t==="react"){
     if(!validId(o.id)) return;
     const m=await dbGet("messages",o.id);
@@ -1433,9 +1443,11 @@ function uuidBytes(u){ return Uint8Array.from(u.replace(/-/g,"").match(/../g).ma
 function bytesUuid(b){ const h=[...b].map(x=>x.toString(16).padStart(2,"0")).join(""); return `${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`; }
 function onChunk(fid,data){
   const buf=new Uint8Array(data);
+  if(buf.length<21||buf.length>CHUNK+21) return; // قطعة أكبر من المتفق عليه بتترفض
   if(buf[0]===2){ // قطعة وسائط حالة
     const id=bytesUuid(buf.subarray(1,17));
-    const inc=incomingStatus.get(id); if(!inc) return;
+    const inc=incomingStatus.get(id); if(!inc||inc.fid!==fid) return;
+    if(inc.got+(buf.length-21)>(inc.meta.size||0)+CHUNK) return;
     const seq=new DataView(buf.buffer,buf.byteOffset).getUint32(17);
     if(seq!==(inc.expected||0)) return;
     inc.parts.push(buf.slice(21).buffer);
@@ -1445,7 +1457,8 @@ function onChunk(fid,data){
   }
   if(buf[0]!==1) return;
   const id=bytesUuid(buf.subarray(1,17));
-  const inc=incoming.get(id); if(!inc) return;
+  const inc=incoming.get(id); if(!inc||inc.fid!==fid) return;
+  if(inc.got+(buf.length-21)>(inc.meta.size||0)+CHUNK) return;
   const seq=new DataView(buf.buffer,buf.byteOffset).getUint32(17);
   if(seq<(inc.expected||0)) return;            // قطعة وصلت قبل كدا (استئناف)
   if(seq>(inc.expected||0)) return;            // فجوة: ما بنقبل برا الترتيب
@@ -1461,7 +1474,7 @@ async function sendFile(fid,m,blob){
   setSendState(m.id,"جارٍ الإرسال…");
   sendControl(fid,{t:"fstart",m:publicMsg(m)});
   const resumeFrom=await new Promise(res=>{
-    resumeWaiters.set(m.id,res);
+    resumeWaiters.set(m.id,{res,fid});
     setTimeout(()=>{ if(resumeWaiters.delete(m.id)) res(0); },2500);
   });
   if(resumeFrom<0){ sending.delete(m.id);
@@ -1888,7 +1901,7 @@ async function applyGroupNick(fid,o){
   await saveGroup(g);
   if(currentFriend===g.id){ renderMsgs(); if($("#viewGroupSettings").classList.contains("active")) openGroupSettings(); }
 }
-const safeImgSrc=u=>typeof u==="string"&&/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(u)?u:null;
+const safeImgSrc=u=>typeof u==="string"&&u.length<=200000&&/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(u)?u:null;
 function avatarHTML(p,size=48,ring=""){
   const st=`style="width:${size}px;height:${size}px;font-size:${Math.round(size*0.42)}px"`;
   const av=p&&safeImgSrc(p.avatar);
@@ -1992,7 +2005,7 @@ async function sendStatusTo(fid,st){
   const c=conns.get(fid); if(!c||c.dc.readyState!=="open") return;
   sendControl(fid,{t:"st-start",st:publicStatus(st)});
   const resumeFrom=await new Promise(res=>{
-    resumeWaiters.set(st.id,res);
+    resumeWaiters.set(st.id,{res,fid});
     setTimeout(()=>{ if(resumeWaiters.delete(st.id)) res(0); },2500);
   });
   const blob=rec.blob, startOff=Math.min(resumeFrom,blob.size);
@@ -3330,6 +3343,7 @@ async function startCall(kind){
   sendControl(fid,{t:"call-offer",kind,sdp:pc.localDescription.sdp});
 }
 async function onCallOffer(fid,o){
+  if(typeof o.sdp!=="string"||o.sdp.length>65536||!["voice","video"].includes(o.kind)) return;
   if(friends.get(fid)?.blocked){ sendControl(fid,{t:"call-reject",reason:"busy"}); return; }
   if(call){ sendControl(fid,{t:"call-reject",reason:"busy"}); return; }
   call={fid,kind:o.kind,state:"incoming",offerSdp:o.sdp,facing:"user"};
@@ -3354,7 +3368,7 @@ async function acceptCall(){
   startCallTimer();
 }
 async function onCallAnswer(fid,o){
-  if(!call||call.fid!==fid) return;
+  if(!call||call.fid!==fid||typeof o.sdp!=="string"||o.sdp.length>65536) return;
   const pc=callPC(fid);
   if(pc.signalingState!=="have-local-offer") return;
   try{ await pc.setRemoteDescription({type:"answer",sdp:o.sdp}); }catch(e){ return; }
@@ -4076,7 +4090,9 @@ function bind(){
       if(data.encrypted){
         const pin=prompt("النسخة دي مشفرة — اكتب كلمة سرها:");
         if(!pin) return;
-        const key=await deriveKey(pin,b64ToBytes(data.salt),data.iter||PBKDF2_LEGACY_ITER);
+        const iter=Math.floor(Number(data.iter)||PBKDF2_LEGACY_ITER);
+        if(iter<100000||iter>2000000||typeof data.salt!=="string"||data.salt.length>64||typeof data.data!=="string"||data.data.length>60*1024*1024) throw new Error("bad");
+        const key=await deriveKey(pin,b64ToBytes(data.salt),iter);
         data=await decJSON(key,data.data);
       }
       // فحص الملف قبل قبوله: بنية وأنواع وحدود، وأي حاجة غريبة بتترفض
