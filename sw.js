@@ -1,7 +1,7 @@
 // البيت الكبير — تنبيه عام والتطبيق مقفول + فتح بدون شبكة.
 // الدفع بدون حمولة: ما في نص رسالة ولا اسم مرسل بيصل هنا، التنبيه ثابت دايماً.
 const VAPID_PUBLIC="BMcm2Lv8JsPGp76176EQ_XssyfWPZzSVHT-uhFPL3-8ai92b-y89fqI1N8cwbxZoxq-DPMC2VE0VHYmYwlsUCwk";
-const CACHE="bayt-77a7d145c42e";
+const CACHE="bayt-1b832ce3806c";
 const CORE=["./","index.html","assets/app.js","assets/qrcode.js","assets/jsqr.js","assets/fonts.css"];
 self.addEventListener("install",e=>{
   e.waitUntil((async()=>{

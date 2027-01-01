@@ -180,7 +180,7 @@ a{color:var(--accent)}
 #stBody{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
 #stBody img,#stBody video{max-width:100%;max-height:100%;object-fit:contain}
 #stTextView{width:100%;height:100%;display:flex;align-items:center;justify-content:center;text-align:center;padding:28px;font-size:30px;font-weight:700;line-height:1.6;color:#fff;word-break:break-word}
-.stTap{position:absolute;top:0;bottom:0;width:32%;background:transparent;z-index:3;border-radius:0}
+.stTap{position:absolute!important;top:0;bottom:0;width:32%;background:transparent!important;border:0!important;box-shadow:none!important;z-index:3;border-radius:0}
 #stViewCaption{color:#fff;text-align:center;padding:10px 16px 2px;font-size:16px}
 #stFoot{padding:10px 12px calc(env(safe-area-inset-bottom,0px) + 16px);color:#fff}
 #stReplyRow{display:flex;gap:8px;align-items:center}
@@ -1426,8 +1426,8 @@ input[type=checkbox]{accent-color:#075B50;width:20px;height:20px}::-webkit-scrol
   <main class="pad">
     <div class="card">
       <div class="row">
-        <button id="stPickPhoto">صورة</button>
-        <button id="stPickVideo">فيديو</button>
+        <button id="stPickPhoto">صورة من المعرض</button>
+        <button id="stPickVideo">فيديو من المعرض</button>
         <button id="stPickText">نص</button>
       </div>
       <div class="row" style="margin-top:8px">
@@ -1453,7 +1453,7 @@ input[type=checkbox]{accent-color:#075B50;width:20px;height:20px}::-webkit-scrol
       <div class="muted small" id="stAudienceLabel" style="margin:4px 0 8px"></div>
       <button id="stAudienceBtn" style="width:100%">اختيار من يشوف حالتي</button>
       <p class="muted small">حالتك بتوصل للناس الاخترتهم بس.</p>
-      <p class="muted small">حالتك بتقعد <b>24 ساعة</b>. الفيديو لحدي <b>25 ميغابايت</b> و60 ثانية.</p>
+      <p class="muted small">حالتك بتقعد <b>24 ساعة</b>. الفيديو لحدي <b>25 ميغابايت</b> و3 دقائق.</p>
       <button class="primary" id="stPublish" style="width:100%;padding:14px">نشر الحالة</button>
     </div>
   </main>
@@ -1491,12 +1491,14 @@ input[type=checkbox]{accent-color:#075B50;width:20px;height:20px}::-webkit-scrol
   </div>
   <div id="stViewCaption"></div>
   <div id="stFoot">
+    <div id="stReactRow" style="display:none;gap:6px;justify-content:center;margin-bottom:8px"></div>
     <div id="stReplyRow">
       <input id="stReplyInput" placeholder="رد على الحالة…">
       <button class="primary" id="stReplySend" style="border-radius:24px">إرسال</button>
     </div>
     <div id="stOwnRow" style="display:none">
-      <div id="stSeenBy" style="line-height:1.8"></div>
+      <button id="stViewersBtn" style="width:100%;border-radius:999px;padding:11px">👁 المشاهدون</button>
+      <div id="stSeenBy" style="line-height:1.8;display:none;margin-top:8px"></div>
       <button class="danger" id="stDelete" style="width:100%;margin-top:8px">حذف الحالة لدى الجميع</button>
     </div>
   </div>

@@ -194,15 +194,35 @@ async function ensureDeviceKey(create=true){
     deviceKeyFailed=true; return null;
   }
 }
+async function gzipBytes(bytes){
+  if(!window.CompressionStream||bytes.length<1024) return null;
+  try{ const buf=await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();
+    return buf.byteLength<bytes.length*0.92?new Uint8Array(buf):null; }catch(e){ return null; }
+}
+async function gunzipBytes(bytes){
+  const buf=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+  return new Uint8Array(buf);
+}
 async function encJSON(key,obj){
   const iv=crypto.getRandomValues(new Uint8Array(12));
   const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,te.encode(JSON.stringify(obj)));
   const out=new Uint8Array(12+ct.byteLength); out.set(iv); out.set(new Uint8Array(ct),12);
   return bytesToB64(out);
 }
-async function decJSON(key,b64){
+/* ضغط قبل التشفير للنصوص/المستندات: gz=1 في السجل، والقديم بدونها بيُقرأ عادي */
+async function encJSONGz(key,obj){
+  let plain=te.encode(JSON.stringify(obj)), gz=0;
+  const packed=await gzipBytes(plain);
+  if(packed){ plain=packed; gz=1; }
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,plain);
+  const out=new Uint8Array(12+ct.byteLength); out.set(iv); out.set(new Uint8Array(ct),12);
+  return {enc:bytesToB64(out),gz};
+}
+async function decJSON(key,b64,gz){
   const raw=b64ToBytes(b64);
-  const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:raw.subarray(0,12)},key,raw.subarray(12));
+  let pt=new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:raw.subarray(0,12)},key,raw.subarray(12)));
+  if(gz) pt=await gunzipBytes(pt);
   return JSON.parse(td.decode(pt));
 }
 const BLOB_CHUNK=4*1024*1024;
@@ -232,9 +252,17 @@ function partialFromJSON(v){ return {...v,parts:(v.parts||[]).map(x=>b64ToBytes(
 async function encryptRecord(st,v,key=cryptoKey){
   if(!key||!ENC_STORES.has(st)) return v;
   if(st==="meta"&&PLAIN_META.has(v.k)) return v;
-  if(st==="blobs") return {id:v.id,mime:v.blob.type,encBlob:await encBlob(key,v.blob),kk:keyKind(key)};
+  if(st==="blobs"){
+    let blob=v.blob, gz=0;
+    if(/^(text\/|application\/(json|xml|xhtml\+xml)|image\/svg\+xml)/.test(blob.type||"")&&blob.size>4096&&blob.size<20*1024*1024){
+      const packed=await gzipBytes(new Uint8Array(await blob.arrayBuffer()));
+      if(packed){ blob=new Blob([packed],{type:blob.type}); gz=1; }
+    }
+    return {id:v.id,mime:v.blob.type,gz,encBlob:await encBlob(key,blob),kk:keyKind(key)};
+  }
   const data=st==="partials"?partialToJSON(v):v;
-  const rec={enc:await encJSON(key,data),kk:keyKind(key)}; // kk: نوع المفتاح بس، عشان استكمال الترحيل لو اتقفل في النص
+  const packed=await encJSONGz(key,data);
+  const rec={enc:packed.enc,gz:packed.gz,kk:keyKind(key)}; // kk: نوع المفتاح بس، عشان استكمال الترحيل لو اتقفل في النص
   if(v.id) rec.id=v.id;
   if(v.k) rec.k=v.k;
   if(st==="messages") rec.friendId=v.friendId; // للفهرس بس، المحتوى مشفر
@@ -245,11 +273,13 @@ async function decryptRecord(st,rec,key=cryptoKey){
   if(!rec) return rec;
   if(st==="blobs"&&rec.encBlob){
     if(!key) throw new Error("locked");
-    return {id:rec.id,blob:await decBlob(key,rec.encBlob,rec.mime)};
+    let blob=await decBlob(key,rec.encBlob,rec.mime);
+    if(rec.gz) blob=new Blob([await gunzipBytes(new Uint8Array(await blob.arrayBuffer()))],{type:rec.mime});
+    return {id:rec.id,blob};
   }
   if(rec.enc){
     if(!key) throw new Error("locked");
-    const data=await decJSON(key,rec.enc);
+    const data=await decJSON(key,rec.enc,rec.gz);
     return st==="partials"?partialFromJSON(data):data;
   }
   return rec;
@@ -425,7 +455,7 @@ const sending=new Map();
 const resumeWaiters=new Map(); // msgId -> resolve(offset)           // msgId -> {cancelled}
 const blobURLs=new Map();
 const tempURLs=new Set();
-function makeTempURL(blob){ const u=makeTempURL(blob); tempURLs.add(u); return u; }
+function makeTempURL(blob){ const u=URL.createObjectURL(blob); tempURLs.add(u); return u; }
 function revokeTempURL(u){ if(u&&tempURLs.delete(u)) URL.revokeObjectURL(u); }
 function revokeBlobURL(id){ const u=blobURLs.get(id); if(u){ URL.revokeObjectURL(u); blobURLs.delete(id); } }
 
@@ -1415,6 +1445,13 @@ async function onData(fid,data){
     const rec=statuses.get(o.id);
     if(rec&&rec.mine){ rec.seenBy=rec.seenBy||{}; rec.seenBy[fid]={name:friends.get(fid)?.name||"صاحب",ts:cleanNum(o.ts)||Date.now()}; await saveStatus(rec); renderMyStatusList(); if(stView&&stView.ownerId===me.id) renderSeenBy(rec); }
   }
+  else if(o.t==="st-react"){
+    const rec=statuses.get(o.id);
+    const em=["❤️","😂","😮","😢","👍","🔥"].includes(o.emoji)?o.emoji:null;
+    if(rec&&rec.mine){ rec.seenBy=rec.seenBy||{}; const cur=rec.seenBy[fid]||{name:friends.get(fid)?.name||"صاحب",ts:cleanNum(o.ts)||Date.now()};
+      cur.reaction=em; rec.seenBy[fid]=cur; await saveStatus(rec); renderMyStatusList();
+      if(stView&&stView.ownerId===me.id) renderSeenBy(rec); }
+  }
   else if(o.t==="st-del"){
     if(!(await verifyControl(fid,o))) return;
     const rec=statuses.get(o.id);
@@ -2010,6 +2047,7 @@ async function renderStorageDetail(){
   if(navigator.storage&&navigator.storage.estimate){
     const e=await navigator.storage.estimate();
     est="<br>مساحة المتصفح المستخدمة: "+fmtSize(e.usage||0)+(e.quota?" من "+fmtSize(e.quota):"");
+    if(e.quota&&(e.usage||0)/e.quota>0.8) est+="<br><b>المساحة قربت تملأ — امسح الوسائط القديمة من الزر التحت عشان التطبيق ما يعلّق.</b>";
   }
   box.innerHTML="الرسائل: "+msgs.length+" • الأصحاب: "+friends.size+" • المجموعات: "+groups.size+
     "<br>الوسائط والملفات المحفوظة: "+blobs.length+" ملف ("+fmtSize(mediaBytes)+")"+
@@ -2151,7 +2189,7 @@ function activeStatuses(ownerId){
     .sort((a,b)=>a.ts-b.ts);
 }
 function publicStatus(st){
-  const {pendingFor,seenBy,seen,mine,...rest}=st; return rest;
+  const {pendingFor,seenBy,seen,mine,myReaction,...rest}=st; return rest;
 }
 async function receiveStatus(fid,stRaw){
   if(friends.get(fid)?.blocked) return true;
@@ -2294,7 +2332,7 @@ async function publishStatus(){
   await saveStatus(st);
   await dbPut("meta",{k:"statusAudience",v:stAudience}); // اختيارك بيبقى الافتراضي
   stDraft=null;
-  show("viewHome"); renderFriends();
+  show("viewStatusPage"); renderStatusPage(); renderMyStatusList();
   toast("اتنشرت حالتك ⭕ بتقعد 24 ساعة. "+audienceLabelText());
   for(const fid of st.pendingFor){ if(isOnline(fid)) sendStatusTo(fid,st); else triggerPush(fid); }
 }
@@ -2337,10 +2375,12 @@ function renderStatusPage(){
   box.innerHTML="";
   const mine=activeStatuses(me.id);
   const myRow=document.createElement("div"); myRow.className="stRow"; myRow.style.cursor="default";
-  myRow.innerHTML=`<span class="stWrap">${avatarHTML(me,54,mine.length?"ringSeen":"")}<span class="stPlus">+</span></span>
-    <div style="flex:1;min-width:0"><div class="nm">حالتي</div><div class="pv">${mine.length?fmtAgo(Math.max(...mine.map(x=>x.ts))):"اضغط + عشان ترفع حالة"}</div></div>`;
+  myRow.innerHTML=`<span class="stWrap">${avatarHTML(me,54,mine.length?"ringSeen":"")}<button class="stPlus" id="stPlusBtn" aria-label="حالة جديدة" style="border:0;cursor:pointer">+</button></span>
+    <div style="flex:1;min-width:0;cursor:pointer" id="myStatusText"><div class="nm">حالتي${mine.length?" ("+mine.length+")":""}</div><div class="pv">${mine.length?fmtAgo(Math.max(...mine.map(x=>x.ts)))+" — اضغط عشان تشوفها":"اضغط + عشان ترفع حالة"}</div></div>`;
   myRow.querySelector(".stWrap").style.cursor="pointer";
-  myRow.querySelector(".stWrap").onclick=()=>{ if(mine.length) openStatusViewer(me.id); else openStatusCreate(); };
+  myRow.querySelector(".avatar").onclick=()=>{ if(mine.length) openStatusViewer(me.id); else openStatusCreate(); };
+  myRow.querySelector("#myStatusText").onclick=()=>{ if(mine.length) openStatusViewer(me.id); else openStatusCreate(); };
+  myRow.querySelector("#stPlusBtn").onclick=e=>{ e.stopPropagation(); openStatusCreate(); };
   const add=document.createElement("button"); add.className="primary"; add.textContent="حالة جديدة"; add.style.cssText="padding:9px 14px";
   add.onclick=()=>openStatusCreate();
   myRow.appendChild(add); box.appendChild(myRow);
@@ -2423,8 +2463,8 @@ async function statusMediaPicked(file,kind){
   } else if(kind==="video"){
     if(file.size>STATUS_VIDEO_MAX){ toast("فيديو الحالة لحدي 25 ميغابايت — اختار فيديو أصغر أو قصّو."); return; }
     const url=makeTempURL(file);
-    const dur=await new Promise(res=>{ const v=document.createElement("video"); v.preload="metadata"; v.onloadedmetadata=()=>res(v.duration||0); v.onerror=()=>res(0); v.src=url; });
-    if(isFinite(dur)&&dur>60){ revokeTempURL(url); toast("فيديو الحالة لحدي 60 ثانية — الفيديو ده "+Math.round(dur)+" ثانية."); return; }
+    const dur=await new Promise(res=>{ const v=document.createElement("video"); v.preload="metadata"; const done=d=>res(d||0); v.onloadedmetadata=()=>done(v.duration); v.onerror=()=>done(0); setTimeout(()=>done(0),2500); v.src=url; });
+    if(isFinite(dur)&&dur>180){ revokeTempURL(url); toast("فيديو الحالة لحدي 3 دقائق — الفيديو ده "+Math.floor(dur/60)+" دقيقة و"+Math.round(dur%60)+" ثانية. قصّو لحدي 3 دقائق أو قسّمو على حالتين."); return; }
     stDraft={kind:"video",blob:file};
     $("#stMediaPrev").innerHTML=`<video src="${url}" controls playsinline style="max-width:100%;max-height:44dvh;border-radius:12px"></video>`;
   } else {
@@ -2462,8 +2502,9 @@ async function markStatusSeen(st){
 }
 function renderSeenBy(st){
   const box=$("#stSeenBy"); if(!box) return;
-  const names=Object.values(st.seenBy||{});
-  box.innerHTML="شافوها "+names.length+(names.length?": "+names.map(x=>esc(x.name)).join("، "):" — لسه ما في زول شافها");
+  const list=Object.values(st.seenBy||{}).sort((a,b)=>(b.ts||0)-(a.ts||0));
+  const btn=$("#stViewersBtn"); if(btn) btn.textContent="👁 المشاهدون ("+list.length+")";
+  box.innerHTML=list.length?list.map(x=>`<div>${esc(x.name)}${x.reaction?" "+esc(x.reaction):""} <span style="opacity:.75">• ${x.ts?fmtTime(x.ts):""}</span></div>`).join(""):"لسه ما في زول شافها";
 }
 async function showStatusAt(i){
   if(!stView) return;
@@ -2484,6 +2525,18 @@ async function showStatusAt(i){
   $("#stViewCaption").style.display=st.caption?"block":"none";
   $("#stReplyRow").style.display=st.mine?"none":"flex";
   $("#stOwnRow").style.display=st.mine?"block":"none";
+  $("#stSeenBy").style.display="none";
+  const rr=$("#stReactRow"); rr.style.display=st.mine?"none":"flex"; rr.innerHTML="";
+  if(!st.mine) for(const em of ["❤️","😂","😮","😢","👍","🔥"]){
+    const b=document.createElement("button"); b.textContent=em;
+    b.style.cssText="font-size:24px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:50%;width:48px;height:48px;padding:0";
+    if(st.myReaction===em) b.style.background="rgba(197,164,109,.55)";
+    b.onclick=async()=>{ st.myReaction=st.myReaction===em?null:em; await saveStatus(st);
+      const obj={t:"st-react",id:st.id,emoji:st.myReaction,ts:Date.now()};
+      if(isOnline(st.ownerId)) sendControl(st.ownerId,obj); else await queueOutbox(st.ownerId,obj);
+      toast(st.myReaction?"اترسل تفاعلك "+em:"اتشال تفاعلك"); showStatusAt(stView.index); };
+    rr.appendChild(b);
+  }
   if(st.mine) renderSeenBy(st);
   const seg=$("#stSegments"); seg.innerHTML="";
   stView.list.forEach((_,j)=>{
@@ -4149,10 +4202,12 @@ function bind(){
   $("#myStatusBtn").onclick=openStatusCreate;
   /* إنشاء حالة */
   $("#stCreateBack").onclick=()=>{ show("viewHome"); renderFriends(); };
-  $("#stPickPhoto").onclick=()=>{ const pk=$("#stMediaPick"); pk.accept="image/*"; pk.dataset.kind="image"; pk.value=""; pk.click(); };
-  $("#stPickVideo").onclick=()=>{ const pk=$("#stMediaPick"); pk.accept="video/*"; pk.dataset.kind="video"; pk.value=""; pk.click(); };
-  $("#stMediaPick").onchange=e=>{ const f=e.target.files[0]; if(f) statusMediaPicked(f,e.target.dataset.kind||"image"); };
-  $("#stPickFile").onclick=()=>{ const pk=$("#stMediaPick"); pk.accept="*/*"; pk.dataset.kind="file"; pk.value=""; pk.click(); };
+  $("#stPickPhoto").onclick=()=>{ const pk=$("#stMediaPick"); pk.removeAttribute("capture"); pk.accept="image/*"; pk.dataset.kind="image"; pk.value=""; pk.click(); };
+  $("#stPickVideo").onclick=()=>{ const pk=$("#stMediaPick"); pk.removeAttribute("capture"); pk.accept="video/*"; pk.dataset.kind="video"; pk.value=""; pk.click(); };
+  $("#stMediaPick").onchange=e=>{ const f=e.target.files[0]; if(!f) return;
+    const kind=f.type.startsWith("video/")?"video":f.type.startsWith("image/")?"image":(e.target.dataset.kind||"file");
+    statusMediaPicked(f,kind); };
+  $("#stPickFile").onclick=()=>{ const pk=$("#stMediaPick"); pk.removeAttribute("capture"); pk.accept="*/*"; pk.dataset.kind="file"; pk.value=""; pk.click(); };
   { const vb=$("#stVoiceBtn"); let sx=0,holding=false;
     vb.style.touchAction="none";
     vb.addEventListener("pointerdown",e=>{ e.preventDefault(); sx=e.clientX; holding=true;
@@ -4217,12 +4272,13 @@ function bind(){
   $("#stClose").onclick=closeStatusViewer;
   $("#stNext").onclick=()=>{ if(stView) showStatusAt(stView.index+1); };
   $("#stPrev").onclick=()=>{ if(stView) showStatusAt(stView.index-1); };
+  $("#stViewersBtn").onclick=()=>{ const b=$("#stSeenBy"); b.style.display=b.style.display==="none"?"block":"none"; };
   $("#stDelete").onclick=()=>{ if(stView) deleteMyStatus(stView.list[stView.index]); };
   $("#stReplySend").onclick=async()=>{
     if(!stView) return;
     const text=$("#stReplyInput").value.trim(); if(!text) return;
     const st=stView.list[stView.index], ownerId=stView.ownerId;
-    const label=st.kind==="text"?st.text:(st.caption||(st.kind==="image"?"صورة":"فيديو"));
+    const label=st.kind==="text"?st.text:(st.caption||({image:"صورة",video:"فيديو",voice:"صوتية",file:st.fileName||"ملف"}[st.kind]||"حالة"));
     $("#stReplyInput").value="";
     closeStatusViewer();
     await openChat(ownerId);
