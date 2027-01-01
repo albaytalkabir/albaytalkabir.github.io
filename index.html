@@ -2107,11 +2107,11 @@ async function startScan(target){ // target: "invite" | "answer"
     if(scanTarget==="invite"){
       $("#inviteIn").value=text;
       toast("اتمسح كود الدعوة بنجهّز الرد…");
-      try{ await makeAnswer(); }catch(e){ setStatus("حصلت مشكلة: "+e.message,"bad"); }
+      try{ await makeAnswer(); }catch(e){ setStatus("حصلت مشكلة — جرّب تاني.","bad"); }
     }else{
       $("#answerIn").value=text;
       toast("اتمسح كود الرد بنتصل…");
-      try{ await acceptAnswer(); }catch(e){ setStatus("حصلت مشكلة: "+e.message,"bad"); }
+      try{ await acceptAnswer(); }catch(e){ setStatus("حصلت مشكلة — جرّب تاني.","bad"); }
     }
   };
   let detector=null;
@@ -2232,7 +2232,7 @@ let inviteMaking=null;
 function makeInvite(){ if(inviteMaking) return inviteMaking; inviteMaking=makeInviteInner().finally(()=>{inviteMaking=null;}); return inviteMaking; }
 async function makeInviteInner(){
   if(pendingPC) try{pendingPC.close()}catch(e){}
-  const pc=newPC(); pendingPC=pc; pendingKind="offer";
+  const pc=newPC(); pendingPC=pc; pendingKind="offer"; appliedAnswerCode="";
   const dc=pc.createDataChannel("chat",{ordered:true}); dc._pc=pc;
   pc._dc=dc;
   await pc.setLocalDescription(await pc.createOffer());
@@ -2267,17 +2267,37 @@ async function makeAnswerInner(){
                 :"كود الرد جاهز ("+code.length+" حرف) لكن QR ما اتعمل — انسخو من «أو انسخ الكود» وارجع بيهو لـ "+payload.from.name+".","ok");
   return code;
 }
+let acceptAnswering=false, appliedAnswerCode="";
 async function acceptAnswer(){
-  let payload;
-  try{ payload=await decodeCode($("#answerIn").value); }catch(e){ setStatus("الكود ده ما صحيح — اتأكد إنك لصقتو كامل.","bad"); return; }
-  if(payload.k!=="answer"){ setStatus("ده كود دعوة، ما كود رد. الصق كود الرد الرجع ليك من صاحبك.","bad"); return; }
-  if(payload.exp&&payload.exp<Date.now()){ setStatus("رابط الرد ده انتهى — اعمل دعوة جديدة وارسلا لصاحبك.","bad"); return; }
-  if(!pendingPC||pendingKind!=="offer"){ setStatus("أول حاجة اعمل «إنشاء دعوة» في نفس الصفحة دي، بعدين الصق الرد.","bad"); return; }
-  const pc=pendingPC;
-  wireDC(pc._dc,payload.from);
-  await pc.setRemoteDescription(expandSDP(payload.sdp,"answer"));
-  setStatus("بنتصل بـ "+payload.from.name+"…","warn");
-  setTimeout(()=>{ if(!conns.has(payload.from.id)) setStatus("لسه ما تم الاتصال. اتأكدوا إنكم الاتنين فاتحين التطبيق، ولو الشبكة صارمة جرّبوا نفس الواي فاي أو شبكة تانية.","warn"); },12000);
+  if(acceptAnswering) return; // مسح مكرر أو رابط + مسح مع بعض: مرة واحدة بس
+  acceptAnswering=true;
+  try{
+    const rawCode=$("#answerIn").value;
+    let payload;
+    try{ payload=await decodeCode(rawCode); }catch(e){ setStatus("الكود ده ما صحيح — اتأكد إنك لصقتو كامل.","bad"); return; }
+    if(payload.k!=="answer"){ setStatus("ده كود دعوة، ما كود رد. الصق كود الرد الرجع ليك من صاحبك.","bad"); return; }
+    if(payload.exp&&payload.exp<Date.now()){ setStatus("رابط الرد ده انتهى — اعمل دعوة جديدة وارسلا لصاحبك.","bad"); return; }
+    // متصلين أصلاً (تلقائياً أو برد سابق): الرد المكرر بيتجاهل بهدوء
+    if(isOnline(payload.from.id)){ setStatus("إنتو متصلين خلاص بـ "+payload.from.name+" ✅","ok"); return; }
+    if(rawCode.trim()===appliedAnswerCode){ setStatus("بنتصل بـ "+payload.from.name+"… استنى لحظة.","warn"); return; }
+    if(!pendingPC||pendingKind!=="offer"){ setStatus("أول حاجة اعمل «إنشاء دعوة» في نفس الصفحة دي، بعدين الصق الرد.","bad"); return; }
+    const pc=pendingPC;
+    if(pc.signalingState!=="have-local-offer"){
+      // الرد اتطبق قبل كده (stable + وصف بعيد موجود) أو الدعوة بقت قديمة
+      if(pc.remoteDescription){ setStatus("بنتصل بـ "+payload.from.name+"… استنى لحظة.","warn"); return; }
+      pendingPC=null; pendingKind=null; appliedAnswerCode="";
+      setStatus("الدعوة دي بقت قديمة — اعمل دعوة جديدة وارسلا لصاحبك.","bad"); return;
+    }
+    wireDC(pc._dc,payload.from);
+    try{ await pc.setRemoteDescription(expandSDP(payload.sdp,"answer")); }
+    catch(e){ console.warn("acceptAnswer",e);
+      if(pc.remoteDescription){ setStatus("بنتصل بـ "+payload.from.name+"… استنى لحظة.","warn"); return; }
+      pendingPC=null; pendingKind=null;
+      setStatus("ما تم الاتصال — اعمل دعوة جديدة وجرّبوا تاني.","bad"); return; }
+    appliedAnswerCode=rawCode.trim();
+    setStatus("بنتصل بـ "+payload.from.name+"…","warn");
+    setTimeout(()=>{ if(!conns.has(payload.from.id)) setStatus("لسه ما تم الاتصال. اتأكدوا إنكم الاتنين فاتحين التطبيق، ولو الشبكة صارمة جرّبوا نفس الواي فاي أو شبكة تانية.","warn"); },12000);
+  }finally{ acceptAnswering=false; }
 }
 
 
@@ -2503,6 +2523,7 @@ async function onAutoAnswer(m){
   if(!m.profile||m.profile.id!==f.id||m.profile.pub!==f.pub) return;
   if(Math.abs(Date.now()-(m.ts||0))>5*60000) return;
   if(!await verifyText(f.pub,m.sig,"bayt-answer-v1:"+JSON.stringify(m.sdp)+":"+m.ts)) return;
+  if(pc.signalingState!=="have-local-offer") return;
   try{ await pc.setRemoteDescription(expandSDP(m.sdp,"answer")); }catch(e){}
 }
 
@@ -2552,6 +2573,7 @@ async function onData(fid,data){
   }
   if(o.t==="ice-restart-answer"){
     const c=conns.get(fid); if(!c) return;
+    if(c.pc.signalingState!=="have-local-offer") return;
     try{ await c.pc.setRemoteDescription({type:"answer",sdp:o.sdp}); setConnState(fid,"connected"); toast("رجع الاتصال ✅"); }catch(e){}
     return;
   }
@@ -4629,7 +4651,8 @@ async function acceptCall(){
 async function onCallAnswer(fid,o){
   if(!call||call.fid!==fid) return;
   const pc=callPC(fid);
-  await pc.setRemoteDescription({type:"answer",sdp:o.sdp});
+  if(pc.signalingState!=="have-local-offer") return;
+  try{ await pc.setRemoteDescription({type:"answer",sdp:o.sdp}); }catch(e){ return; }
   call.state="active";
   showCallUI(friends.get(fid)?.name||"صاحبك","متصل");
   startCallTimer();
@@ -4780,7 +4803,7 @@ function bind(){
   $("#addFriendBtn").onclick=()=>{show("viewConnect");};
   { const mb=$("#miryaConnectBtn"); if(mb) mb.onclick=async()=>{
       show("viewConnect"); $("#tabInvite").click();
-      try{ await makeInvite(); }catch(e){ setStatus("حصلت مشكلة: "+e.message,"bad"); }
+      try{ await makeInvite(); }catch(e){ setStatus("حصلت مشكلة — جرّب تاني.","bad"); }
   }; }
   document.querySelectorAll("#bottomNav [data-nav]").forEach(b=>b.onclick=()=>{
     if(b.dataset.nav==="chats"){ show("viewHome"); renderFriends(); }
@@ -4791,7 +4814,7 @@ function bind(){
     show("viewConnect");
     $("#tabInvite").click();
     toast(miryaOn()?"بنجهّز رمز الاتصال — خلي صاحبك يمسحو من تلفونو.":"بنجهّز كود اتصال جديد — انسخو وارسلو لصاحبك، وخليكم فاتحين التطبيق.");
-    try{ await makeInvite(); }catch(e){ setStatus("حصلت مشكلة: "+e.message,"bad"); }
+    try{ await makeInvite(); }catch(e){ setStatus("حصلت مشكلة — جرّب تاني.","bad"); }
   };
   $("#listCancelBtn").onclick=closeListEditor;
   $("#listEditor").addEventListener("click",e=>{ if(e.target.id==="listEditor") closeListEditor(); });
@@ -4838,9 +4861,9 @@ function bind(){
   };
   $("#tabInvite").onclick=()=>{ $("#paneInvite").style.display="block"; $("#paneAnswer").style.display="none"; $("#tabInvite").classList.add("on"); $("#tabAnswer").classList.remove("on"); };
   $("#tabAnswer").onclick=()=>{ $("#paneInvite").style.display="none"; $("#paneAnswer").style.display="block"; $("#tabAnswer").classList.add("on"); $("#tabInvite").classList.remove("on"); };
-  $("#makeInviteBtn").onclick=()=>makeInvite().catch(e=>setStatus("حصلت مشكلة: "+e.message,"bad"));
-  $("#makeAnswerBtn").onclick=()=>makeAnswer().catch(e=>setStatus("حصلت مشكلة: "+e.message,"bad"));
-  $("#connectBtn").onclick=()=>acceptAnswer().catch(e=>setStatus("حصلت مشكلة: "+e.message,"bad"));
+  $("#makeInviteBtn").onclick=()=>makeInvite().catch(e=>setStatus("حصلت مشكلة — جرّب تاني.","bad"));
+  $("#makeAnswerBtn").onclick=()=>makeAnswer().catch(e=>setStatus("حصلت مشكلة — جرّب تاني.","bad"));
+  $("#connectBtn").onclick=()=>acceptAnswer().catch(e=>setStatus("حصلت مشكلة — جرّب تاني.","bad"));
   $("#scanInviteBtn").onclick=()=>startScan("invite");
   $("#scanAnswerBtn").onclick=()=>startScan("answer");
   $("#scanCloseBtn").onclick=stopScan;
@@ -4848,10 +4871,10 @@ function bind(){
   $("#copyAnswerBtn").onclick=()=>copyText($("#answerCode").value,"كود الرد");
   $("#shareInviteBtn").onclick=()=>shareText($("#inviteCode").value);
   $("#shareAnswerBtn").onclick=()=>shareText($("#answerCode").value);
-  $("#sendInviteLinkBtn").onclick=async()=>{ try{ const c=await ensureInviteCode(); if(c) await shareLink("invite",c); }catch(e){ setStatus("حصلت مشكلة: "+e.message,"bad"); } };
-  $("#copyInviteLinkBtn").onclick=async()=>{ try{ const c=await ensureInviteCode(); if(c) copyText(inviteLink("invite",c),"الرابط"); }catch(e){ setStatus("حصلت مشكلة: "+e.message,"bad"); } };
-  $("#sendAnswerLinkBtn").onclick=async()=>{ try{ const c=await ensureAnswerCode(); if(c) await shareLink("answer",c); }catch(e){ setStatus("حصلت مشكلة: "+e.message,"bad"); } };
-  $("#copyAnswerLinkBtn").onclick=async()=>{ try{ const c=await ensureAnswerCode(); if(c) copyText(inviteLink("answer",c),"الرابط"); }catch(e){ setStatus("حصلت مشكلة: "+e.message,"bad"); } };
+  $("#sendInviteLinkBtn").onclick=async()=>{ try{ const c=await ensureInviteCode(); if(c) await shareLink("invite",c); }catch(e){ setStatus("حصلت مشكلة — جرّب تاني.","bad"); } };
+  $("#copyInviteLinkBtn").onclick=async()=>{ try{ const c=await ensureInviteCode(); if(c) copyText(inviteLink("invite",c),"الرابط"); }catch(e){ setStatus("حصلت مشكلة — جرّب تاني.","bad"); } };
+  $("#sendAnswerLinkBtn").onclick=async()=>{ try{ const c=await ensureAnswerCode(); if(c) await shareLink("answer",c); }catch(e){ setStatus("حصلت مشكلة — جرّب تاني.","bad"); } };
+  $("#copyAnswerLinkBtn").onclick=async()=>{ try{ const c=await ensureAnswerCode(); if(c) copyText(inviteLink("answer",c),"الرابط"); }catch(e){ setStatus("حصلت مشكلة — جرّب تاني.","bad"); } };
   $("#acceptConnectBtn").onclick=async()=>{
     $("#acceptConnectBtn").disabled=true; $("#acceptConnectBtn").textContent="بنجهّز الرد…";
     try{ acceptAnswerCode=await makeAnswer();
