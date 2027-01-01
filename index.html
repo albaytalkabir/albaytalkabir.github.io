@@ -1316,8 +1316,9 @@ input[type=checkbox]{accent-color:#075B50;width:20px;height:20px}::-webkit-scrol
         <button id="pinRemoveBtn" class="danger">إلغاء القفل</button>
       </div>
       <p class="muted small">اختار رقم بتتذكرو بسهولة.</p>
-      <div class="sliderRow"><span>قفل تلقائي بعد خمول</span>
+      <div class="sliderRow"><span>قفل تلقائي</span>
         <select id="lockTimeoutSel" style="flex:1; padding:9px; border-radius:10px; background:var(--panel2); color:var(--text); border:1px solid #2b3d50">
+          <option value="-1">فوراً عند الخروج</option>
           <option value="0">أبداً (عند الفتح بس)</option>
           <option value="1">دقيقة</option>
           <option value="5">5 دقائق</option>
@@ -4852,7 +4853,7 @@ function bind(){
     $("#pinState").textContent=hasPin?"القفل مفعّل وبياناتك مشفرة في الجهاز":"القفل ما مفعّل — بياناتك محفوظة بدون تشفير.";
     $("#myFingerprint").textContent=await fingerprint(me.pub);
     const lt=await rawGet("meta","lockTimeout");
-    $("#lockTimeoutSel").value=String(lt?lt.v:0);
+    $("#lockTimeoutSel").value=String(lt?lt.v:-1);
     refreshNotifyUI();
     if(navigator.storage&&navigator.storage.estimate){
       const e=await navigator.storage.estimate();
@@ -5496,19 +5497,48 @@ async function renderBioState(){
 }
 
 /* ============ القفل التلقائي عند الخمول ============ */
-let lockTimer=null;
+let lockTimer=null, hiddenAt=0;
+async function lockTimeoutMins(){ const lt=await rawGet("meta","lockTimeout"); return lt?lt.v:-1; } // الافتراضي: فوراً عند الخروج
 async function resetLockTimer(){
   clearTimeout(lockTimer);
   if(!cryptoKey) return;
-  const lt=await rawGet("meta","lockTimeout");
-  const mins=lt?lt.v:0;
-  if(!mins) return;
+  const mins=await lockTimeoutMins();
+  if(mins<=0) return; // -1 فوراً عند الخروج، 0 أبداً
   lockTimer=setTimeout(lockApp,mins*60*1000);
 }
+function lockDeferred(){ // ما نقفل وسط دعوة/مسح/مشاركة عشان الاتصال ما يضيع
+  const active=document.querySelector(".view.active")?.id;
+  return active==="viewConnect"||active==="viewInviteAccept"||$("#scanOverlay").style.display==="flex";
+}
+async function onAppHidden(){
+  if(!cryptoKey||lockDeferred()) return;
+  hiddenAt=Date.now();
+  const mins=await lockTimeoutMins();
+  if(mins===-1) lockApp();
+}
+async function onAppVisible(){
+  // إصلاح تجمّد الرجوع: نضّف أي طبقة عالقة وحدّث الواجهة والاتصال
+  document.body.classList.remove("sheetOpen");
+  for(const sel of ["#msgMenu","#attachMenu","#cameraMenu","#listEditor"]) { const el=$(sel); if(el) el.style.display="none"; }
+  const aud=$("#audienceSheet"); if(aud) aud.classList.remove("on");
+  if(!scanStream) $("#scanOverlay").style.display="none";
+  if(cryptoKey&&hiddenAt){
+    const mins=await lockTimeoutMins();
+    if(mins>0&&Date.now()-hiddenAt>=mins*60*1000){ hiddenAt=0; lockApp(); return; }
+  }
+  hiddenAt=0;
+  if(me){ renderFriends(); refreshConnUI(); startSignaling(); checkMirya(); resetLockTimer(); }
+}
+document.addEventListener("visibilitychange",()=>{ document.hidden?onAppHidden():onAppVisible(); });
+window.addEventListener("pagehide",()=>{ onAppHidden(); });
+window.addEventListener("pageshow",e=>{ if(e.persisted) onAppVisible(); }); // رجوع من ذاكرة المتصفح
 function lockApp(){
   if(!cryptoKey) return;
   bioUnlockedSession=false;
-  stopSignaling(); cryptoKey=null; me=null; friends.clear(); groups.clear(); statuses.clear(); closeFriends.clear(); currentFriend=null;
+  stopSignaling(); stopScan();
+  for(const c of conns.values()){ try{c.dc.close();c.pc.close();}catch(e){} } conns.clear();
+  if(pendingPC){ try{pendingPC.close();}catch(e){} pendingPC=null; pendingKind=null; }
+  cryptoKey=null; me=null; friends.clear(); groups.clear(); statuses.clear(); closeFriends.clear(); currentFriend=null;
   closeStatusViewer();
   $("#lockPin").value=""; $("#lockError").textContent="";
   show("viewLock");
