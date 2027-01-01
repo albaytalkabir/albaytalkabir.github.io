@@ -882,28 +882,24 @@ input[type=checkbox]{accent-color:#075B50;width:20px;height:20px}::-webkit-scrol
   <main class="pad">
     <div class="card" id="sameNetCard">
       <b>وضع الميريا</b>
-      <p class="muted small" style="margin:6px 0">فعّلوه عندكم الاتنين وانتو على نفس الواي فاي، واتكلموا <b>بدون تنشيط</b>.</p>
+      <p class="muted small" style="margin:6px 0">نفس الواي فاي، بدون تنشيط.</p>
       <button id="sameNetBtn" style="width:100%"></button>
-      <p class="muted small" style="margin:6px 0 0"></p>
     </div>
     <div class="tabs">
       <button id="tabInvite" class="on">أنا أبدأ الدعوة</button>
       <button id="tabAnswer">وصلني كود دعوة</button>
     </div>
 
-    <p class="muted small" style="margin:0 0 10px">أرسل الرابط لصاحبك في الخاص.</p>
     <div id="paneInvite">
       <div class="step">
         <h3><span class="stepNum">1</span>أرسل رابط الدعوة لصاحبك</h3>
-        <p class="muted">بضغطة واحدة، عبر أي وسيلة تحبها.</p>
         <button class="primary" id="sendInviteLinkBtn" style="width:100%;padding:14px">إرسال رابط دعوة</button>
         <div style="height:8px"></div>
         <button id="copyInviteLinkBtn" style="width:100%">نسخ الرابط</button>
         <details class="codeFallback"><summary>أو امسحوا QR لو قريبين من بعض</summary>
         <button id="makeInviteBtn" style="width:100%">إنشاء رمز QR</button>
         <div class="qrBox" id="inviteQRBox"><div id="inviteQR"></div>
-          <div class="qrCap">صاحبك يمسح الرمز ده</div>
-          <div class="qrSub">من «وصلني كود دعوة» ← «مسح QR بالكاميرا»</div></div></details>
+          <div class="qrCap">صاحبك يمسح الرمز ده</div></div></details>
         <details class="codeFallback"><summary>أو انسخ الكود</summary>
         <textarea id="inviteCode" readonly placeholder="الكود حيظهر هنا…"></textarea>
         <div style="height:8px"></div>
@@ -914,7 +910,7 @@ input[type=checkbox]{accent-color:#075B50;width:20px;height:20px}::-webkit-scrol
       </div>
       <div class="step">
         <h3><span class="stepNum">2</span>استنى رد صاحبك</h3>
-        <p class="muted">لما صاحبك يضغط رابطك ويرجع ليك برابط الرد، افتحو والاتصال حيتم براهو.</p>
+        <p class="muted">افتح رابط الرد الراجع ليك، والاتصال حيتم براهو.</p>
         <details class="codeFallback"><summary>أو امسح QR الرد من تلفون صاحبك</summary>
         <button id="scanAnswerBtn" style="width:100%">مسح QR بالكاميرا</button></details>
         <details class="codeFallback"><summary>أو الصق كود الرد</summary>
@@ -935,14 +931,12 @@ input[type=checkbox]{accent-color:#075B50;width:20px;height:20px}::-webkit-scrol
       </div>
       <div class="step">
         <h3><span class="stepNum">2</span>أرسل رابط الرد لصاحبك</h3>
-        <p class="muted">بضغطة واحدة، عبر أي وسيلة تحبها.</p>
         <button class="primary" id="sendAnswerLinkBtn" style="width:100%;padding:14px">إرسال رابط الرد</button>
         <div style="height:8px"></div>
         <button id="copyAnswerLinkBtn" style="width:100%">نسخ الرابط</button>
         <details class="codeFallback"><summary>أو ورّي صاحبك QR يمسحو</summary>
         <div class="qrBox" id="answerQRBox"><div id="answerQR"></div>
-          <div class="qrCap">صاحبك يمسح الرمز ده</div>
-          <div class="qrSub">والاتصال حيتم براهو</div></div></details>
+          <div class="qrCap">صاحبك يمسح الرمز ده</div></div></details>
         <details class="codeFallback"><summary>أو انسخ الكود</summary>
         <textarea id="answerCode" readonly placeholder="كود الرد حيظهر هنا…"></textarea>
         <div style="height:8px"></div>
@@ -950,12 +944,11 @@ input[type=checkbox]{accent-color:#075B50;width:20px;height:20px}::-webkit-scrol
           <button id="copyAnswerBtn">نسخ الكود</button>
           <button id="shareAnswerBtn">مشاركة</button>
         </div></details>
-        <p class="muted">خليك فاتح الصفحة دي — الاتصال حيتم براهو أول ما صاحبك يفتح رابط الرد.</p>
+        <p class="muted">خليك فاتح الصفحة دي لحدي ما يتم الاتصال.</p>
       </div>
     </div>
 
-    <div class="status" id="connectStatus">جاهز.</div>
-    <p class="muted small">رسائلك بتتحفظ عندك وبتترسل براها أول ما تتصلوا.</p>
+    <div class="status" id="connectStatus" style="display:none"></div>
   </main>
 </section>
 
@@ -1905,7 +1898,7 @@ function waitICE(pc,timeout=4500){ return new Promise(res=>{
 });}
 
 /* ============ الاتصال ============ */
-function setStatus(msg,cls=""){ const el=$("#connectStatus"); el.textContent=msg; el.className="status "+cls; if(cls==="bad") el.scrollIntoView({behavior:"smooth",block:"center"}); }
+function setStatus(msg,cls=""){ const el=$("#connectStatus"); el.textContent=msg; el.style.display=msg?"":"none"; el.className="status "+cls; if(cls==="bad") el.scrollIntoView({behavior:"smooth",block:"center"}); }
 function newPC(){
   const pc=new RTCPeerConnection({iceServers:strictMode?[]:STUN});
   pc.onconnectionstatechange=()=>{
