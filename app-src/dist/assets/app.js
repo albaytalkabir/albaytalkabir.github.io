@@ -2182,7 +2182,9 @@ async function pickOwnWallpaper(fid){
 }
 /* معرض خلفيات + حزم قابلة للتنزيل (بتتحفظ في الجهاز وتشتغل بدون نت) */
 async function downloadWallpaperPack(){
-  const box=$("#wpGallery"); if(box) box.innerHTML='<div class="muted small">بينزّل الحزمة…</div>';
+  const btn=$("#wpDownloadBtn");
+  if(btn){ btn.disabled=true; btn.textContent="بينزّل الحزمة…"; }
+  let errEl=$("#wpDownloadError"); if(errEl) errEl.remove();
   try{
     const res=await fetch("https://albaytalkabir.github.io/wallpapers/pack.json",{cache:"no-store"});
     if(!res.ok) throw new Error("pack");
@@ -2197,7 +2199,13 @@ async function downloadWallpaperPack(){
     await savePrefs(); renderWallpaperGallery();
     toast("اتنزّلت حزمة الخلفيات والسمات بتشتغل هسي بدون نت.");
   }catch(e){
-    if(box) box.innerHTML='<div class="muted small">التنزيل ما تم — اتأكد من النت وجرّب تاني.</div>';
+    renderWallpaperGallery();
+    const b2=$("#wpDownloadBtn");
+    if(b2){ b2.textContent="إعادة محاولة التنزيل";
+      const d=document.createElement("div"); d.id="wpDownloadError"; d.className="muted small";
+      d.textContent="التنزيل ما تم — اتأكد من النت واضغط إعادة المحاولة.";
+      b2.before(d); }
+    toast("تنزيل الحزمة ما تم — جرّب تاني.");
   }
 }
 function renderWallpaperGallery(){
