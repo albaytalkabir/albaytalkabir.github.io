@@ -2094,7 +2094,7 @@ function renderPrefsUI(){
         const b=document.createElement("button");
         b.className=(prefs.appIcon===key)?"on":""; b.dataset.iconKey=key;
         b.innerHTML=`<span class="icPrev">${ic.svg("p"+key)}</span><span>${ic.label}</span>`;
-        b.onclick=async()=>{ prefs.appIcon=key; await savePrefs(); renderPrefsUI(); ; };
+        b.onclick=async()=>{ prefs.appIcon=key; await savePrefs(); renderPrefsUI(); if(window.AndroidIcon){ try{window.AndroidIcon.setIcon(key); toast("اتغيّرت أيقونة التطبيق على الشاشة الرئيسية.");}catch(e){} } };
         ig.appendChild(b);
       }
     }
@@ -2103,7 +2103,7 @@ function renderPrefsUI(){
       const b=document.createElement("button");
       b.className=(prefs.appIcon==="custom")?"on":"";
       b.innerHTML=`<span class="icPrev"><img src="${safeImgSrc(prefs.appIconCustom)||""}" alt="أيقونتي"></span><span>صورتي</span>`;
-      b.onclick=async()=>{ prefs.appIcon="custom"; await savePrefs(); renderPrefsUI(); ; };
+      b.onclick=async()=>{ prefs.appIcon="custom"; await savePrefs(); renderPrefsUI(); if(window.__TAURI__) toast("صورتك بتظهر داخل التطبيق. أيقونة الشاشة الرئيسية بتتغيّر من الأيقونات الجاهزة."); };
       ig.appendChild(b);
     }
   }
@@ -3771,12 +3771,66 @@ function syncSettingsHome(){
   if(b) b.textContent=me.bio||(me.username?"@"+me.username:"اضغط لتعديل ملفك");
   if(a) setAvatarEl(a,me);
 }
+
+/* تأكيد وإعادة افتراضي لكل صفحة إعدادات */
+const SET_DEFAULTS={
+  chats:{theme:"light",accent:"#C5A46D",wallpaper:"none",fontSize:16,uiFont:"plex",appIcon:"quttiyaFlag",enterSend:true,wakeLock:false},
+  notify:{hideSenderInNotifications:true},
+  storage:{dataSaver:true},
+  privacy:{readReceipts:true,lastSeen:true},
+  status:{},
+  account:{},backup:{},help:{},about:{},profile:{}
+};
+let setSnapshot=null,setDirty=false;
+function snapshotSettings(id){
+  const el=document.querySelector("#setSub-"+id);
+  const inputs={};
+  if(el) el.querySelectorAll("input,select,textarea").forEach(i=>{ if(i.id) inputs[i.id]=i.type==="checkbox"?i.checked:i.value; });
+  setSnapshot={id,prefs:JSON.stringify(prefs),inputs}; setDirty=false; paintSetFooter();
+}
+function paintSetFooter(){
+  document.querySelectorAll(".setConfirmBtn").forEach(b=>{ b.textContent=setDirty?"تأكيد التغييرات ✓":"تأكيد"; });
+}
+async function confirmSettings(id){
+  if(id==="profile"){ const b=$("#saveNameBtn"); if(b) await b.onclick(); }
+  await savePrefs();
+  if(window.AndroidIcon&&prefs.appIcon&&prefs.appIcon!=="custom"){
+    try{ window.AndroidIcon.setIcon(prefs.appIcon); }catch(e){}
+  }
+  snapshotSettings(id);
+  toast("اتحفظت إعدادات الصفحة دي ✓");
+}
+async function resetSettingsPage(id){
+  const defs=SET_DEFAULTS[id]||{};
+  if(id==="profile"){ $("#setBio").value=""; $("#setUsername").value=""; }
+  for(const [k,v] of Object.entries(defs)) prefs[k]=v;
+  if(id==="account"){ await rawPut("meta",{k:"lockTimeout",v:-1}); const s=$("#lockTimeoutSel"); if(s)s.value="-1"; }
+  await savePrefs(); renderPrefsUI();
+  if(window.AndroidIcon&&prefs.appIcon!=="custom"){ try{window.AndroidIcon.setIcon(prefs.appIcon);}catch(e){} }
+  snapshotSettings(id);
+  toast("رجعت إعدادات الصفحة دي للافتراضي.");
+}
+function discardSettings(){
+  if(!setSnapshot) return;
+  try{ prefs={...prefs,...JSON.parse(setSnapshot.prefs)}; }catch(e){}
+  const el=document.querySelector("#setSub-"+setSnapshot.id);
+  if(el) el.querySelectorAll("input,select,textarea").forEach(i=>{
+    if(i.id&&i.id in setSnapshot.inputs){ if(i.type==="checkbox")i.checked=setSnapshot.inputs[i.id]; else i.value=setSnapshot.inputs[i.id]; }
+  });
+  applyPrefs(); renderPrefsUI(); setDirty=false; paintSetFooter();
+}
+
 function openSettingsSub(id){
+  if(setDirty&&setCurrentSub&&id!==setCurrentSub){
+    if(!confirm("عندك تغييرات ما اتأكدت. تطلع بدون حفظ؟")) return;
+    discardSettings();
+  }
   setCurrentSub=id;
   const home=$("#setHome"); if(home) home.style.display=id?"none":"block";
   document.querySelectorAll(".setSub").forEach(el=>el.style.display=el.id==="setSub-"+id?"block":"none");
   const main=document.querySelector("#viewSettings main"); if(main) main.scrollTop=0;
   syncSettingsHome();
+  if(id) snapshotSettings(id);
 }
 function restructureSettings(){
   const main=document.querySelector("#viewSettings main");
@@ -3819,6 +3873,14 @@ function restructureSettings(){
     const d=document.createElement("div"); d.className="setSub"; d.id="setSub-"+id; d.style.display="none";
     d.innerHTML='<div class="setSubHead"><button type="button" data-setback aria-label="رجوع للإعدادات">'+setSvg("back")+'</button><h2>'+title+'</h2></div>';
     nodes.filter(Boolean).forEach(n=>d.appendChild(n));
+    const foot=document.createElement("div"); foot.className="setFooter";
+    foot.innerHTML='<button type="button" class="setResetBtn">إعادة الافتراضي</button><button type="button" class="primary setConfirmBtn">تأكيد</button>';
+    foot.querySelector(".setConfirmBtn").onclick=()=>confirmSettings(id);
+    foot.querySelector(".setResetBtn").onclick=()=>{ if(confirm("ترجع إعدادات الصفحة دي للافتراضي؟")) resetSettingsPage(id); };
+    d.appendChild(foot);
+    d.addEventListener("input",()=>{ setDirty=true; paintSetFooter(); });
+    d.addEventListener("change",()=>{ setDirty=true; paintSetFooter(); });
+    d.addEventListener("click",e=>{ if(e.target.closest("[data-icon-key]")){ setDirty=true; paintSetFooter(); } });
     main.appendChild(d); return d;
   };
   mkSub("profile","الملف الشخصي",[profile]);
@@ -3897,6 +3959,7 @@ function bind(){
   const hs=$("#homeSearch"); if(hs) hs.oninput=()=>{window.__homeQ=hs.value; renderFriends();};
   const hp=$("#homeProfileBtn"); if(hp) hp.onclick=async()=>{ await $("#settingsBtn").onclick(); openSettingsSub("profile"); };
   $("#settingsBtn").onclick=async()=>{
+    show("viewSettings"); // تفتح من أول ضغطة، والتعبئة بعدها
     $("#setName").value=me.name;
     $("#setBio").value=me.bio||"";
     $("#setUsername").value=me.username||"";
@@ -3909,7 +3972,6 @@ function bind(){
     renderBioState();
     if(!window.__setKeepSub) openSettingsSub(null); window.__setKeepSub=false;
     syncSettingsHome();
-    show("viewSettings");
     $("#strictToggle").checked=strictMode;
     const hasPin=!!(await rawGet("meta","verifier"));
     $("#pinState").textContent=hasPin?"القفل مفعّل، وبياناتك مشفرة بكلمة سرك وبيطلبها عند الفتح."
