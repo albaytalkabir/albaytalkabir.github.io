@@ -798,14 +798,22 @@ body.theme-gold header{background:#F1E4C8!important}
 .wpActions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .wpActions button{min-height:48px}
 
-/* أزرار اللمس: تأثير ضغط لحظي بس، ما يفضل عالق بعد الرفع */
+/* أزرار اللمس: تأثير ضغط لحظي بس، ما يفضل عالق بعد الرفع.
+   في اللمس :hover بيعلق بعد الضغطة لحدي ضغطة تانية، فبنلغي كل
+   خصائصه (حركة وظل وفلتر) في الأجهزة بدون hover حقيقي. */
 *{-webkit-tap-highlight-color:transparent}
-button,a,[role="button"]{touch-action:manipulation}
-@media (hover:none){
-  button:hover,a:hover,[role="button"]:hover{filter:none!important;transform:none!important}
+button,a,[role="button"]{touch-action:manipulation;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+@media (hover:none),(pointer:coarse){
+  button:hover,a:hover,[role="button"]:hover,.appLogo:hover,.friendMain:hover,.stBubble:hover{
+    filter:none!important;transform:none!important;box-shadow:none!important}
+  button.primary:hover{box-shadow:none!important}
+  /* عناصر ظلها جزء من شكلها الأساسي، ما من الـhover */
+  #sendBtn:hover{box-shadow:0 10px 24px rgba(197,164,109,.4)!important}
+  .iconGrid button.on:hover{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)!important}
 }
-button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none;box-shadow:none}
+button:focus:not(:focus-visible),a:focus:not(:focus-visible),[role="button"]:focus:not(:focus-visible){outline:none;box-shadow:none}
 button:active{filter:brightness(.92);transform:scale(.98)}
+@media (prefers-reduced-motion:reduce){button:active{transform:none}}
 .bubble.stickerMsg{background:transparent!important;box-shadow:none!important}.bubble.stickerMsg img,.bubble.stickerMsg video{width:180px;height:180px;object-fit:contain;border-radius:18px}
 </style>
 <style>
@@ -1377,6 +1385,7 @@ button:active{filter:brightness(.92);transform:scale(.98)}
           <option value="15">15 دقيقة</option>
         </select>
       </div>
+      <p class="muted small">الافتراضي: فوراً عند الخروج من التطبيق. لو اخترت مدة، القفل بيحصل بعد الخمول بس — وانت بتستخدم التطبيق أو في مكالمة أو بتختار ملف، ما بيقفل عليك.</p>
       <div style="height:10px"></div>
       <b>فتح بالبصمة (لو نسيت كلمة السر)</b>
       <p class="muted" id="bioState"></p>
@@ -1403,7 +1412,7 @@ button:active{filter:brightness(.92);transform:scale(.98)}
       <input type="checkbox" id="strictToggle">
     </div>
     <div class="secTitle">ℹ️ حول التطبيق</div>
-    <div class="card" style="text-align:center"><div class="aboutLogo appIconSlot" id="aboutLogo"></div><b style="font-size:19px">البيت الكبير</b><div class="muted small">عاداتنا السودانية لسه معانا</div><div class="muted small" style="margin-top:6px">الإصدار 1.0.3</div><button id="manualUpdateBtn" class="primary" style="margin-top:12px;min-width:200px">فحص التحديث</button><div id="manualUpdateMsg" class="muted small" style="margin-top:8px"></div></div>
+    <div class="card" style="text-align:center"><div class="aboutLogo appIconSlot" id="aboutLogo"></div><b style="font-size:19px">البيت الكبير</b><div class="muted small">عاداتنا السودانية لسه معانا</div><div class="muted small" style="margin-top:6px">الإصدار 1.0.4</div><button id="manualUpdateBtn" class="primary" style="margin-top:12px;min-width:200px">فحص التحديث</button><div id="manualUpdateMsg" class="muted small" style="margin-top:8px"></div></div>
     <div class="card" style="line-height:1.9">
       <p style="margin:0 0 10px"><b>البيت الكبير</b> تطبيق سوداني بهوية سودانية، صمّمه <b>المهندس أحمد حسن المنصور</b> لينافس تطبيقات التواصل العالمية، بروح سودانية أصيلة.</p>
       <p style="margin:0 0 10px">وُلد التطبيق من مشاكل حقيقية نعيشها كل يوم: ضعف الأمان، وسوء استخدام بيانات الناس وسرقتها، وشبكة ضعيفة.</p>
