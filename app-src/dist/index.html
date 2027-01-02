@@ -1,0 +1,1574 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://al-bayt-al-kabir-signal.fayzy856.workers.dev wss://al-bayt-al-kabir-signal.fayzy856.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>البيت الكبير — عاداتنا السودانية لسه معانا</title>
+<link rel="icon" id="appFavicon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%20100%20100%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20role%3D%22img%22%20aria-label%3D%22%D8%A7%D9%84%D8%A8%D9%8A%D8%AA%20%D8%A7%D9%84%D9%83%D8%A8%D9%8A%D8%B1%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2222%22%20fill%3D%22%23075B50%22%2F%3E%3Cpath%20d%3D%22M30%2070%20L27%2087%20L50%2074%20Z%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Crect%20x%3D%2227%22%20y%3D%2236%22%20width%3D%2246%22%20height%3D%2241%22%20rx%3D%2213%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpath%20d%3D%22M50%208%20Q84%2032%2088%2040%20H12%20Q16%2032%2050%208%20Z%22%20fill%3D%22%23C5A46D%22%2F%3E%3Crect%20x%3D%2233%22%20y%3D%2245%22%20width%3D%2234%22%20height%3D%2226%22%20fill%3D%22%23075B50%22%2F%3E%3Crect%20x%3D%2235.5%22%20y%3D%2247.5%22%20width%3D%2229%22%20height%3D%227.0%22%20fill%3D%22%23D21034%22%2F%3E%3Crect%20x%3D%2235.5%22%20y%3D%2254.5%22%20width%3D%2229%22%20height%3D%227.0%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Crect%20x%3D%2235.5%22%20y%3D%2261.5%22%20width%3D%2229%22%20height%3D%227.0%22%20fill%3D%22%23111111%22%2F%3E%3Cpath%20d%3D%22M35.5%2047.5%20L50.0%2058.0%20L35.5%2068.5%20Z%22%20fill%3D%22%23007229%22%2F%3E%3C%2Fsvg%3E">
+<link rel="stylesheet" href="assets/fonts.css">
+<style>
+:root{
+  /* نظام ألوان «البيت الكبير» من علم السودان: أساس أخضر غامق (الأرض والبيت)،
+     مساند أبيض/أسود، ولمسات صغيرة حمراء وذهبية */
+  --bg:#0B1712; --panel:#12241B; --panel2:#1A3125; --text:#EDF5EF; --muted:#93AC9C;
+  --accent:#2FBF71; --accent2:#007229; --mine:#175C36; --theirs:#16281E;
+  --sd-red:#D21034; --sd-green:#007229; --sd-gold:#C9A227;
+  --ok:#5dc86e; --warn:#e8b34b; --bad:#e86a6a; --radius:14px;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{height:100%; margin:0}
+body{
+  font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif; background:var(--bg); color:var(--text);
+  display:flex; flex-direction:column; height:100dvh; overflow:hidden;
+}
+button{font:inherit; cursor:pointer; border:0; border-radius:10px; padding:10px 14px; background:var(--panel2); color:var(--text)}
+button.primary{background:var(--accent2); color:#fff; font-weight:700}
+button:disabled{opacity:.45; cursor:default}
+input,textarea{font:inherit; color:var(--text); background:var(--panel2); border:1px solid #2b3d50; border-radius:10px; padding:11px 12px; width:100%}
+textarea{resize:vertical; min-height:74px; direction:ltr; text-align:left; font-size:12px; word-break:break-all}
+header{
+  background:var(--panel); padding:10px 14px; display:flex; align-items:center; gap:10px;
+  padding-top:calc(env(safe-area-inset-top,0px) + 10px); border-bottom:1px solid #0a1119; flex:0 0 auto;
+}
+header h1{font-size:18px; margin:0; flex:1}
+header .sub{font-size:12px; color:var(--muted)}
+main{flex:1 1 auto; overflow-y:auto; -webkit-overflow-scrolling:touch}
+.view{display:none; height:100%}
+.view.active{display:flex; flex-direction:column}
+.pad{padding:14px}
+.card{background:var(--panel); border-radius:var(--radius); padding:14px; margin:0 0 12px}
+.muted{color:var(--muted); font-size:13px; line-height:1.7}
+.small{font-size:12px}
+.gnick{font-size:11px;color:var(--muted);font-weight:400}
+.nickInput{flex:1;min-width:0}
+.row{display:flex; gap:8px; align-items:center}
+.row>*{flex:1}
+.row>.fixed{flex:0 0 auto}
+.friend{display:flex; gap:12px; align-items:center; padding:13px 14px; border-bottom:1px solid #131e2a; cursor:pointer; background:transparent; width:100%; text-align:right; border-radius:0}
+.avatar{width:48px; height:48px; border-radius:50%; background:linear-gradient(135deg,#007229,#2FBF71); display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:700; color:#fff; flex:0 0 auto}
+.friend .nm{font-weight:700; font-size:16px}
+.friend .pv{color:var(--muted); font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:52vw}
+.badge{background:var(--ok); color:#06280f; font-weight:700; font-size:12px; min-width:22px; height:22px; border-radius:11px; display:inline-flex; align-items:center; justify-content:center; padding:0 6px}
+.dot{width:10px; height:10px; border-radius:50%; background:#5a6b7a; flex:0 0 auto}
+.dot.on{background:var(--ok)}
+.dot.reconnecting{background:var(--warn);animation:pulse 1s infinite}
+.avWrap{position:relative;flex:0 0 auto;display:inline-flex}
+.avDot{position:absolute;bottom:0;left:0;width:13px;height:13px;border-radius:50%;background:#25D366;border:2.5px solid var(--bg,#F1EEE6);z-index:2;box-sizing:border-box}
+.avDot.reconnecting{background:#F0B429;animation:pulse 1s infinite}
+.tickRead{color:#53BDEB!important;font-weight:700}
+@keyframes pulse{50%{opacity:.35}}
+#chatMsgs{flex:1 1 auto; overflow-y:auto; padding:12px 10px; display:flex; flex-direction:column; gap:6px}
+.bubble{max-width:82%; padding:8px 11px; border-radius:14px; background:var(--theirs); align-self:flex-start; line-height:1.55; word-break:break-word; position:relative}
+.bubble.me{background:var(--mine); align-self:flex-end}
+.bubble .meta{font-size:11px; color:#a9bfd2; margin-top:4px; display:flex; gap:6px; justify-content:flex-end; direction:ltr}
+.bubble img,.bubble video{max-width:100%; border-radius:10px; display:block}
+.bubble audio{width:230px; max-width:100%}
+.quote{border-inline-start:3px solid var(--accent); background:rgba(255,255,255,.06); padding:5px 8px; border-radius:6px; font-size:13px; color:#c6d6e4; margin-bottom:5px}
+.filecard{display:flex; gap:10px; align-items:center}
+.filecard .ic{font-size:30px}
+.actions{display:none; gap:6px; margin-top:6px}
+.bubble.sel .actions{display:flex}
+.actions button{padding:4px 10px; font-size:15px; background:rgba(255,255,255,.12)}
+.react{font-size:14px; margin-top:3px}
+.progress{height:8px; background:#0a1119; border-radius:4px; overflow:hidden; margin-top:7px; min-width:180px}
+.progress>div{height:100%; background:var(--accent); width:0%}
+#composer{
+  flex:0 0 auto; background:var(--panel); border-top:1px solid #0a1119;
+  padding:8px 10px calc(env(safe-area-inset-bottom,0px) + 14px);
+}
+#replyBar{display:none; background:var(--panel2); border-radius:10px; padding:7px 10px; margin-bottom:7px; font-size:13px}
+#composerRow{display:flex; gap:8px; align-items:flex-end}
+#inputWrap{flex:1; position:relative; min-width:0; background:var(--panel2);
+  border:1px solid #2b3d50; border-radius:26px; min-height:52px;
+  display:flex; align-items:flex-end}
+#msgInput{flex:1; min-width:0; min-height:50px; max-height:120px; resize:none;
+  background:transparent; border:0; outline:none; border-radius:26px;
+  padding:14px 48px; padding-inline-end:88px; line-height:1.45}
+#inputWrap .iconBtn{position:absolute; bottom:6px; width:40px; height:40px;
+  background:transparent; color:var(--muted); z-index:2; border-radius:50%}
+#inputWrap .iconBtn:active{background:rgba(255,255,255,.08)}
+#emojiBtn{inset-inline-start:4px}
+#attachBtn{inset-inline-end:44px}
+#cameraBtn{inset-inline-end:4px}
+.iconBtn{width:46px; height:46px; border-radius:50%; padding:0; flex:0 0 auto; display:flex; align-items:center; justify-content:center}
+.iconBtn svg{width:24px; height:24px; display:block}
+#sendBtn{background:var(--accent2); color:#fff; width:52px; height:52px; flex:0 0 auto}
+#sendBtn svg{width:23px; height:23px; transform:scaleX(-1); margin-inline-end:-2px}
+#attachMenu{display:none; gap:7px; margin-bottom:8px; flex-wrap:wrap}
+#attachMenu button{flex:1 1 30%}
+#cameraMenu{display:none; gap:7px; margin-bottom:8px}
+#cameraMenu button{flex:1}
+.mediaGrid{display:grid; grid-template-columns:repeat(3,1fr); gap:6px}
+.mediaGrid .cell{background:var(--panel2); border-radius:10px; overflow:hidden; aspect-ratio:1; display:flex; align-items:center; justify-content:center; font-size:30px; position:relative}
+.mediaGrid img,.mediaGrid video{width:100%; height:100%; object-fit:cover}
+.switchRow{display:flex; align-items:center; gap:10px}
+.switchRow input{width:auto; transform:scale(1.4)}
+#editCanvas{max-width:100%; max-height:46dvh; border-radius:12px; background:#000; touch-action:none}
+.toolRow{display:flex; gap:6px; flex-wrap:wrap; margin:8px 0}
+.toolRow button{flex:1 1 22%; padding:9px 4px; font-size:14px}
+.toolRow button.on{background:var(--accent2); color:#fff}
+.sliderRow{display:flex; align-items:center; gap:9px; margin:6px 0; font-size:13px; color:var(--muted)}
+.sliderRow input{flex:1; padding:0}
+.caption{margin-top:5px; line-height:1.5}
+#msgMenu{position:fixed; inset:0; background:rgba(0,0,0,.55); display:none; z-index:60; align-items:flex-end}
+#msgMenu .sheet{background:var(--panel); width:100%; border-radius:18px 18px 0 0; padding:14px; padding-bottom:calc(env(safe-area-inset-bottom,0px) + 16px)}
+#msgMenu .reactRow{display:flex; gap:6px; justify-content:center; margin-bottom:10px}
+#msgMenu .reactRow button{font-size:26px; background:var(--panel2); border-radius:50%; width:52px; height:52px; padding:0}
+#msgMenu .opt{display:block; width:100%; text-align:right; background:transparent; padding:13px 10px; font-size:16px; border-radius:10px}
+#msgMenu .opt.dangerOpt{color:#ff8a8a}
+.fwdLabel{font-size:12px; color:var(--accent); margin-bottom:3px}
+.editedMark{font-size:11px; color:#a9bfd2}
+.deletedTxt{color:var(--muted); font-style:italic}
+#callOverlay{position:fixed; inset:0; background:#0a1119; z-index:70; display:none; flex-direction:column}
+#remoteVideo{flex:1; width:100%; object-fit:cover; background:#101c28; min-height:0}
+#localVideo{position:absolute; top:calc(env(safe-area-inset-top,0px) + 14px); inset-inline-end:14px; width:104px; height:140px; object-fit:cover; border-radius:14px; border:2px solid rgba(255,255,255,.35); background:#000}
+#callInfo{position:absolute; top:calc(env(safe-area-inset-top,0px) + 18px); inset-inline-start:18px; text-shadow:0 1px 6px #000}
+#callInfo .nm{font-size:21px; font-weight:700}
+#callBar{display:flex; gap:14px; justify-content:center; padding:18px 10px calc(env(safe-area-inset-bottom,0px) + 22px); background:#0a1119}
+.callBtn{width:58px; height:58px; border-radius:50%; font-size:23px; background:var(--panel2); color:#fff; display:flex; align-items:center; justify-content:center}
+.callBtn svg{width:26px; height:26px}
+.callBtn.end{background:#e5484d}
+.callBtn.accept{background:#30a46c}
+.callBtn.off{background:#e5484d}
+.sysMsg{align-self:center; background:var(--panel2); color:var(--muted); font-size:13px; padding:6px 14px; border-radius:14px}
+#emojiPanel{display:none; height:308px; background:var(--panel2); border-radius:12px; padding:8px 10px; margin-bottom:8px; flex-direction:column}
+#emojiSearch{margin-bottom:7px; padding:8px 11px}
+#emojiTabs{display:flex; gap:4px; overflow-x:auto; padding-bottom:7px; flex:0 0 auto}
+#emojiTabs button{background:transparent; font-size:21px; padding:5px 9px; border-radius:9px; line-height:1.2; flex:0 0 auto}
+#emojiTabs button.on{background:var(--accent2)}
+#emojiGrid{overflow-y:auto; display:flex; flex-wrap:wrap; gap:2px; align-content:flex-start; flex:1 1 auto}
+#emojiGrid button{background:transparent; font-size:25px; padding:5px 6px; border-radius:8px; line-height:1.25}
+#emojiGrid button img{width:30px; height:30px; display:block}
+.emj{position:relative; display:inline-block; line-height:1}
+.emj img{width:1.3em; height:1.3em; vertical-align:-0.28em}
+.emjTxt{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+.react .emj img{width:20px; height:20px}
+.step{border:1px solid #2b3d50; border-radius:var(--radius); padding:13px; margin-bottom:12px; background:var(--panel)}
+.step h3{margin:0 0 6px; font-size:16px}
+.stepNum{display:inline-flex; width:26px; height:26px; border-radius:50%; background:var(--accent2); color:#fff; align-items:center; justify-content:center; font-weight:700; margin-inline-end:7px}
+.tabs{display:flex; gap:8px; margin-bottom:12px}
+.tabs button{flex:1}
+.tabs button.on{background:var(--accent2); color:#fff; font-weight:700}
+.status{padding:10px 12px; border-radius:10px; background:var(--panel2); font-size:14px; line-height:1.6}
+.status{color:#142D46;background:#EEF3F0}
+.status.ok{background:#E3F2E7;color:#14532D;border:1px solid #9CC7A8}
+.status.bad{background:#FDECEA;color:#7A1F1F;border:1px solid #E5A3A3;font-weight:700}
+.status.warn{background:#FFF4D6;color:#6B4E00;border:1px solid #E3C878}
+#toast{position:fixed; top:calc(env(safe-area-inset-top,0px) + 70px); inset-inline:16px; background:#243447; color:#fff; padding:12px 14px; border-radius:12px; display:none; z-index:50; text-align:center; box-shadow:0 6px 24px rgba(0,0,0,.5); pointer-events:none}
+.empty{text-align:center; color:var(--muted); padding:44px 22px; line-height:1.9}
+a{color:var(--accent)}
+.danger{background:#5a2323; color:#ffd9d9}
+.avatar{overflow:hidden; position:relative; padding:0}
+.avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.avatar.ringNew{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--accent)}
+.avatar.ringClose{box-shadow:0 0 0 3px var(--bg),0 0 0 6px #00e676,0 0 14px 4px rgba(0,230,118,.55)}
+.avatar.ringSeen{box-shadow:0 0 0 3px var(--bg),0 0 0 6px #5a6b7a}
+.friendMain{flex:1;min-width:0;display:flex;gap:10px;align-items:center;background:transparent;text-align:right;padding:0;border-radius:0}
+#statusStrip{display:flex;gap:14px;overflow-x:auto;padding:12px 14px 6px;scrollbar-width:none}
+#statusStrip::-webkit-scrollbar{display:none}
+.stBubble{background:transparent;padding:0;display:flex;flex-direction:column;align-items:center;gap:5px;flex:0 0 auto;width:66px}
+.stBubble .avatar{width:56px;height:56px;font-size:22px}
+.stBubble .stName{font-size:12px;color:var(--muted);max-width:66px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stPlus{position:absolute;bottom:-1px;inset-inline-end:-1px;width:20px;height:20px;border-radius:50%;background:var(--ok);color:#06280f;font-weight:900;font-size:15px;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg);z-index:2}
+.stWrap{position:relative}
+#statusViewer{position:fixed;inset:0;background:#000;z-index:80;display:none;flex-direction:column}
+#stSegments{display:flex;gap:5px;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 8px}
+#stSegments .seg{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.35);overflow:hidden}
+#stSegments .seg>div{height:100%;width:0%;background:#fff}
+#stHead{display:flex;align-items:center;gap:10px;padding:4px 14px 10px;color:#fff}
+#stBody{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+#stBody img,#stBody video{max-width:100%;max-height:100%;object-fit:contain}
+#stTextView{width:100%;height:100%;display:flex;align-items:center;justify-content:center;text-align:center;padding:28px;font-size:30px;font-weight:700;line-height:1.6;color:#fff;word-break:break-word}
+.stTap{position:absolute!important;top:0;bottom:0;width:32%;background:transparent!important;border:0!important;box-shadow:none!important;z-index:3;border-radius:0}
+#stViewCaption{color:#fff;text-align:center;padding:10px 16px 2px;font-size:16px}
+#stFoot{padding:10px 12px calc(env(safe-area-inset-bottom,0px) + 16px);color:#fff}
+#stReplyRow{display:flex;gap:8px;align-items:center}
+#stReplyRow input{flex:1;border-radius:24px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.4);color:#fff}
+#stReplyRow input::placeholder{color:rgba(255,255,255,.75)}
+.bgSwatches{display:flex;gap:9px;flex-wrap:wrap;margin:10px 0}
+.bgSwatches button{width:44px;height:44px;border-radius:50%;padding:0;border:3px solid transparent}
+.bgSwatches button.on{border-color:#fff}
+#stDraftText{min-height:150px;font-size:22px;text-align:center;border-radius:16px;color:#fff}
+#stDraftText::placeholder{color:rgba(255,255,255,.8)}
+.profBig{width:128px;height:128px;font-size:52px;margin:0 auto 10px}
+#callAvatar{width:44px;height:44px;font-size:19px;margin-bottom:6px}
+body.light{--bg:#F4F7F2;--panel:#ffffff;--panel2:#E7EFE6;--text:#12241B;--muted:#5C7263;--mine:#D9F2DF;--theirs:#ffffff}
+body.light header,body.light #composer{border-color:#d4dde5}
+body.light .friend{border-bottom-color:#dde5ec}
+body.light input,body.light textarea{border-color:#c3d0dc}
+.bubble{font-size:var(--msgFont,16px)}
+.secTitle{font-size:15px;font-weight:800;color:var(--accent);margin:18px 2px 8px}
+.accentSwatches{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.accentSwatches button{width:42px;height:42px;border-radius:50%;padding:0;border:3px solid transparent}
+.accentSwatches button.on{border-color:var(--text)}
+.segRow{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
+.segRow button{flex:1 1 22%}
+.segRow button.on{background:var(--accent2);color:#fff;font-weight:700}
+select.prefSel{flex:1;padding:9px;border-radius:10px;background:var(--panel2);color:var(--text);border:1px solid #2b3d50}
+.closeBadge{background:linear-gradient(135deg,#00c853,#00e676);color:#04331a;font-weight:800;font-size:12px;padding:3px 10px;border-radius:11px;display:inline-block}
+.miniAv{width:20px;height:20px;font-size:11px;display:inline-flex;vertical-align:-5px;margin-inline-end:5px}
+
+/* ===== خط Cairo مضمّن + خانات زجاجية (البيت الكبير) ===== */
+/* خطوط الهوية: IBM Plex Sans Arabic + Cairo + Inter + Manrope (OFL) — مضمّنة وتعمل دون إنترنت */
+
+
+
+
+
+
+
+body,button,input,textarea,select{font-family:'IBM Plex Sans Arabic','Inter',system-ui,Tahoma,Arial,sans-serif}
+:root{--glass:rgba(255,255,255,.08);--glass-brd:rgba(255,255,255,.22);--glass-shadow:0 8px 32px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.18)}
+body.light{--glass:rgba(255,255,255,.55);--glass-brd:rgba(31,78,120,.22);--glass-shadow:0 8px 28px rgba(31,58,86,.16),inset 0 1px 0 rgba(255,255,255,.9)}
+input:not([type=checkbox]):not([type=range]):not([type=file]):not([type=color]),textarea,select.prefSel{
+  background:var(--glass);border:1px solid var(--glass-brd);border-radius:16px;
+  -webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);
+  box-shadow:var(--glass-shadow);outline:none;transition:border-color .15s,box-shadow .15s}
+input:not([type=checkbox]):not([type=range]):not([type=file]):not([type=color]):focus,textarea:focus,select.prefSel:focus{
+  border-color:var(--accent);box-shadow:var(--glass-shadow),0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:.9}
+#inputWrap{background:var(--glass);border:1px solid var(--glass-brd);
+  -webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);
+  box-shadow:var(--glass-shadow)}
+#msgInput{direction:rtl;text-align:right;padding-inline-start:52px;padding-inline-end:96px;background:transparent;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+#msgInput:focus{box-shadow:none}
+#emojiSearch,#stReplyRow input{background:var(--glass);border:1px solid var(--glass-brd)}
+/* خلفية ترحيب/قفل ناعمة تُظهر الزجاج */
+#viewWelcome,#viewLock{position:relative;overflow:hidden;
+  background:
+   radial-gradient(420px 320px at 85% -5%,color-mix(in srgb,var(--accent) 38%,transparent),transparent 65%),
+   radial-gradient(380px 300px at 5% 105%,rgba(123,97,201,.34),transparent 65%),
+   radial-gradient(260px 220px at 95% 90%,rgba(0,200,83,.20),transparent 65%),
+   var(--bg)}
+#viewWelcome main,#viewLock main{position:relative;z-index:1}
+.glassCard{background:var(--glass);border:1px solid var(--glass-brd);border-radius:26px;
+  -webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);
+  box-shadow:var(--glass-shadow);padding:30px 22px}
+.appLogo{width:88px;height:88px;margin:0 auto 14px;border-radius:28px;display:flex;align-items:center;justify-content:center;font-size:44px;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 75%,white),var(--accent2) 55%,#7b61c9);
+  box-shadow:0 14px 36px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.45)}
+.appTitle{margin:0;font-size:34px;font-weight:900;letter-spacing:0}
+#chatTitleBox h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.appSub{color:var(--muted);font-size:14px;margin-top:4px;font-weight:600}
+.appLogo{background:none;box-shadow:0 14px 36px rgba(0,0,0,.35);overflow:hidden;padding:0}
+.appLogo svg,.appLogo img{width:100%;height:100%;display:block;object-fit:cover}
+.brandIcon{width:40px;height:40px;border-radius:12px;overflow:hidden;flex:0 0 auto;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.brandIcon svg,.brandIcon img{width:100%;height:100%;display:block;object-fit:cover}
+.lockLogo{width:84px;height:84px;margin:0 auto 10px;border-radius:26px;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.lockLogo svg,.lockLogo img{width:100%;height:100%;display:block;object-fit:cover}
+.aboutLogo{width:64px;height:64px;margin:0 auto 8px;border-radius:20px;overflow:hidden}
+.aboutLogo svg,.aboutLogo img{width:100%;height:100%;display:block;object-fit:cover}
+.iconSec{font-weight:800;font-size:14px;margin:14px 2px 2px}.iconGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:10px;margin:10px 0}
+.iconGrid button{background:var(--glass);border:2px solid var(--glass-brd);border-radius:18px;padding:8px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;font-weight:700}
+.iconGrid button.on{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}
+.iconGrid .icPrev{width:52px;height:52px;border-radius:15px;overflow:hidden}
+.iconGrid .icPrev svg,.iconGrid .icPrev img{width:100%;height:100%;display:block;object-fit:cover}
+body.light .iconGrid button,.iconGrid button{border-radius:18px!important;padding:10px 4px 8px}
+/* ===== هوية «البيت الكبير»: شريط العلم والمثلث الأخضر ===== */
+header{position:relative}
+header::after{content:"";position:absolute;inset-inline:0;bottom:-1px;height:3px;
+  background:linear-gradient(90deg,var(--sd-red) 0 25%,#fff 25% 50%,#111 50% 75%,var(--sd-green) 75% 100%);opacity:.85}
+.secTitle{display:flex;align-items:center;gap:8px}
+.secTitle::before{content:"";width:11px;height:13px;flex:0 0 auto;background:var(--sd-green);
+  clip-path:polygon(0 0,100% 50%,0 100%)}
+body.light .secTitle{color:#007229}
+.card{border:1px solid color-mix(in srgb,var(--sd-green) 22%,transparent);border-radius:18px;padding:16px}
+.pad{padding:16px}
+.empty::before{content:"";display:block;width:64px;height:40px;margin:0 auto 14px;border-radius:10px;opacity:.9;
+  background:linear-gradient(90deg,var(--sd-green) 0 22%,transparent 22%),
+             linear-gradient(180deg,var(--sd-red) 0 33%,#fff 33% 66%,#111 66% 100%);
+  clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 0,0 100%,34% 50%)}
+#viewWelcome::before,#viewLock::before{content:"";position:absolute;top:0;inset-inline-start:0;width:150px;height:230px;
+  background:var(--sd-green);opacity:.16;clip-path:polygon(0 0,100% 50%,0 100%);pointer-events:none}
+#viewWelcome::after,#viewLock::after{content:"";position:absolute;bottom:0;inset-inline:0;height:5px;
+  background:linear-gradient(90deg,var(--sd-red) 0 25%,#fff 25% 50%,#111 50% 75%,var(--sd-green) 75% 100%);opacity:.8;pointer-events:none}
+button.primary{background:linear-gradient(145deg,#00A651,var(--sd-green));font-weight:800}
+.stepNum{background:var(--sd-green)}
+/* QR */
+.qrBox{display:none;text-align:center;background:#fff;border-radius:20px;padding:16px;margin:10px 0;box-shadow:var(--glass-shadow)}
+.qrBox canvas{width:min(76vw,330px);max-width:100%;height:auto;image-rendering:pixelated;display:block;margin:0 auto}
+.qrBox .qrCap{color:#12241B;font-weight:800;margin-top:10px;font-size:15px}
+.qrBox .qrSub{color:#5C7263;font-size:13px}
+details.codeFallback{margin-top:10px}
+details.codeFallback summary{cursor:pointer;color:var(--muted);font-weight:700;padding:8px 2px}
+#scanOverlay{position:fixed;inset:0;background:rgba(4,12,8,.94);z-index:200;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px}
+#scanOverlay video{width:min(88vw,420px);aspect-ratio:1;object-fit:cover;border-radius:22px;border:3px solid var(--sd-green);background:#000}
+#scanStatus{color:#EDF5EF;font-weight:700;text-align:center;line-height:1.8}
+
+/* ===== رموز تصميم مستوحاة من منهجية إيهاب عكاشة (مبادئ فقط) × هوية علم السودان =====
+   أساس أزرق ملكي غامق، زجاج، أزرار كبسولة، عناوين ضخمة، ولمسات العلم صغيرة */
+:root{--bg:#081C46;--panel:#0D2A62;--panel2:#0F3275;--text:#FFFFFF;--muted:#B9CBEA;
+  --accent:#7FA8E0;--accent2:#2563C9;--mine:#1450A8;--theirs:rgba(255,255,255,.08);
+  --glass:rgba(255,255,255,.08);--glass-brd:rgba(255,255,255,.18);
+  --glass-shadow:0 18px 44px rgba(3,12,38,.45),0 0 34px rgba(37,99,201,.22),inset 0 1px 0 rgba(255,255,255,.22)}
+body{background:linear-gradient(180deg,#081C46 0%,#0D2A62 55%,#0F3275 100%);position:relative}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(560px 380px at 50% -6%,rgba(37,99,201,.55),transparent 65%),
+             radial-gradient(420px 300px at 96% 108%,rgba(0,114,41,.20),transparent 65%),
+             radial-gradient(360px 260px at 2% 104%,rgba(210,16,52,.14),transparent 65%)}
+.view{position:relative;z-index:1}
+header{background:rgba(13,42,98,.72);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);border-bottom:1px solid rgba(255,255,255,.14);padding:14px 16px}
+header h1{font-weight:800;letter-spacing:0}
+.card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);border-radius:28px;
+  -webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);
+  box-shadow:0 16px 40px rgba(3,12,38,.35),0 0 26px rgba(37,99,201,.16),inset 0 1px 0 rgba(255,255,255,.16);
+  padding:18px;margin-bottom:14px}
+button{border-radius:999px;padding:11px 18px;background:transparent;border:1px solid rgba(255,255,255,.28);color:#fff;
+  transition:transform .16s ease,box-shadow .16s ease,background .16s ease}
+button:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(37,99,201,.35)}
+button:active{transform:translateY(0)}
+button.primary{background:#FFFFFF;color:#0D2A62;border-color:#fff;font-weight:800;box-shadow:0 10px 26px rgba(37,99,201,.4)}
+button.primary:hover{box-shadow:0 14px 32px rgba(37,99,201,.55)}
+button.danger{border-color:rgba(232,106,106,.6);color:#ffb3b3;background:transparent}
+input:not([type=checkbox]):not([type=range]):not([type=file]):not([type=color]){border-radius:999px;padding:14px 20px}
+textarea{border-radius:20px}
+.tabs{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:5px;gap:5px}
+.tabs button{border:0}
+.tabs button.on{background:#fff;color:#0D2A62;font-weight:800}
+.segRow button.on{background:#fff;color:#0D2A62}
+.eyebrow{color:#7FA8E0;font-size:14px;font-weight:700;font-style:italic;margin-bottom:2px}
+.appTitle{font-size:46px;font-weight:800;line-height:1.25}
+.appSub{color:#7FA8E0;font-style:italic;font-size:16px}
+.appLogo{transform:rotate(-3deg);box-shadow:0 20px 44px rgba(3,12,38,.5),0 0 38px rgba(37,99,201,.45);transition:transform .2s ease}
+.appLogo:hover{transform:rotate(0) translateY(-3px)}
+.glassCard{border-radius:28px;position:relative}
+.glassCard::before{content:"";position:absolute;top:-14px;inset-inline-start:26px;width:26px;height:26px;border-radius:8px;
+  background:linear-gradient(180deg,var(--sd-red) 0 33%,#fff 33% 66%,#111 66%);transform:rotate(14deg);
+  box-shadow:0 8px 18px rgba(3,12,38,.4);opacity:.95}
+.glassCard::after{content:"";position:absolute;bottom:-12px;inset-inline-end:30px;width:20px;height:20px;border-radius:6px;
+  background:var(--sd-green);clip-path:polygon(0 0,100% 50%,0 100%);transform:rotate(-10deg);opacity:.9}
+.bubble{border-radius:22px;border:1px solid rgba(255,255,255,.12)}
+.bubble.me{background:linear-gradient(145deg,#2563C9,#1450A8);border-color:rgba(255,255,255,.2)}
+.bubble .meta{color:#B9CBEA}
+.friend{border-bottom:1px solid rgba(255,255,255,.09);padding:15px 16px}
+.stepNum{background:#fff;color:#0D2A62;font-weight:800}
+.secTitle{color:#fff;font-size:17px}
+#viewWelcome,#viewLock{background:transparent}
+@keyframes riseIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.view.active main{animation:riseIn .38s ease both}
+@media (prefers-reduced-motion:reduce){.view.active main{animation:none}button{transition:none}}
+body.light{--bg:#EEF3FC;--panel:#ffffff;--panel2:#E3ECFA;--text:#0D2A62;--muted:#4E6A96;--mine:#DCEBFF;--theirs:#ffffff;
+  --glass:rgba(255,255,255,.6);--glass-brd:rgba(13,42,98,.18)}
+body.light{background:linear-gradient(180deg,#EEF3FC,#DCE8FA)}
+body.light header{background:rgba(255,255,255,.75)}
+body.light .card{background:rgba(255,255,255,.72);border-color:rgba(13,42,98,.14)}
+body.light button{color:#0D2A62;border-color:rgba(13,42,98,.3)}
+body.light button.primary{background:#0D2A62;color:#fff;border-color:#0D2A62}
+body.light .tabs button.on,body.light .segRow button.on{background:#0D2A62;color:#fff}
+body.light .secTitle{color:#0D2A62}
+body.light .appSub,body.light .eyebrow{color:#2563C9}
+
+/* إصلاحات كبسولة: أزرار أيقونات وقوائم بدون إطار */
+.friendMain,.stBubble,#inputWrap .iconBtn,.iconBtn{border:0!important;box-shadow:none!important}
+.friendMain:hover,.stBubble:hover{transform:none;box-shadow:none!important}
+header button.fixed{padding:8px 13px;white-space:nowrap}
+header .avatar{padding:0;border:0}
+#chatConnectBtn{white-space:nowrap;font-size:13px;padding:9px 14px;flex:0 0 auto}
+#chatState{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34vw}
+#chatTitleBox{min-width:0}
+#sendBtn{background:#fff;color:#0D2A62;padding:0;border:0;box-shadow:0 10px 24px rgba(37,99,201,.45)}
+body.light #sendBtn{background:#0D2A62;color:#fff}
+#composer{background:rgba(13,42,98,.72);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);border-top:1px solid rgba(255,255,255,.14)}
+body.light #composer{background:rgba(255,255,255,.8)}
+
+header{gap:7px;padding-inline:12px;overflow:hidden}
+header>*{min-width:0}
+#viewChat header .avatar{width:40px!important;height:40px!important}
+#viewChat header .iconBtn{width:42px;height:42px}
+#chatName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#chatConnectBtn{font-size:12px;padding:8px 11px}
+#chatMsgs{overflow-x:hidden}
+.bubble{max-width:80%}
+
+#viewChat header{gap:6px}
+#viewChat #chatDot{display:none}
+#chatTitleBox{flex:1 1 auto}
+#chatName{font-size:16px}
+
+#viewChat header button.fixed:not(#chatConnectBtn){width:42px;height:42px;padding:0;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+#chatTitleBox{flex:1 1 auto;min-width:64px}
+
+#chatName{font-size:15px!important}
+#chatConnectBtn{padding:8px 12px}
+
+/* ===== هوية أحمد البصرية: زمردي + بترولي + ذهبي شمبين + عاجي =====
+   Modern / Minimalist / Elegant & Professional — هندسة وتحليل + إبداع وتصوير */
+:root{--emerald:#075B50;--petroleum:#142D46;--gold:#C5A46D;--ivory:#F1EEE6;
+  --bg:#10283F;--panel:#142D46;--panel2:#1B3A56;--text:#F1EEE6;--muted:#C3CFC6;
+  --accent:#C5A46D;--accent2:#075B50;--mine:#075B50;--theirs:rgba(241,238,230,.07);
+  --glass:rgba(241,238,230,.07);--glass-brd:rgba(197,164,109,.30);
+  --glass-shadow:0 18px 44px rgba(4,18,30,.45),0 0 30px rgba(7,91,80,.25),inset 0 1px 0 rgba(241,238,230,.18)}
+body{background:linear-gradient(180deg,#0C2036 0%,#142D46 55%,#173A52 100%)}
+body::before{background:radial-gradient(560px 380px at 50% -6%,rgba(7,91,80,.55),transparent 65%),
+  radial-gradient(420px 300px at 96% 108%,rgba(197,164,109,.16),transparent 65%),
+  radial-gradient(360px 260px at 2% 104%,rgba(210,16,52,.10),transparent 65%)}
+header{background:rgba(20,45,70,.78)}
+#composer{background:rgba(20,45,70,.78)}
+.card{background:rgba(241,238,230,.05);border-color:rgba(197,164,109,.22);
+  box-shadow:0 16px 40px rgba(4,18,30,.35),0 0 24px rgba(7,91,80,.18),inset 0 1px 0 rgba(241,238,230,.14)}
+button{border-color:rgba(241,238,230,.30);color:var(--ivory);font-weight:600}
+button:hover{box-shadow:0 8px 22px rgba(7,91,80,.45)}
+button.primary{background:linear-gradient(145deg,#D8BE8D,var(--gold));color:#142D46;border-color:var(--gold);
+  box-shadow:0 10px 26px rgba(197,164,109,.35)}
+button.primary:hover{box-shadow:0 14px 32px rgba(197,164,109,.5)}
+.tabs button.on,.segRow button.on{background:var(--gold);color:#142D46}
+.stepNum{background:var(--gold);color:#142D46}
+#sendBtn{background:linear-gradient(145deg,#D8BE8D,var(--gold));color:#142D46;box-shadow:0 10px 24px rgba(197,164,109,.4)}
+.bubble.me{background:linear-gradient(145deg,#0A6E5F,var(--emerald));border-color:rgba(197,164,109,.35)}
+.bubble .meta{color:#C9D8CE;font-family:'Manrope','IBM Plex Sans Arabic',sans-serif}
+.eyebrow{color:var(--gold);font-style:normal;font-weight:600}
+.appSub{color:var(--gold);font-style:normal;font-weight:500}
+.appTitle,h1,h3{font-weight:700}
+.secTitle{font-weight:600}
+.secTitle::before{background:var(--gold)}
+.avatar{background:linear-gradient(135deg,var(--emerald),#0A6E5F);border:1px solid rgba(197,164,109,.45)}
+input[dir=ltr],textarea[dir=ltr],[dir=ltr]{font-family:'Inter','IBM Plex Sans Arabic',sans-serif}
+.qrBox .qrCap{color:#142D46}
+body.light{--bg:#F1EEE6;--panel:#FBF9F3;--panel2:#EAE4D6;--text:#142D46;--muted:#5E6E66;
+  --mine:#DCEDE6;--theirs:#FFFFFF;--glass:rgba(255,255,255,.55);--glass-brd:rgba(7,91,80,.20);
+  --glass-shadow:0 14px 34px rgba(20,45,70,.14),inset 0 1px 0 rgba(255,255,255,.9)}
+body.light{background:linear-gradient(180deg,#F1EEE6,#E9E2D2)}
+body.light::before{background:radial-gradient(560px 380px at 50% -6%,rgba(7,91,80,.16),transparent 65%),
+  radial-gradient(420px 300px at 96% 108%,rgba(197,164,109,.25),transparent 65%)}
+body.light header,body.light #composer{background:rgba(241,238,230,.85)}
+body.light .card{background:rgba(255,255,255,.65);border-color:rgba(7,91,80,.16)}
+body.light button{color:#142D46;border-color:rgba(20,45,70,.28)}
+body.light button.primary{background:linear-gradient(145deg,#D8BE8D,var(--gold));color:#142D46;border-color:var(--gold)}
+body.light .tabs button.on,body.light .segRow button.on{background:var(--emerald);color:#F1EEE6}
+body.light #sendBtn{background:linear-gradient(145deg,#D8BE8D,var(--gold));color:#142D46}
+body.light .secTitle{color:#075B50}
+body.light .appSub,body.light .eyebrow{color:#8A6D35}
+
+/* Cairo للعناوين الكبيرة واسم التطبيق، واختيار خط الواجهة */
+.appTitle,header h1,.secTitle,.qrCap{font-family:'Cairo','IBM Plex Sans Arabic',sans-serif}
+body.font-cairo,body.font-cairo button,body.font-cairo input,body.font-cairo textarea,body.font-cairo select{
+  font-family:'Cairo','IBM Plex Sans Arabic','Inter',sans-serif}
+
+/* رسائل صوتية وفيديو مباشر */
+#micBtn{background:linear-gradient(145deg,#D8BE8D,var(--gold));color:#142D46;width:52px;height:52px;flex:0 0 auto;border:0;
+  box-shadow:0 10px 24px rgba(197,164,109,.4);touch-action:none;user-select:none;-webkit-user-select:none}
+#micBtn.recording{transform:scale(1.18);background:linear-gradient(145deg,#E4572E,#D21034);color:#fff}
+#cameraBtn{touch-action:none;user-select:none;-webkit-user-select:none}
+#recBar{display:flex;align-items:center;gap:10px;padding:8px 4px}
+.recDot{width:11px;height:11px;border-radius:50%;background:#D21034;flex:0 0 auto;animation:recPulse 1s infinite}
+@keyframes recPulse{50%{opacity:.25}}
+#recTime{font-family:'Manrope',sans-serif;font-weight:700;min-width:42px}
+#recHint{flex:1;text-align:center}
+#recBar button{border-radius:999px;padding:9px 14px}
+.voiceBox{display:flex;align-items:center;gap:9px;min-width:215px}
+.voicePlay{width:42px;height:42px;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+  background:rgba(197,164,109,.25);border:1px solid rgba(197,164,109,.55);color:inherit;font-size:15px;padding:0}
+.voiceBars{display:flex;align-items:center;gap:2px;flex:1;height:30px;direction:ltr}
+.voiceBars i{flex:1;background:currentColor;opacity:.35;border-radius:2px;min-height:3px}
+.voiceBars i.on{opacity:1;color:var(--gold)}
+.voiceDur{font-family:'Manrope',sans-serif;font-size:12px;min-width:34px}
+.voiceSpeed{border-radius:999px;padding:3px 9px;font-size:11px;font-family:'Manrope',sans-serif}
+#vidRecOverlay{position:fixed;inset:0;z-index:90;background:#000;display:flex;flex-direction:column}
+#vidRecPreview{flex:1;width:100%;height:100%;object-fit:cover;min-height:0}
+#vidRecTop{position:absolute;top:0;inset-inline:0;display:flex;align-items:center;gap:9px;padding:16px;color:#fff;
+  background:linear-gradient(180deg,rgba(0,0,0,.55),transparent);font-weight:600}
+#vidRecTime{font-family:'Manrope',sans-serif}
+#vidRecActions{position:absolute;bottom:0;inset-inline:0;display:flex;gap:10px;padding:18px;justify-content:center;
+  background:linear-gradient(0deg,rgba(0,0,0,.6),transparent)}
+#vidRecActions button{border-radius:999px;padding:13px 20px;background:rgba(20,45,70,.85);color:#F1EEE6;border:1px solid rgba(241,238,230,.4)}
+#vidRecActions button.primary{background:linear-gradient(145deg,#D8BE8D,var(--gold));color:#142D46}
+
+/* ===== مطابقة النسخة التجريبية المعتمدة: عاجي فاتح افتراضياً ===== */
+body.light{--bg:#F1EEE6;--panel:#FBF9F3;--panel2:#FFFFFF;--text:#142D46;--muted:#5E6E66;
+  --mine:#075B50;--theirs:rgba(255,255,255,.82);--accent:#C5A46D;--accent2:#075B50;
+  background:linear-gradient(180deg,#F6F2E8 0%,#F1EEE6 55%,#EDE7D8 100%);color:#142D46;
+  font-family:'IBM Plex Sans Arabic','Inter',system-ui,sans-serif}
+body.light::before{background:radial-gradient(560px 360px at 50% -6%,rgba(7,91,80,.14),transparent 65%),
+  radial-gradient(420px 300px at 96% 108%,rgba(197,164,109,.28),transparent 65%)}
+body.light header{background:rgba(241,238,230,.88);border-bottom:3px solid transparent;
+  border-image:linear-gradient(90deg,#D21034 0 25%,#FFFFFF 25% 50%,#111111 50% 75%,#007229 75% 100%) 1;
+  padding:14px 16px}
+body.light header h1{font-family:'Cairo','IBM Plex Sans Arabic',sans-serif;color:#142D46;font-size:25px;font-weight:800;line-height:1.2}
+body.light header .sub{color:#075B50;font-size:13px;font-weight:600}
+body.light #settingsBtn{background:rgba(255,255,255,.65);border:1px solid rgba(7,91,80,.25);color:#075B50;border-radius:999px;font-weight:700}
+body.light .eyebrow{color:#A9853F}
+body.light .appTitle{color:#142D46;font-family:'Cairo',sans-serif}
+body.light .appSub{color:#075B50;font-weight:600}
+body.light .glassCard{background:rgba(255,255,255,.62);border:1px solid rgba(197,164,109,.45);border-radius:28px;
+  box-shadow:0 18px 44px rgba(20,45,70,.14),inset 0 1px 0 rgba(255,255,255,.95)}
+body.light input:not([type=checkbox]):not([type=range]):not([type=file]):not([type=color]),
+body.light textarea,body.light select{background:rgba(255,255,255,.72);border:1px solid rgba(7,91,80,.22);color:#142D46;
+  -webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5)}
+body.light input::placeholder,body.light textarea::placeholder{color:#8A978E}
+body.light #homeSearch{border-radius:999px;padding:13px 20px;box-shadow:0 8px 22px rgba(20,45,70,.07)}
+body.light #statusStrip{background:rgba(255,255,255,.5);border:1px solid rgba(7,91,80,.14);border-radius:24px;
+  margin:12px 14px 4px;padding:14px;box-shadow:0 10px 26px rgba(20,45,70,.07)}
+body.light .friend{background:rgba(255,255,255,.66);border:1px solid rgba(7,91,80,.14);border-radius:22px;
+  margin:8px 14px;padding:13px 14px;width:calc(100% - 28px);box-shadow:0 10px 26px rgba(20,45,70,.07);
+  -webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5)}
+body.light .friend .nm{color:#142D46}
+body.light .friend .pv{color:#5E6E66}
+body.light .badge{background:#C5A46D;color:#142D46}
+body.light .card{background:rgba(255,255,255,.66);border:1px solid rgba(7,91,80,.16);border-radius:24px;
+  box-shadow:0 12px 30px rgba(20,45,70,.08)}
+body.light .secTitle{color:#075B50}
+body.light button{background:rgba(255,255,255,.6);border:1px solid rgba(20,45,70,.22);color:#142D46;border-radius:999px;font-weight:600}
+body.light button.primary{background:linear-gradient(145deg,#D8BE8D,#C5A46D);color:#142D46;border-color:#C5A46D;font-weight:800;
+  box-shadow:0 10px 26px rgba(197,164,109,.4)}
+body.light .tabs{background:rgba(255,255,255,.6);border:1px solid rgba(7,91,80,.18)}
+body.light .tabs button.on,body.light .segRow button.on{background:#075B50;color:#F1EEE6}
+body.light .bubble{background:rgba(255,255,255,.85);color:#142D46;border:1px solid rgba(7,91,80,.14);border-radius:20px;
+  box-shadow:0 8px 20px rgba(20,45,70,.07)}
+body.light .bubble.me{background:linear-gradient(145deg,#0A6E5F,#075B50);color:#F1EEE6;
+  border:1px solid rgba(197,164,109,.65);box-shadow:inset 0 1px 0 rgba(197,164,109,.8),0 10px 24px rgba(7,91,80,.25)}
+body.light .bubble .meta{color:#7C8B81}
+body.light .bubble.me .meta{color:#CFE3D8}
+body.light .quote{background:rgba(7,91,80,.08);color:#33505F;border-inline-start-color:#C5A46D}
+body.light .bubble.me .quote{background:rgba(241,238,230,.14);color:#EAF2EC}
+body.light #composer{background:rgba(241,238,230,.9);border-top:1px solid rgba(7,91,80,.14)}
+body.light #inputWrap{background:rgba(255,255,255,.85);border:1px solid rgba(7,91,80,.22);border-radius:999px;
+  box-shadow:0 10px 26px rgba(20,45,70,.09)}
+body.light #msgInput{color:#142D46;background:transparent;border:0}
+body.light #inputWrap .iconBtn{color:#075B50}
+body.light #sendBtn,body.light #micBtn{background:linear-gradient(145deg,#D8BE8D,#C5A46D);color:#142D46;border-radius:999px;
+  box-shadow:0 10px 24px rgba(197,164,109,.45)}
+body.light .muted{color:#5E6E66}
+body.light .step{background:rgba(255,255,255,.66);border:1px solid rgba(7,91,80,.16);border-radius:24px}
+body.light .avatar{background:linear-gradient(135deg,#075B50,#0A6E5F);border:1px solid rgba(197,164,109,.6);color:#F1EEE6}
+
+body.light header h1{font-size:19px}
+body.light #viewHome header h1{font-size:25px}
+body.light #chatName{font-size:17px!important;color:#142D46}
+body.light #chatState{color:#075B50}
+body.light #statusStrip{padding:10px 14px}
+
+#viewChat header{gap:4px;padding-inline:8px}
+#viewChat header .iconBtn,#viewChat header button.fixed:not(#chatConnectBtn){width:38px!important;height:38px!important}
+#viewChat header .avatar{width:38px!important;height:38px!important}
+#chatConnectBtn{padding:7px 10px;font-size:12px}
+#chatTitleBox{min-width:78px}
+
+/* ===== طبقة تصميم بشري: هدوء، تسطيح، انضباط ===== */
+body{background:#F1EEE6!important;color:#142D46}
+body::before,#viewWelcome::before,#viewLock::before,#viewWelcome::after,#viewLock::after,
+header::after,.glassCard::before,.glassCard::after,.secTitle::before,.empty::before{display:none!important;content:none!important}
+*{scrollbar-width:thin;scrollbar-color:rgba(20,45,70,.25) transparent}
+::-webkit-scrollbar{width:4px;height:4px}::-webkit-scrollbar-thumb{background:rgba(20,45,70,.22);border-radius:2px}
+button{transition:background .12s ease,opacity .12s ease}
+button:active{opacity:.72}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #075B50;outline-offset:1px}
+header{background:#F7F4EC!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  border-bottom:1px solid rgba(20,45,70,.1)!important;box-shadow:none!important;padding:10px 14px}
+header h1{font-weight:700;letter-spacing:0}
+header .fixed{background:transparent;border:0;box-shadow:none;color:#33505F;min-width:44px;min-height:44px;
+  display:inline-flex;align-items:center;justify-content:center;border-radius:50%;padding:8px}
+header .fixed:active{background:rgba(7,91,80,.08)}
+.card,.step{background:#fff!important;border:1px solid rgba(20,45,70,.08)!important;border-radius:14px!important;
+  box-shadow:none!important;backdrop-filter:none!important}
+.glassCard{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;border-radius:0!important;padding:8px 4px!important}
+.appLogo{transform:none!important;box-shadow:none!important;width:76px;height:76px;border-radius:20px}
+.appLogo:hover{transform:none}
+.eyebrow{display:none!important}
+.appTitle{font-size:32px!important;margin:14px 0 2px}
+.appSub{color:#075B50!important;font-size:15px;font-weight:600}
+.fLabel{display:block;font-size:13px;font-weight:600;color:#33505F;margin:14px 2px 6px;text-align:right}
+input,textarea{background:#fff!important;border:1px solid rgba(20,45,70,.18)!important;border-radius:12px!important;
+  box-shadow:none!important;backdrop-filter:none!important;padding:13px 14px;color:#142D46}
+input::placeholder,textarea::placeholder{color:#8A968E}
+button.primary{background:#075B50!important;color:#fff!important;border:0!important;border-radius:12px!important;
+  box-shadow:none!important;font-weight:700;min-height:48px}
+button.primary:active{background:#064A41!important;opacity:1}
+#welcomeSecurityLink{text-decoration:none!important;color:#5E6E66!important;font-size:13.5px!important}
+.brandIcon{box-shadow:none!important}
+/* الرئيسية: قائمة حقيقية لا بطاقات عائمة */
+#viewHome header h1{font-size:17px!important;line-height:1.25}
+#viewHome header .sub{font-size:12px!important}
+#viewHome .brandIcon{width:38px;height:38px;border-radius:11px}
+#statusStrip{padding:10px 16px 4px!important;background:transparent;border:0;box-shadow:none}
+#homeSearch{border-radius:999px!important;background:#E9E4D6!important;border:0!important;padding:11px 16px}
+.homeActions{display:flex;gap:10px}
+.homeActions button{flex:1;min-height:46px;border-radius:12px!important;font-weight:700}
+#createGroupBtn{background:#fff!important;border:1px solid rgba(20,45,70,.16)!important;color:#142D46;box-shadow:none}
+#friendList{background:transparent;margin-top:6px}
+.friend{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+  padding:10px 16px!important;margin:0!important;gap:12px;backdrop-filter:none!important}
+.friend:active{background:rgba(7,91,80,.06)!important}
+.friendMain{border-bottom:1px solid rgba(20,45,70,.08);padding-bottom:10px;background:transparent!important;
+  box-shadow:none!important;border-radius:0!important}
+.avatar{background:#075B50!important;border:0!important;box-shadow:none!important;font-weight:600}
+.friend .nm{font-size:16px;font-weight:600;color:#142D46;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.friend .pv{font-size:13.5px;color:#6B7A70;max-width:none}
+.badge{background:#075B50!important;color:#fff!important;font-size:11.5px;min-width:20px;height:20px}
+.rowMeta{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:0 0 auto}
+.rowTime{font-size:11.5px;color:#8A968E;white-space:nowrap}
+.rowTime.unreadT{color:#075B50;font-weight:700}
+.dot{width:8px;height:8px}
+.empty{color:#6B7A70;font-size:14.5px;line-height:1.8;padding:56px 32px}
+/* المحادثة */
+#chatMsgs{background:#EDE9DD;padding:14px 12px;gap:3px}
+.bubble{background:#fff!important;color:#142D46!important;border:0!important;border-radius:12px!important;
+  border-start-end-radius:4px;box-shadow:0 1px 1px rgba(20,45,70,.08)!important;padding:7px 10px 5px;
+  font-size:15.5px;line-height:1.5;max-width:78%}
+.bubble.me{background:#D9EAD9!important;background:#CFE3D3!important;border:0!important;
+  border-radius:12px!important;border-start-start-radius:4px;box-shadow:0 1px 1px rgba(20,45,70,.08)!important}
+.bubble .meta{font-size:11px;color:#7C8B81!important;margin-top:1px;gap:4px}
+.bubble.me .meta{color:#5E7A68!important}
+#composer{background:#EDE9DD!important;border-top:0!important;backdrop-filter:none!important;padding-top:6px}
+#inputWrap{background:#fff!important;border:0!important;border-radius:24px!important;box-shadow:0 1px 2px rgba(20,45,70,.1)!important}
+#sendBtn,#micBtn{background:#075B50!important;color:#fff!important;box-shadow:none!important;width:48px;height:48px}
+#chatConnectBtn{background:#075B50!important;color:#fff!important;border-radius:999px!important;
+  padding:8px 14px!important;min-height:38px!important;font-weight:700;font-size:13px}
+#attachMenu button,#cameraMenu button{background:#fff!important;border:1px solid rgba(20,45,70,.1)!important;
+  border-radius:12px!important;box-shadow:none!important;min-height:48px;font-weight:600}
+.quote{border-radius:6px!important}
+/* الإعدادات وباقي الشاشات */
+#identityCard{display:none!important}
+.secTitle{color:#075B50!important;font-size:13px!important;font-weight:700;margin:22px 4px 8px;letter-spacing:.2px}
+.tabs button{border-radius:10px!important;box-shadow:none!important}
+.tabs button.on{background:#075B50!important;color:#fff!important}
+.stepNum{background:#075B50!important;box-shadow:none!important}
+.qrBox{box-shadow:none!important;border:1px solid rgba(20,45,70,.1)!important;border-radius:14px!important;background:#fff!important}
+.status{border-radius:12px!important;box-shadow:none!important}
+.toast,.toastBox{border-radius:12px!important;box-shadow:0 4px 16px rgba(20,45,70,.18)!important}
+.sheet,.modalCard,.menuCard{border-radius:18px 18px 0 0!important;box-shadow:none!important}
+.muted{line-height:1.65}
+/* الوضع الداكن بنفس الانضباط */
+body:not(.light){background:#0E1E30!important}
+body:not(.light) header{background:#142D46!important;border-bottom:1px solid rgba(255,255,255,.08)!important}
+body:not(.light) .card,body:not(.light) .step{background:#1A344E!important;border-color:rgba(255,255,255,.07)!important}
+body:not(.light) input,body:not(.light) textarea{background:#1A344E!important;border-color:rgba(255,255,255,.14)!important;color:#EDF2F5}
+body:not(.light) #chatMsgs,body:not(.light) #composer{background:#0B1A29!important}
+body:not(.light) .bubble{background:#1E3A55!important;color:#EDF2F5!important}
+body:not(.light) .bubble.me{background:#075B50!important;color:#F1EEE6!important}
+body:not(.light) #inputWrap{background:#1E3A55!important}
+body:not(.light) .friend .nm{color:#EDF2F5}
+body:not(.light) #homeSearch{background:#1A344E!important}
+body:not(.light) #createGroupBtn{background:#1A344E!important;color:#EDF2F5;border-color:rgba(255,255,255,.14)!important}
+body:not(.light) .fLabel{color:#B9CBEA}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* تنقيح أخير */
+header{border-image:none!important}
+header .fixed{border:0!important;background:transparent!important;box-shadow:none!important}
+#statusStrip{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;margin:0!important}
+
+/* أوراق ثابتة: ما في صفحة بتتزحلق */
+#attachMenu,#cameraMenu,#emojiPanel{position:fixed;left:10px;right:10px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:70;background:var(--card,#fff);border:1px solid rgba(20,45,70,.12);border-radius:22px;box-shadow:0 16px 44px rgba(10,25,40,.28);padding:14px;margin:0}
+#emojiPanel{height:min(46dvh,360px)}
+#msgMenu .sheet{max-height:84dvh;overflow-y:auto}
+#forwardList{max-height:46dvh;overflow-y:auto}
+#closeFriendsList,#cgMembers,#gsMembers{max-height:44dvh;overflow-y:auto}
+.iconGrid{max-height:52dvh;overflow-y:auto;padding:2px}
+#audienceSheet{position:fixed;inset:0;z-index:95;display:none}
+#audienceSheet.on{display:block}
+#audienceSheet .sheetBg{position:absolute;inset:0;background:rgba(10,25,40,.45)}
+#audienceSheet .sheet{position:absolute;left:0;right:0;bottom:0;max-height:82dvh;display:flex;flex-direction:column;background:var(--card,#fff);border-radius:24px 24px 0 0;padding:10px 18px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.25)}
+#audienceSheet .handle{width:44px;height:5px;border-radius:99px;background:rgba(20,45,70,.25);margin:2px auto 12px;flex:none}
+#stAudienceList{overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch}
+body.sheetOpen{overflow:hidden}
+#bottomNav{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:60;display:none;width:min(92vw,380px);background:rgba(255,255,255,.92);backdrop-filter:blur(14px);border:1px solid rgba(20,45,70,.12);border-radius:999px;box-shadow:0 10px 30px rgba(20,45,70,.22);padding:6px}
+#bottomNav.on{display:flex}
+#bottomNav button{flex:1;background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:12px;padding:7px 0 5px;color:#667;cursor:pointer;border-radius:999px;font:inherit}
+#bottomNav button.active{color:#fff;background:#075B50;font-weight:700;box-shadow:inset 0 -2px 0 #C5A46D}
+#viewHome main,#viewStatusPage main,#viewCalls main,#viewSettings main{padding-bottom:104px}
+.stRow{display:flex;align-items:center;gap:14px;width:100%;background:none;border:none;text-align:right;padding:12px 16px;cursor:pointer;font:inherit;color:inherit}
+.stRow .stWrap{position:relative;flex:none}
+.stRow .nm{font-weight:700}
+.stRow .pv{color:#778;font-size:13px;margin-top:2px}
+.stBubble{background:transparent!important;border:0!important;box-shadow:none!important}
+#viewChat header .fixed{min-width:40px;min-height:40px;padding:6px}
+#chatTitleBox{min-width:96px}
+#chatName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main::-webkit-scrollbar,#chatMsgs::-webkit-scrollbar{width:0;height:0}
+
+header .avatar{background:#075B50!important;color:#F1EEE6!important}
+#myProfAvatar{width:96px!important;height:96px!important;font-size:38px!important;margin:6px auto 14px!important}
+#fpAvatar{width:88px!important;height:88px!important}
+
+/* خانة الكتابة: رجوع لنسخة المطابقة بطلب أحمد — شريط أبيض دائري موحّد وزر ذهبي */
+#composer{padding:8px 10px calc(env(safe-area-inset-bottom,0px) + 14px)!important;
+  -webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5)}
+body.light #composer{background:rgba(241,238,230,.9)!important;border-top:1px solid rgba(7,91,80,.14)!important}
+body:not(.light) #composer{background:rgba(20,45,70,.78)!important;border-top:1px solid rgba(197,164,109,.22)!important}
+#composerRow{display:flex;gap:8px;align-items:flex-end}
+#inputWrap{flex:1;position:relative;min-width:0;min-height:52px;display:flex;align-items:flex-end;
+  border-radius:999px!important;-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6)}
+body.light #inputWrap{background:rgba(255,255,255,.85)!important;border:1px solid rgba(7,91,80,.22)!important;
+  box-shadow:0 10px 26px rgba(20,45,70,.09)!important}
+body:not(.light) #inputWrap{background:rgba(241,238,230,.07)!important;border:1px solid rgba(197,164,109,.30)!important;
+  box-shadow:0 18px 44px rgba(4,18,30,.45),inset 0 1px 0 rgba(241,238,230,.18)!important}
+#msgInput{flex:1;min-width:0;min-height:50px;max-height:120px;resize:none;direction:rtl;text-align:right;
+  background:transparent!important;border:0!important;border-radius:999px!important;box-shadow:none!important;
+  padding:14px 48px!important;padding-inline-start:52px!important;padding-inline-end:96px!important;line-height:1.45}
+#msgInput:focus,#msgInput:focus-visible{outline:none!important;box-shadow:none!important}
+#inputWrap .iconBtn{position:absolute;bottom:6px;width:40px;height:40px;background:transparent!important;
+  border:0!important;box-shadow:none!important;z-index:2;border-radius:50%;padding:0;
+  display:flex;align-items:center;justify-content:center}
+body.light #inputWrap .iconBtn{color:#075B50}
+body:not(.light) #inputWrap .iconBtn{color:#F1EEE6}
+#inputWrap .iconBtn svg{width:22px!important;height:22px!important;display:block}
+#inputWrap .iconBtn{transition:transform .12s ease,background-color .12s ease;-webkit-tap-highlight-color:transparent}
+#inputWrap .iconBtn:active{transform:scale(.9);background:rgba(7,91,80,.1)!important}
+body:not(.light) #inputWrap .iconBtn:active{background:rgba(241,238,230,.14)!important}
+#inputWrap .iconBtn:focus-visible{outline:2px solid rgba(7,91,80,.45);outline-offset:1px}
+#stCamBtn{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+#stCamBtn svg{width:20px;height:20px;display:block;flex:0 0 auto}
+#stCamBtn:active{transform:scale(.97)}
+#emojiBtn{inset-inline-start:4px}
+#attachBtn{inset-inline-end:44px}
+#cameraBtn{inset-inline-end:4px}
+#sendBtn,#micBtn{width:52px!important;height:52px!important;flex:0 0 auto;border:0!important;border-radius:999px!important;
+  background:linear-gradient(145deg,#D8BE8D,#C5A46D)!important;color:#142D46!important;
+  box-shadow:0 10px 24px rgba(197,164,109,.45)!important;padding:0;
+  display:flex;align-items:center;justify-content:center}
+#sendBtn svg,#micBtn svg{width:22px!important;height:22px!important;display:block}
+#micBtn.recording{background:linear-gradient(145deg,#E4572E,#D21034)!important;color:#fff!important}
+
+/* الإعدادات: رئيسية + صفحات فرعية زي واتساب/تليجرام */
+#setHome .setProfile{display:flex;align-items:center;gap:14px;width:100%;text-align:right;background:var(--panel,#fff);border:1px solid rgba(7,91,80,.14);border-radius:18px;padding:16px;margin:0 0 14px;cursor:pointer;min-height:76px}
+body:not(.light) #setHome .setProfile{background:#1A344E;border-color:rgba(255,255,255,.07)}
+#setHomeAvatar{width:58px;height:58px;flex:0 0 auto;font-size:24px}
+.setProfile .spTxt{flex:1;min-width:0}
+.setProfile .spName{font-family:'Cairo','IBM Plex Sans Arabic',sans-serif;font-weight:800;font-size:19px;color:#142D46;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body:not(.light) .setProfile .spName{color:#F1EEE6}
+.setProfile .spBio{color:#6B7A70;font-size:13.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body:not(.light) .setProfile .spBio{color:#B9CBEA}
+.setList{background:var(--panel,#fff);border:1px solid rgba(7,91,80,.14);border-radius:18px;overflow:hidden;margin:0 0 14px}
+body:not(.light) .setList{background:#1A344E;border-color:rgba(255,255,255,.07)}
+.setRow{display:flex;align-items:center;gap:13px;width:100%;text-align:right;background:transparent;border:0;border-bottom:1px solid rgba(20,45,70,.07);padding:14px 16px;cursor:pointer;min-height:60px;font:inherit}
+body:not(.light) .setRow{border-bottom-color:rgba(255,255,255,.07)}
+.setRow:last-child{border-bottom:0}
+.setRow:active{background:rgba(7,91,80,.06)}
+.setRow .setIco{width:38px;height:38px;flex:0 0 auto;border-radius:11px;background:rgba(7,91,80,.09);color:#075B50;display:flex;align-items:center;justify-content:center}
+body:not(.light) .setRow .setIco{background:rgba(197,164,109,.14);color:#C5A46D}
+.setRow .setIco svg{width:21px;height:21px}
+.setRow .setTxt{flex:1;min-width:0}
+.setRow .setT{font-weight:700;font-size:15.5px;color:#142D46}
+body:not(.light) .setRow .setT{color:#EDF2F5}
+.setRow .setD{color:#6B7A70;font-size:12.5px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body:not(.light) .setRow .setD{color:#B9CBEA}
+.setRow .setChev{color:#9AA79E;flex:0 0 auto;display:flex}
+.setSubHead{display:flex;align-items:center;gap:8px;margin:2px 0 14px}
+.setSubHead button{background:transparent;border:0;box-shadow:none;color:#075B50;min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:6px}
+body:not(.light) .setSubHead button{color:#C5A46D}
+.setSubHead h2{font-family:'Cairo','IBM Plex Sans Arabic',sans-serif;font-size:20px;font-weight:800;color:#142D46;margin:0}
+body:not(.light) .setSubHead h2{color:#F1EEE6}
+
+#setHome .setProfile{border-radius:18px!important;box-shadow:none!important}
+.setRow{border-radius:0!important;box-shadow:none!important}
+.setRow .setChev svg,.setProfile .setChev svg{width:20px;height:20px;display:block}
+.setSubHead button{border:0!important;box-shadow:none!important;background:transparent!important;border-radius:50%}
+#setHomeAvatar{display:flex;align-items:center;justify-content:center;line-height:1}
+
+/* إعدادات بأسلوب واتساب: صفوف مسطحة، أيقونات ممتلئة، أسهم رمادية صغيرة */
+#viewSettings main.pad{padding:0!important}
+#setHome .setProfile{background:transparent!important;border:0!important;border-radius:0!important;padding:18px 16px 14px!important;margin:0!important;min-height:92px;gap:16px}
+#setHomeAvatar{width:64px;height:64px;font-size:27px}
+.setProfile .spName{font-size:20px;font-weight:600}
+.setProfile .spBio{font-size:14px;color:#667781;margin-top:3px}
+.setList{background:transparent!important;border:0!important;border-radius:0!important;margin:0!important}
+.setRow{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;min-height:72px;padding:10px 16px;gap:24px;border-bottom:0;position:relative}
+.setRow::after{content:"";position:absolute;inset-inline-start:66px;inset-inline-end:0;bottom:0;height:1px;background:rgba(20,45,70,.09)}
+body:not(.light) .setRow::after{background:rgba(255,255,255,.08)}
+.setRow:last-child::after{display:none}
+.setRow .setIco{width:26px;height:26px;border-radius:0;background:transparent!important;color:#54656F}
+body:not(.light) .setRow .setIco{color:#AEBAC1}
+.setRow .setIco svg{width:25px;height:25px}
+.setRow .setT{font-size:17px;font-weight:500}
+.setRow .setD{font-size:14px;color:#667781;margin-top:2px}
+.setRow .setChev,.setProfile .setChev{color:#B6C0BB}
+.setRow .setChev svg,.setProfile .setChev svg{width:18px;height:18px}
+.setSub{padding:14px}
+input[type=checkbox]{accent-color:#075B50;width:20px;height:20px}::-webkit-scrollbar{display:none}*{scrollbar-width:none}
+</style>
+<style>
+.filterChips{display:flex;gap:8px;overflow-x:auto;padding:8px 14px 4px;scrollbar-width:none}
+.filterChips::-webkit-scrollbar{display:none}
+.filterChip{flex:0 0 auto;border-radius:999px;padding:8px 16px;font-weight:700;font-size:14px;background:#E7EFEA;color:#33505F;border:1px solid rgba(7,91,80,.14);cursor:pointer}
+.filterChip.on{background:#075B50;color:#F1EEE6;border-color:#075B50}
+.sheetOverlay{position:fixed;inset:0;background:rgba(10,25,40,.45);z-index:120;display:flex;align-items:flex-end;justify-content:center}
+.sheetCard{background:#FBF9F3;color:#142D46;width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));max-height:86dvh;overflow-y:auto}
+.sheetCard h2{margin:0 0 14px;font-size:20px}
+.listPick{display:flex;flex-direction:column;gap:4px}
+.listPick label{display:flex;align-items:center;gap:12px;padding:11px 8px;border-radius:14px;cursor:pointer;font-weight:600}
+.listPick input{width:22px;height:22px;accent-color:#075B50;flex:0 0 auto}
+</style></head>
+<body class="light">
+
+<!-- شاشة أول مرة -->
+<section id="viewWelcome" class="view">
+  <main class="pad" style="display:flex;flex-direction:column;justify-content:center;min-height:100%;box-sizing:border-box;max-width:420px;margin:0 auto;width:100%">
+   <div class="glassCard">
+    <div style="text-align:center;margin-bottom:24px">
+      <div class="appLogo appIconSlot" id="welcomeLogo"></div>
+      <h1 class="appTitle">البيت الكبير</h1>
+      <div class="appSub">عاداتنا السودانية لسه معانا</div>
+    </div>
+    <input id="welcomeName" placeholder="اسمك" maxlength="40" autocomplete="name">
+    <div style="height:12px"></div>
+    <input id="welcomePin" type="password" placeholder="كلمة مرور من 6 أحرف أو أكثر (اختياري)" autocomplete="new-password">
+    <div class="muted small" style="margin-top:8px">بياناتك بتتشفر في جهازك تلقائياً. كلمة السر بتضيف قفل عند الفتح — كلمة أطول بتتذكرها، زي كلمتين بتحبهم، أقوى.</div>
+    <div style="height:18px"></div>
+    <button class="primary" id="welcomeGo" style="width:100%;padding:15px;font-size:17px">ابدأ</button>
+    <div style="text-align:center;margin-top:22px">
+      <button id="welcomeSecurityLink" style="background:none;border:none;color:var(--muted,#8fa3b8);text-decoration:underline;font-size:14px;cursor:pointer;padding:6px">الخصوصية والأمان</button>
+    </div>
+   </div>
+  </main>
+</section>
+
+<!-- الخصوصية والأمان -->
+<section id="viewSecurity" class="view">
+  <header><button class="fixed" id="securityBack" aria-label="رجوع"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><h1>الخصوصية والأمان</h1></header>
+  <main class="pad"><div class="card" id="securityBody"></div></main>
+</section>
+
+<!-- شاشة القفل -->
+<section id="viewLock" class="view">
+  <main class="pad" style="display:flex;flex-direction:column;justify-content:center;min-height:100%;box-sizing:border-box;max-width:420px;margin:0 auto;width:100%">
+    <div class="glassCard" style="text-align:center">
+      <div class="lockLogo appIconSlot" id="lockLogo"></div><div style="font-size:20px;font-weight:800">البيت الكبير</div><div class="appSub" style="margin-bottom:8px">عاداتنا السودانية لسه معانا</div>
+      <input id="lockPin" type="password" placeholder="كلمة السر" autocomplete="current-password" style="text-align:center; font-size:20px">
+      <div class="muted small" id="lockError" style="color:#ff8a8a; min-height:20px; margin:7px 0"></div>
+      <button class="primary" id="unlockBtn" style="width:100%; padding:14px">فتح</button>
+      <button id="bioUnlockBtn" style="width:100%; padding:14px; margin-top:9px; display:none">فتح بالبصمة</button>
+    </div>
+  </main>
+</section>
+
+<!-- قائمة الأصحاب -->
+<section id="viewHome" class="view">
+  <header>
+    <div class="brandIcon appIconSlot" id="homeLogo"></div><div style="flex:1"><h1>البيت الكبير</h1><div class="sub" id="myNameLine"></div></div>
+    
+    <button class="fixed" id="settingsBtn" title="الإعدادات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg></button>
+  </header>
+  <main>
+    <div class="pad" style="padding-top:2px;padding-bottom:2px"><input id="homeSearch" placeholder="ابحث عن صاحب أو مجموعة" autocomplete="off"></div>
+    <div id="miryaBanner" style="display:none;margin:4px 14px 8px;padding:12px 14px;border-radius:16px;background:var(--panel,#fff);border:1px solid var(--border,#ddd)">
+      <b>وضع الميريا شغال</b>
+      <div class="muted small" style="margin:4px 0 10px">ما في إنترنت. لو صاحبك معاك على نفس الواي فاي، اتصلوا بدون تنشيط.</div>
+      <button class="primary" id="miryaConnectBtn" style="width:100%">اتصال بصاحب بدون تنشيط</button>
+    </div>
+    <div id="filterChips" class="filterChips" role="tablist" aria-label="قوائم المحادثات"></div>
+    <div class="pad homeActions" style="padding-bottom:8px">
+      <button class="primary" id="addFriendBtn">إضافة صاحب</button>
+      <button id="createGroupBtn">إنشاء مجموعة</button>
+    </div>
+    <div id="friendList"></div>
+    <div class="empty" id="homeEmpty">لا محادثات بعد.<br>أضف صاحبك الأول وابدأ الكلام.</div>
+  </main>
+</section>
+
+<div id="listEditor" class="sheetOverlay" style="display:none"><div class="sheetCard">
+  <h2 id="listEditorTitle">قائمة جديدة</h2>
+  <input id="listNameInput" placeholder="اسم القائمة، مثلاً: الأهل" maxlength="30">
+  <div class="muted small" style="margin:10px 2px 6px">اختار المحادثات البتظهر في القائمة دي</div>
+  <div id="listPick" class="listPick"></div>
+  <div class="row" style="margin-top:14px"><button class="primary" id="listSaveBtn">حفظ القائمة</button><button id="listCancelBtn">إلغاء</button></div>
+  <button id="listDeleteBtn" class="danger" style="width:100%;margin-top:10px;display:none">حذف القائمة</button>
+</div></div>
+<!-- الحالات -->
+<section id="viewStatusPage" class="view">
+  <header><h1>الحالات</h1></header>
+  <main>
+    <div id="statusPageList"></div>
+  </main>
+</section>
+
+<!-- المكالمات -->
+<section id="viewCalls" class="view">
+  <header><h1>المكالمات</h1></header>
+  <main>
+    <div class="secTitle" style="padding:12px 16px 4px;font-weight:700">اتصل بصاحب</div>
+    <div id="callsFriends"></div>
+    <div class="secTitle" style="padding:16px 16px 4px;font-weight:700">سجل المكالمات</div>
+    <div id="callsLog"></div>
+  </main>
+</section>
+
+<!-- إضافة صاحب / اتصال -->
+<section id="viewConnect" class="view">
+  <header>
+    <button class="fixed" data-back aria-label="رجوع"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <h1>الاتصال بصاحب</h1>
+  </header>
+  <main class="pad">
+    <div class="card" id="sameNetCard">
+      <b>وضع الميريا</b>
+      <p class="muted small" style="margin:6px 0">نفس الواي فاي، بدون تنشيط.</p>
+      <button id="sameNetBtn" style="width:100%"></button>
+    </div>
+    <div class="tabs">
+      <button id="tabInvite" class="on">أنا أبدأ الدعوة</button>
+      <button id="tabAnswer">وصلني كود دعوة</button>
+    </div>
+
+    <div id="paneInvite">
+      <div class="step">
+        <h3><span class="stepNum">1</span>أرسل رابط الدعوة لصاحبك</h3>
+        <button class="primary" id="sendInviteLinkBtn" style="width:100%;padding:14px">إرسال رابط دعوة</button>
+        <div style="height:8px"></div>
+        <button id="copyInviteLinkBtn" style="width:100%">نسخ الرابط</button>
+        <details class="codeFallback"><summary>أو امسحوا QR لو قريبين من بعض</summary>
+        <button id="makeInviteBtn" style="width:100%">إنشاء رمز QR</button>
+        <div class="qrBox" id="inviteQRBox"><div id="inviteQR"></div>
+          <div class="qrCap">صاحبك يمسح الرمز ده</div></div></details>
+        <details class="codeFallback"><summary>أو انسخ الكود</summary>
+        <textarea id="inviteCode" readonly placeholder="الكود حيظهر هنا…"></textarea>
+        <div style="height:8px"></div>
+        <div class="row">
+          <button id="copyInviteBtn">نسخ الكود</button>
+          <button id="shareInviteBtn">مشاركة</button>
+        </div></details>
+      </div>
+      <div class="step">
+        <h3><span class="stepNum">2</span>استنى رد صاحبك</h3>
+        <p class="muted">افتح رابط الرد الراجع ليك، والاتصال حيتم براهو.</p>
+        <details class="codeFallback"><summary>أو امسح QR الرد من تلفون صاحبك</summary>
+        <button id="scanAnswerBtn" style="width:100%">مسح QR بالكاميرا</button></details>
+        <details class="codeFallback"><summary>أو الصق كود الرد</summary>
+        <textarea id="answerIn" placeholder="الصق كود الرد هنا…"></textarea>
+        <div style="height:8px"></div>
+        <button class="primary" id="connectBtn" style="width:100%">اتصال</button></details>
+      </div>
+    </div>
+
+    <div id="paneAnswer" style="display:none">
+      <div class="step">
+        <h3><span class="stepNum">1</span>امسح QR الدعوة من تلفون صاحبك</h3>
+        <button class="primary" id="scanInviteBtn" style="width:100%;padding:14px">مسح QR بالكاميرا</button>
+        <details class="codeFallback"><summary>أو الصق كود الدعوة</summary>
+        <textarea id="inviteIn" placeholder="الصق كود الدعوة هنا…"></textarea>
+        <div style="height:8px"></div>
+        <button class="primary" id="makeAnswerBtn" style="width:100%">إنشاء كود الرد</button></details>
+      </div>
+      <div class="step">
+        <h3><span class="stepNum">2</span>أرسل رابط الرد لصاحبك</h3>
+        <button class="primary" id="sendAnswerLinkBtn" style="width:100%;padding:14px">إرسال رابط الرد</button>
+        <div style="height:8px"></div>
+        <button id="copyAnswerLinkBtn" style="width:100%">نسخ الرابط</button>
+        <details class="codeFallback"><summary>أو ورّي صاحبك QR يمسحو</summary>
+        <div class="qrBox" id="answerQRBox"><div id="answerQR"></div>
+          <div class="qrCap">صاحبك يمسح الرمز ده</div></div></details>
+        <details class="codeFallback"><summary>أو انسخ الكود</summary>
+        <textarea id="answerCode" readonly placeholder="كود الرد حيظهر هنا…"></textarea>
+        <div style="height:8px"></div>
+        <div class="row">
+          <button id="copyAnswerBtn">نسخ الكود</button>
+          <button id="shareAnswerBtn">مشاركة</button>
+        </div></details>
+        <p class="muted">خليك فاتح الصفحة دي لحدي ما يتم الاتصال.</p>
+      </div>
+    </div>
+
+    <div class="status" id="connectStatus" style="display:none"></div>
+  </main>
+</section>
+
+<!-- قبول دعوة من رابط -->
+<section id="viewInviteAccept" class="view">
+  <main class="pad" style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100dvh;text-align:center;gap:10px">
+    <div id="acceptIcon" style="width:88px;height:88px"></div>
+    <h1 id="acceptTitle" style="margin:6px 0 0">صاحبك دايرك تتصل بيهو</h1>
+    <p class="muted" id="acceptSub" style="margin:0">اضغط اتصال، وبعدين أرسل ليهو رابط الرد.</p>
+    <button class="primary" id="acceptConnectBtn" style="width:100%;max-width:340px;padding:15px;margin-top:10px">اتصال</button>
+    <div id="acceptAnswerBox" style="display:none;width:100%;max-width:340px">
+      <button class="primary" id="acceptSendAnswerBtn" style="width:100%;padding:15px">إرسال رابط الرد</button>
+      <div style="height:8px"></div>
+      <button id="acceptCopyAnswerBtn" style="width:100%">نسخ الرابط</button>
+      <p class="muted small">أرسلو عبر أي وسيلة تحبها، وخليك فاتح الصفحة دي.</p>
+    </div>
+    <button id="acceptLaterBtn" style="background:none;border:none;color:var(--muted,#667)">لاحقاً</button>
+    <div class="status" id="acceptStatus" style="display:none"></div>
+  </main>
+</section>
+
+<!-- المحادثة -->
+<section id="viewChat" class="view">
+  <header>
+    <button class="fixed" data-back aria-label="رجوع"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <span class="avWrap"><button class="avatar fixed" id="chatAvatar" title="البروفايل" style="width:42px;height:42px;font-size:17px">؟</button><span class="avDot" id="chatAvDot" style="display:none"></span></span>
+    <div class="dot" id="chatDot"></div>
+    <div style="flex:1; min-width:0; cursor:pointer" id="chatTitleBox">
+      <h1 id="chatName" style="font-size:17px"></h1>
+      <div class="sub" id="chatState"></div>
+    </div>
+    <button class="fixed primary" id="chatConnectBtn">اتصال</button>
+    <button class="fixed" id="voiceCallBtn" title="مكالمة صوتية"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:21px;height:21px;display:block"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></button>
+    <button class="fixed" id="videoCallBtn" title="مكالمة فيديو"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:22px;height:22px;display:block"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5L21.5 7v10l-6-3.5"/></svg></button>
+    <button class="fixed" id="chatSettingsBtn" title="إعدادات المحادثة">⋮</button>
+  </header>
+  <div id="chatMsgs"></div>
+  <div id="composer">
+    <div id="composerNotice" class="status warn" style="display:none; margin-bottom:8px">المشرفون فقط يرسلون في هذه المجموعة.</div>
+    <div id="replyBar"><span id="replyText"></span> <button class="fixed" id="replyCancel" style="float:left; padding:2px 9px">✖</button></div>
+    <div id="cameraMenu"><button data-cam="image">تصوير صورة</button><button data-cam="video">تصوير فيديو</button></div>
+    <div id="attachMenu">
+      <button data-att="image">صورة</button>
+      <button data-att="video">فيديو</button>
+      <button data-att="audio">موسيقى / صوت</button>
+      <button data-att="file">ملف</button>
+      <button data-att="contact">جهة اتصال</button>
+    </div>
+    <div id="emojiPanel"></div>
+    <div id="recBar" style="display:none">
+      <button id="recCancelBtn" title="إلغاء">🗑️</button>
+      <span class="recDot"></span><span id="recTime">0:00</span>
+      <span id="recHint" class="muted small">اسحب للإلغاء، أو لفوق للقفل</span>
+      <button id="recLockBtn" title="قفل التسجيل">🔒</button>
+      <button id="recSendBtn" class="primary" style="display:none">إرسال</button>
+    </div>
+    <div id="composerRow">
+      <div id="inputWrap">
+        <button class="iconBtn" id="emojiBtn" title="إيموجي" aria-label="إيموجي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><circle cx="8.8" cy="9.9" r="1.05" fill="currentColor" stroke="none"/><circle cx="15.2" cy="9.9" r="1.05" fill="currentColor" stroke="none"/><path d="M8.1 13.9c1 1.5 2.3 2.3 3.9 2.3s2.9-.8 3.9-2.3"/></svg></button>
+        <textarea id="msgInput" placeholder="اكتب رسالة…" rows="1"></textarea>
+        <button class="iconBtn" id="cameraBtn" title="كاميرا" aria-label="كاميرا"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.7 7.6 9.9 5.3c.2-.4.6-.6 1-.6h2.2c.4 0 .8.2 1 .6l1.2 2.3"/><rect x="3" y="7.6" width="18" height="11.9" rx="3"/><circle cx="12" cy="13.55" r="3.35"/><circle cx="18.1" cy="10.6" r=".75" fill="currentColor" stroke="none"/></svg></button>
+        <button class="iconBtn" id="attachBtn" title="إرفاق" aria-label="إرفاق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5l-8.2 8.2a5.5 5.5 0 0 1-7.8-7.8L12 3.9a3.7 3.7 0 0 1 5.2 5.2l-7.9 7.9a1.85 1.85 0 0 1-2.6-2.6l7-7"/></svg></button>
+      </div>
+      <button class="iconBtn" id="micBtn" title="رسالة صوتية — اضغط مطولاً" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="width:23px;height:23px"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
+      <button class="iconBtn" id="sendBtn" title="إرسال"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 2.1L2.7 10.6c-.9.4-.9 1.7.1 2l4.8 1.5 1.9 5.8c.3.9 1.5 1.1 2.1.4l2.6-2.9 5 3.7c.8.6 2 .2 2.2-.8l2.4-16.6c.2-1.1-.9-2-1.9-1.6zM8.6 13.3l9.7-6.1-8.2 7.4-1.5-1.3z"/></svg></button>
+    </div>
+    
+  </div>
+  <input type="file" id="filePick" style="display:none">
+  <input type="file" id="cameraPick" style="display:none">
+<input type="file" id="audioPick" accept="audio/*" capture style="display:none">
+</section>
+
+
+
+<!-- إنشاء مجموعة -->
+<section id="viewCreateGroup" class="view">
+  <header><button class="fixed" data-back aria-label="رجوع"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><h1>إنشاء مجموعة</h1></header>
+  <main class="pad">
+    <div class="card">
+      <b>اسم المجموعة</b>
+      <div style="height:8px"></div>
+      <input id="cgName" placeholder="اسم المجموعة" maxlength="60">
+    </div>
+    <div class="card">
+      <b>اختار الأعضاء من أصحابك</b>
+      <p class="muted small">رسائلك بتصل الأعضاء، والما متصل بتوصلو أول ما يتصل.</p>
+      <div id="cgMembers"></div>
+    </div>
+    <button class="primary" id="cgCreate" style="width:100%; padding:14px">إنشاء المجموعة</button>
+  </main>
+</section>
+
+<!-- إعدادات المجموعة -->
+<section id="viewGroupSettings" class="view">
+  <header><button class="fixed" id="gsBack" aria-label="رجوع"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><h1>إعدادات المجموعة</h1></header>
+  <main class="pad">
+    <div class="card" style="text-align:center">
+      <div class="avatar" style="margin:0 auto 8px; width:72px; height:72px; font-size:32px">👥</div>
+      <div id="gsName" style="font-size:19px; font-weight:700"></div>
+      <div class="muted" id="gsInfo"></div>
+    </div>
+    <div class="card switchRow">
+      <div style="flex:1"><b>المشرفين بس يرسلوا</b><div class="muted small">لما تكون شغالة، باقي الأعضاء بيقروا بس وما بيقدروا يرسلوا.</div></div>
+      <input type="checkbox" id="gsAdminsOnly">
+    </div>
+    <div class="card">
+      <b>كنيتك في المجموعة دي</b>
+      <div class="muted small">بتظهر صغيرة جنب اسمك في المجموعة.</div>
+      <div style="height:8px"></div>
+      <div class="row">
+        <input class="nickInput" id="gsMyNick" maxlength="30" placeholder="اكتب كنيتك في المجموعة…">
+        <button class="primary fixed" id="gsMyNickSave">حفظ</button>
+        <button class="fixed" id="gsMyNickRemove">إزالة</button>
+      </div>
+    </div>
+    <div class="card">
+      <b>الأعضاء</b>
+      <div style="height:8px"></div>
+      <div id="gsMembers"></div>
+    </div>
+    <div class="card" id="gsAddCard">
+      <b>إضافة عضو</b>
+      <div style="height:8px"></div>
+      <div id="gsAddList"></div>
+    </div>
+    <div class="card">
+      <button class="danger" id="gsLeave" style="width:100%">مغادرة المجموعة</button>
+    </div>
+  </main>
+</section>
+
+<!-- إعدادات المحادثة -->
+<section id="viewChatSettings" class="view">
+  <header><button class="fixed" id="csBack" aria-label="رجوع"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><h1>إعدادات المحادثة</h1></header>
+  <main class="pad">
+    <div class="card" style="text-align:center">
+      <div class="avatar" id="csAvatar" style="margin:0 auto 8px; width:72px; height:72px; font-size:30px"></div>
+      <div id="csName" style="font-size:19px; font-weight:700"></div>
+      <div class="muted small" id="csRealName"></div>
+      <div class="muted" id="csInfo"></div>
+    </div>
+    <div class="card switchRow">
+      <div style="flex:1"><b>كتم الإشعارات</b><div class="muted small">ما حيظهر تنبيه لما توصلك رسالة من الصاحب ده.</div></div>
+      <input type="checkbox" id="csMute">
+    </div>
+    <div class="card">
+      <b>كنية خاصة للصاحب ده</b>
+      <div class="muted small">بتظهر عندك إنت بس بدل اسمو.</div>
+      <div style="height:8px"></div>
+      <div class="row">
+        <input class="nickInput" id="csNickInput" maxlength="30" placeholder="اكتب كنية لصاحبك…">
+        <button class="primary fixed" id="csNickSave">حفظ</button>
+        <button class="fixed" id="csNickRemove">إزالة</button>
+      </div>
+    </div>
+    <div class="card">
+      <b>الوسائط والملفات المشتركة</b>
+      <div style="height:9px"></div>
+      <div class="mediaGrid" id="csMedia"></div>
+      <div class="muted" id="csMediaEmpty">لسه ما في وسائط في المحادثة دي.</div>
+    </div>
+    <div class="card">
+      <b>مسح المحادثة</b>
+      <p class="muted">بيمسح المحادثة دي من جهازك بس.</p>
+      <button class="danger" id="csClear" style="width:100%">مسح المحادثة</button>
+    </div>
+  </main>
+</section>
+
+<!-- محرّر قبل الإرسال -->
+<section id="viewEditor" class="view">
+  <header><button class="fixed" id="edCancel">✖</button><h1 id="edTitle">تعديل قبل الإرسال</h1></header>
+  <main class="pad">
+    <div style="text-align:center" id="edPreview"></div>
+    <div id="edImageTools" style="display:none">
+      <div class="toolRow">
+        <button id="edRotate">تدوير</button>
+        <button id="edDraw">رسم</button>
+        <button id="edTextBtn">نص</button>
+        <button id="edReset">↩️ الأصل</button>
+      </div>
+      <div class="toolRow" id="edCrops">
+        <button data-crop="0" class="on">قص: كامل</button>
+        <button data-crop="1">مربع</button>
+        <button data-crop="1.333">4:3</button>
+        <button data-crop="1.778">16:9</button>
+      </div>
+      <div class="toolRow" id="edFilters">
+        <button data-filter="none" class="on">طبيعي</button>
+        <button data-filter="vivid">زاهي</button>
+        <button data-filter="bw">أبيض وأسود</button>
+        <button data-filter="sepia">قديم</button>
+      </div>
+      <div class="sliderRow"><span>السطوع</span><input type="range" id="edBright" min="50" max="150" value="100"></div>
+      <div class="sliderRow"><span>التباين</span><input type="range" id="edContrast" min="50" max="150" value="100"></div>
+      <input id="edText" placeholder="نص يظهر على الصورة (اختياري)" style="display:none; margin-top:6px">
+    </div>
+    <div id="edVideoTools" style="display:none">
+      <div class="sliderRow"><span>قص من (ثانية)</span><input type="range" id="edTrimStart" min="0" max="0" step="0.5" value="0"><span id="edTrimStartVal">0</span></div>
+      <div class="sliderRow"><span>لحدي (ثانية)</span><input type="range" id="edTrimEnd" min="0" max="0" step="0.5" value="0"><span id="edTrimEndVal">0</span></div>
+      <p class="muted small"></p>
+    </div>
+    <div style="height:10px"></div>
+    <label class="muted small">اسم الملف</label>
+    <input id="edName">
+    <div style="height:8px"></div>
+    <label class="muted small">تعليق مع المرفق (اختياري)</label>
+    <input id="edCaption" placeholder="اكتب تعليق…">
+    <div style="height:12px"></div>
+    <button class="primary" id="edSend" style="width:100%; padding:14px">إرسال</button>
+  </main>
+</section>
+
+<!-- الإعدادات -->
+<section id="viewSettings" class="view">
+  <header><button class="fixed" data-back aria-label="رجوع"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><h1>الإعدادات</h1></header>
+  <main class="pad">
+    <div class="card" style="text-align:center">
+      <b style="display:block;text-align:right">بروفايلي</b>
+      <div class="avatar profBig" id="myProfAvatar" style="margin-top:10px">؟</div>
+      <div class="row">
+        <button id="profPhotoBtn">تغيير الصورة</button>
+        <button id="profPhotoRemove" class="danger">حذف الصورة</button>
+      </div>
+      <input type="file" id="profPhotoPick" accept="image/*" style="display:none">
+      <div style="height:10px"></div>
+      <input id="setName" maxlength="40" placeholder="اسمك">
+      <div style="height:8px"></div>
+      <input id="setBio" maxlength="120" placeholder="نبذة قصيرة عنك (اختياري)">
+      <div style="height:8px"></div>
+      <input id="setUsername" maxlength="20" placeholder="username (اختياري)" dir="ltr" style="text-align:left">
+      <div style="height:10px"></div>
+      <button class="primary" id="saveNameBtn" style="width:100%;padding:13px">حفظ البروفايل</button>
+      <p class="muted small">ملفك بيصل لأصحابك وبيتحدث عندهم.</p>
+      <p class="muted small" id="storageLine"></p>
+    </div>
+    <div class="card">
+      <b>حالاتي</b>
+      <p class="muted">حالتك بتقعد 24 ساعة.</p>
+      <button class="primary" id="myStatusBtn" style="width:100%">ارفع حالة جديدة</button>
+      <div id="myStatusList" style="margin-top:8px"></div>
+    </div>
+    <div class="card">
+      <b>الأصدقاء المقربون</b>
+      <p class="muted">ناسك المميزين. حالاتهم عندك بحلقة خضراء، وحالة «للمقربين فقط» بتصلهم هم بس.</p>
+      <div id="closeFriendsList"></div>
+    </div>
+    <div class="secTitle">الخصوصية</div>
+    <div class="card">
+      <b>من يمكنه مشاهدة حالتي (الافتراضي)</b>
+      <div class="segRow" id="prefAudience">
+        <button data-aud="all">كل الأصدقاء</button>
+        <button data-aud="exclude">باستثناء…</button>
+        <button data-aud="only">فقط مع…</button>
+        <button data-aud="close">المقربون فقط</button>
+      </div>
+      <p class="muted small">تقدر تختار جمهور كل حالة وقت النشر.</p>
+      <div class="switchRow" style="padding:8px 0">
+        <div style="flex:1"><b>إيصالات القراءة للحالات</b><div class="muted small">لو قفلتها، صاحب الحالة ما حيعرف إنك شفتها.</div></div>
+        <input type="checkbox" id="prefReadReceipts">
+      </div>
+      <div class="switchRow" style="padding:8px 0">
+        <div style="flex:1"><b>إظهار حالة اتصالي</b><div class="muted small">لو قفلتها، أصحابك ما حيشوفوا «متصل هسي» عندك.</div></div>
+        <input type="checkbox" id="prefLastSeen">
+      </div>
+      <b style="display:block;margin-top:10px">المحظورون</b>
+      <div id="blockedList"></div>
+      <p class="muted small">المحظور رسائلو وحالاتو ما بتصلك.</p>
+    </div>
+    <div class="secTitle">المحادثات والتخصيص</div>
+    <div class="card" id="identityCard">
+      <b>الهوية البصرية</b>
+      <div style="display:flex;gap:8px;margin:10px 0">
+        <div style="flex:1;text-align:center"><div style="height:38px;border-radius:12px;background:#075B50;border:1px solid rgba(197,164,109,.6)"></div><div class="muted small">زمردي<br><span dir="ltr">#075B50</span></div></div>
+        <div style="flex:1;text-align:center"><div style="height:38px;border-radius:12px;background:#142D46;border:1px solid rgba(197,164,109,.6)"></div><div class="muted small">بترولي<br><span dir="ltr">#142D46</span></div></div>
+        <div style="flex:1;text-align:center"><div style="height:38px;border-radius:12px;background:#C5A46D;border:1px solid rgba(20,45,70,.25)"></div><div class="muted small">ذهبي شمبين<br><span dir="ltr">#C5A46D</span></div></div>
+        <div style="flex:1;text-align:center"><div style="height:38px;border-radius:12px;background:#F1EEE6;border:1px solid rgba(20,45,70,.25)"></div><div class="muted small">عاجي<br><span dir="ltr">#F1EEE6</span></div></div>
+      </div>
+      <p class="muted small"></p>
+    </div>
+    <div class="card">
+      <b>المظهر</b>
+      <div class="segRow" id="prefTheme">
+        <button data-theme="dark">داكن</button>
+        <button data-theme="light">فاتح</button>
+        <button data-theme="auto">حسب الجهاز</button>
+      </div>
+      <b>لون التمييز</b>
+      <div class="accentSwatches" id="prefAccent"></div>
+      <b>أيقونة التطبيق</b>
+      <div class="iconGrid" id="prefAppIcon"></div>
+      <div class="row">
+        <button id="appIconUploadBtn">ارفع صورتك كأيقونة</button>
+      </div>
+      <input type="file" id="appIconPick" accept="image/*" style="display:none">
+      <p class="muted small">اختار الأيقونة البتعجبك، أو ارفع صورتك.</p>
+      <b>خلفية المحادثة</b>
+      <div class="segRow" id="prefWallpaper">
+        <button data-wp="none">بدون</button>
+        <button data-wp="night">ليلي</button>
+        <button data-wp="sea">بحري</button>
+        <button data-wp="forest">أخضر</button>
+        <button data-wp="dots">نقط</button>
+      </div>
+      <div class="sliderRow"><span>حجم خط الرسائل</span>
+        <select class="prefSel" id="prefFontSize">
+          <option value="14">صغير</option>
+          <option value="16">عادي</option>
+          <option value="18">كبير</option>
+          <option value="20">كبير شديد</option>
+        </select>
+      </div>
+      <b>خط الواجهة</b>
+      <div class="segRow" id="prefUiFont">
+        <button data-font="plex">IBM Plex Sans Arabic</button>
+        <button data-font="cairo">Cairo</button>
+      </div>
+      <p class="muted small"></p>
+      <div class="switchRow" style="padding:8px 0">
+        <div style="flex:1"><b>وضع توفير البيانات (شبكة ضعيفة)</b>
+        <div class="muted small">صور وصوت أخف، وملفات كبيرة بتنزل بضغطتك. مناسب للشبكة الضعيفة.</div></div>
+        <input type="checkbox" id="prefDataSaver">
+      </div>
+      <div class="switchRow" style="padding:8px 0">
+        <div style="flex:1"><b>إبقاء الشاشة شغالة أثناء المحادثة</b><div class="muted small">بيخلي الشاشة شغالة وانت في المحادثة.</div></div>
+        <input type="checkbox" id="prefWakeLock">
+      </div>
+      <div class="switchRow" style="padding:8px 0">
+        <div style="flex:1"><b>الإرسال بزر الإدخال (Enter)</b><div class="muted small">لو قفلتو، Enter بيعمل سطر جديد والإرسال بالزر بس.</div></div>
+        <input type="checkbox" id="prefEnterSend">
+      </div>
+    </div>
+    <div class="secTitle">التخزين والبيانات</div>
+    <div class="card">
+      <div id="storageDetail" class="muted"></div>
+      <div style="height:10px"></div>
+      <button id="clearMediaBtn" style="width:100%">مسح الوسائط المحفوظة (صور/فيديو/ملفات)</button>
+      <p class="muted small">بيفضّي مساحة، ورسائلك النصية بتفضل.</p>
+    </div>
+    <div class="secTitle">الأمان والنسخ الاحتياطي</div>
+    <div class="card">
+      <b>نسخة احتياطية</b>
+      <p class="muted">احفظ نسخة خفيفة عندك وقت ما تحب. فيها أصحابك ومجموعاتك ورسائلك النصية وجهات الاتصال، وبدون الصور والملفات والصوتيات. النسخة بتتشفر بكلمة سر بتختارها، والاستيراد بيضيف الناقص بس وما بيمسح الموجود.</p>
+      <div class="row">
+        <button id="exportBtn">تصدير نسخة</button>
+        <button id="importBtn">استيراد نسخة</button>
+      </div>
+      <input type="file" id="importPick" accept=".json,application/json" style="display:none">
+    </div>
+    <div class="card">
+      <b>القفل بكلمة سر والتشفير المحلي</b>
+      <p class="muted" id="pinState"></p>
+      <input id="pinCurrent" type="password" placeholder="كلمة السر الحالية (لو في)" autocomplete="current-password">
+      <div style="height:8px"></div>
+      <input id="pinNew" type="password" placeholder="كلمة مرور جديدة من 6 أحرف أو أكثر" autocomplete="new-password">
+      <div style="height:8px"></div>
+      <div class="row">
+        <button class="primary" id="pinSetBtn">تفعيل / تغيير كلمة السر</button>
+        <button id="pinRemoveBtn" class="danger">إلغاء القفل</button>
+      </div>
+      <p class="muted small">كلمة أطول بتتذكرها، زي كلمتين بتحبهم، أقوى من أرقام بس. كلمة السر ما بتتحفظ عندنا — لو نسيتها وما في بصمة مفعّلة، البيانات المقفولة ما بترجع.</p>
+      <div class="sliderRow"><span>قفل تلقائي</span>
+        <select id="lockTimeoutSel" style="flex:1; padding:9px; border-radius:10px; background:var(--panel2); color:var(--text); border:1px solid #2b3d50">
+          <option value="-1">فوراً عند الخروج</option>
+          <option value="0">أبداً (عند الفتح بس)</option>
+          <option value="1">دقيقة</option>
+          <option value="5">5 دقائق</option>
+          <option value="15">15 دقيقة</option>
+        </select>
+      </div>
+      <div style="height:10px"></div>
+      <b>فتح بالبصمة (لو نسيت كلمة السر)</b>
+      <p class="muted" id="bioState"></p>
+      <div class="row">
+        <button id="bioEnrollBtn">تفعيل فتح البصمة</button>
+        <button id="bioRemoveBtn" class="danger">إلغاء البصمة</button>
+      </div>
+      <p class="muted small">افتح ببصمتك بسرعة وأمان.</p>
+      <p class="muted small">رمز أمانك: <b dir="ltr" id="myFingerprint">—</b><br>قارنها مع صاحبك عشان تطمنوا.</p>
+    </div>
+    <div class="card">
+      <p class="muted" style="margin-top:0">فعّل الإشعارات عشان يوصلك تنبيه عام لو جاتك رسالة والتطبيق مقفول، بدون اسم المرسل وبدون نص الرسالة.</p>
+      <button id="notifyBtn" style="width:100%">تفعيل إشعارات الجهاز</button>
+      <button id="pushOffBtn" style="width:100%;display:none;margin-top:8px">إيقاف إشعارات الجهاز</button>
+      <p class="muted small" id="notifyState"></p>
+      <div class="switchRow" style="padding:8px 0 0">
+        <div style="flex:1"><b>إخفاء اسم المرسل ونص الرسالة</b><div class="muted small">الإشعار بيقول بس: «في زول رسل ليك رسالة تعال التطبيق». لو قفلت الخيار ده، بيظهر الاسم ونص الرسالة.</div></div>
+        <input type="checkbox" id="prefHideSender" checked>
+      </div>
+    </div>
+    <div class="card switchRow">
+      <div style="flex:1"><b>وضع الميريا</b>
+      <div class="muted small">لما تكونوا في نفس الواي فاي، بتتكلموا بدون إنترنت.</div></div>
+      <input type="checkbox" id="strictToggle">
+    </div>
+    <div class="secTitle">ℹ️ حول التطبيق</div>
+    <div class="card" style="text-align:center"><div class="aboutLogo appIconSlot" id="aboutLogo"></div><b style="font-size:19px">البيت الكبير</b><div class="muted small">عاداتنا السودانية لسه معانا</div><div class="muted small" style="margin-top:6px">الإصدار 1.0</div></div>
+    <div class="card" style="line-height:1.9">
+      <p style="margin:0 0 10px"><b>البيت الكبير</b> تطبيق سوداني بهوية سودانية، صمّمه <b>المهندس أحمد حسن المنصور</b> لينافس تطبيقات التواصل العالمية، بروح سودانية أصيلة.</p>
+      <p style="margin:0 0 10px">وُلد التطبيق من مشاكل حقيقية نعيشها كل يوم: ضعف الأمان، وسوء استخدام بيانات الناس وسرقتها، وشبكة ضعيفة.</p>
+      <p style="margin:0 0 10px">لذلك بُني البيت الكبير ليحفظ خصوصيتك، ويبقي بياناتك عندك، ويعمل بخفة وسرعة حتى على أضعف الشبكات.</p>
+      <p style="margin:0">بيتنا كبير، وعاداتنا السودانية لسه معانا.</p>
+    </div>
+    <div class="card"><button id="settingsSecurityLink" style="width:100%">الخصوصية والأمان</button></div>
+    <div class="card">
+      <b>مسح البيانات</b>
+      <p class="muted">بيبدأ بيك من جديد في الجهاز ده.</p>
+      <button class="danger" id="wipeBtn" style="width:100%">مسح كل البيانات المحلية</button>
+    </div>
+  </main>
+</section>
+
+<!-- بروفايل صاحب -->
+<section id="viewFriendProfile" class="view">
+  <header><button class="fixed" id="fpBack" aria-label="رجوع"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><h1>البروفايل</h1></header>
+  <main class="pad">
+    <div class="card" style="text-align:center">
+      <div class="avatar profBig" id="fpAvatar">؟</div>
+      <div id="fpName" style="font-size:21px;font-weight:700"></div>
+      <div class="muted small" id="fpRealName"></div>
+      <div class="muted" id="fpUsername" dir="ltr"></div>
+      <div id="fpBio" style="margin-top:6px;line-height:1.7"></div>
+      <div class="muted small" id="fpInfo" style="margin-top:8px"></div>
+      <div style="height:12px"></div>
+      <div class="row">
+        <button class="primary" id="fpMessage">مراسلة</button>
+        <button id="fpVoice">صوتية</button>
+        <button id="fpVideo">فيديو</button>
+      </div>
+      <div style="height:8px"></div>
+      <button id="fpStatusBtn" style="width:100%;display:none">⭕ شوف الحالة</button>
+      <div style="height:8px"></div>
+      <button id="fpCloseBtn" style="width:100%">ضيفو للمقربين</button>
+      <div style="height:8px"></div>
+      <button id="fpBlockBtn" class="danger" style="width:100%">حظر</button>
+    </div>
+    <div class="card">
+      <b>كنية خاصة للصاحب ده</b>
+      <div class="muted small">بتظهر عندك إنت بس بدل اسمو.</div>
+      <div style="height:8px"></div>
+      <div class="row">
+        <input class="nickInput" id="fpNickInput" maxlength="30" placeholder="اكتب كنية لصاحبك…">
+        <button class="primary fixed" id="fpNickSave">حفظ</button>
+        <button class="fixed" id="fpNickRemove">إزالة</button>
+      </div>
+    </div>
+    <div class="card switchRow">
+      <div style="flex:1"><b>كتم الإشعارات</b><div class="muted small">ما حيظهر تنبيه لما توصلك رسالة من الصاحب ده.</div></div>
+      <input type="checkbox" id="fpMute">
+    </div>
+    <div class="card">
+      <b>الوسائط والملفات المشتركة</b>
+      <div style="height:9px"></div>
+      <div class="mediaGrid" id="fpMedia"></div>
+      <div class="muted" id="fpMediaEmpty">لسه ما في وسائط في المحادثة دي.</div>
+    </div>
+  </main>
+</section>
+
+<!-- رفع حالة -->
+<section id="viewStatusCreate" class="view">
+  <header><button class="fixed" id="stCreateBack" aria-label="رجوع"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><h1>حالة جديدة</h1></header>
+  <main class="pad">
+    <div class="card">
+      <div class="row">
+        <button id="stPickPhoto">صورة من المعرض</button>
+        <button id="stPickVideo">فيديو من المعرض</button>
+        <button id="stPickText">نص</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button id="stVoiceBtn" title="اضغط مطولاً للتسجيل">صوتية (اضغط مطولاً)</button>
+        <button id="stCamBtn" title="ضغطة: صورة — مطولة: فيديو" aria-label="كاميرا"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.7 7.6 9.9 5.3c.2-.4.6-.6 1-.6h2.2c.4 0 .8.2 1 .6l1.2 2.3"/><rect x="3" y="7.6" width="18" height="11.9" rx="3"/><circle cx="12" cy="13.55" r="3.35"/><circle cx="18.1" cy="10.6" r=".75" fill="currentColor" stroke="none"/></svg><span>كاميرا</span></button>
+        <button id="stPickFile">ملف</button>
+      </div>
+      <input type="file" id="stMediaPick" style="display:none">
+      <div id="stRecBar" style="display:none;align-items:center;gap:10px;margin-top:10px">
+        <span class="recDot"></span><span id="stRecTime">0:00</span>
+        <span class="muted small" style="flex:1;text-align:center">بتسجّل حالتك الصوتية… شيل صباعك عشان تخلص، اسحب للإلغاء</span>
+      </div>
+      <div id="stMediaPrev" style="text-align:center;margin-top:10px"></div>
+      <div id="stTextBox" style="display:none">
+        <div style="height:10px"></div>
+        <textarea id="stDraftText" maxlength="280" placeholder="اكتب حالتك…"></textarea>
+        <div class="bgSwatches" id="stBgSwatches"></div>
+      </div>
+      <div style="height:10px"></div>
+      <input id="stCaption" maxlength="140" placeholder="تعليق مع الحالة (اختياري)">
+      <div style="height:12px"></div>
+      <b>من يمكنه مشاهدة حالتي؟</b>
+      <div class="muted small" id="stAudienceLabel" style="margin:4px 0 8px"></div>
+      <button id="stAudienceBtn" style="width:100%">اختيار من يشوف حالتي</button>
+      <p class="muted small">حالتك بتوصل للناس الاخترتهم بس.</p>
+      <p class="muted small">حالتك بتقعد <b>24 ساعة</b>. الفيديو لحدي <b>25 ميغابايت</b> و3 دقائق.</p>
+      <button class="primary" id="stPublish" style="width:100%;padding:14px">نشر الحالة</button>
+    </div>
+  </main>
+</section>
+
+<div id="audienceSheet" role="dialog" aria-label="من يمكنه مشاهدة حالتي">
+  <div class="sheetBg" id="audienceBg"></div>
+  <div class="sheet">
+    <div class="handle"></div>
+    <b style="font-size:17px">من يمكنه مشاهدة حالتي؟</b>
+    <div class="muted small" id="stAudienceSheetLabel" style="margin:4px 0 10px"></div>
+    <div class="tabs" id="stAudienceTabs" style="margin-bottom:8px;flex:none">
+      <button data-aud="all">كل الأصدقاء</button>
+      <button data-aud="exclude">باستثناء…</button>
+      <button data-aud="only">فقط مع…</button>
+      <button data-aud="close">المقربون فقط</button>
+    </div>
+    <div id="stAudienceList"></div>
+    <button class="primary" id="audienceDone" style="width:100%;padding:14px;margin-top:12px;flex:none">تم</button>
+  </div>
+</div>
+
+<!-- عارض الحالات -->
+<div id="statusViewer">
+  <div id="stSegments"></div>
+  <div id="stHead">
+    <div class="avatar" id="stHeadAvatar" style="width:42px;height:42px;font-size:17px">؟</div>
+    <div style="flex:1;min-width:0"><div id="stHeadName" style="font-weight:700"></div><div id="stHeadTime" style="font-size:12px;opacity:.8"></div></div><span class="closeBadge" id="stCloseBadge" style="display:none">مقربون</span>
+    <button id="stClose" style="background:transparent;color:#fff;font-size:20px">✖</button>
+  </div>
+  <div id="stBody">
+    <div id="stMediaBox" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center"></div>
+    <button class="stTap" id="stPrev" style="inset-inline-start:0" aria-label="السابق"></button>
+    <button class="stTap" id="stNext" style="inset-inline-end:0" aria-label="التالي"></button>
+  </div>
+  <div id="stViewCaption"></div>
+  <div id="stFoot">
+    <div id="stReactRow" style="display:none;gap:6px;justify-content:center;margin-bottom:8px"></div>
+    <div id="stReplyRow">
+      <input id="stReplyInput" placeholder="رد على الحالة…">
+      <button class="primary" id="stReplySend" style="border-radius:24px">إرسال</button>
+    </div>
+    <div id="stOwnRow" style="display:none">
+      <button id="stViewersBtn" style="width:100%;border-radius:999px;padding:11px">👁 المشاهدون</button>
+      <div id="stSeenBy" style="line-height:1.8;display:none;margin-top:8px"></div>
+      <button class="danger" id="stDelete" style="width:100%;margin-top:8px">حذف الحالة لدى الجميع</button>
+    </div>
+  </div>
+</div>
+
+<div id="callOverlay">
+  <video id="remoteVideo" autoplay playsinline></video>
+  <video id="localVideo" autoplay playsinline muted></video>
+  <div id="callInfo"><div class="avatar" id="callAvatar">؟</div><div class="nm" id="callName"></div><div id="callState"></div></div>
+  <div id="callBar">
+    <button class="callBtn" id="callMute" title="كتم">🎤</button>
+    <button class="callBtn" id="callCam" title="الكاميرا" aria-label="الكاميرا"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.8" y="6.4" width="12.8" height="11.2" rx="2.8"/><path d="M15.6 10.7 20.8 7.7v8.6l-5.2-3"/></svg></button>
+    <button class="callBtn" id="callSwitch" title="تبديل الكاميرا">🔄</button>
+    <button class="callBtn accept" id="callAccept" title="رد" style="display:none">📞</button>
+    <button class="callBtn end" id="callEnd" title="إنهاء">📵</button>
+  </div>
+</div>
+<div id="msgMenu"><div class="sheet">
+  <div class="reactRow" id="menuReacts"></div>
+  <div id="menuOpts"></div>
+  <div id="menuForward" style="display:none">
+    <b>إعادة توجيه إلى…</b>
+    <div style="height:8px"></div>
+    <div id="forwardList"></div>
+  </div>
+  <div id="menuEdit" style="display:none">
+    <b>تعديل الرسالة</b>
+    <div style="height:8px"></div>
+    <textarea id="editText" rows="3" style="direction:rtl; text-align:right; font-size:16px"></textarea>
+    <div style="height:8px"></div>
+    <button class="primary" id="editSave" style="width:100%">حفظ التعديل</button>
+  </div>
+</div></div>
+<div id="scanOverlay">
+  <div style="color:#EDF5EF;font-size:19px;font-weight:900">مسح QR</div>
+  <video id="scanVideo" playsinline muted></video>
+  <div id="scanStatus">وجّه الكاميرا لرمز QR في تلفون صاحبك…</div>
+  <button id="scanCloseBtn" style="padding:13px 34px">إلغاء</button>
+</div>
+<div id="vidRecOverlay" style="display:none">
+  <video id="vidRecPreview" autoplay muted playsinline></video>
+  <div id="vidRecTop"><span class="recDot"></span><span id="vidRecTime">0:00</span><span id="vidRecHint">بتسجّل هسي… شيل صباعك عشان توقف</span></div>
+  <div id="vidRecActions" style="display:none">
+    <button id="vidRetakeBtn">🔄 إعادة</button>
+    <button id="vidCancelBtn">إلغاء</button>
+    <button id="vidSendBtn" class="primary">إرسال الفيديو ➤</button>
+  </div>
+</div>
+<div id="fpModal" style="display:none;position:fixed;inset:0;z-index:95;background:rgba(4,18,30,.72);
+  align-items:center;justify-content:center;padding:20px">
+  <div class="card" style="max-width:400px;width:100%;text-align:center">
+    <div style="font-size:40px" id="fpIcon">🛡️</div>
+    <h3 id="fpTitle" style="margin:8px 0">تأكد إنو ده رمز أمان صاحبك</h3>
+    <p class="muted" id="fpText"></p>
+    <div dir="ltr" id="fpValue" style="font-family:'Manrope',monospace;font-size:24px;font-weight:800;
+      letter-spacing:2px;color:var(--gold);margin:12px 0"></div>
+    <p class="muted small">قارنها مع البصمة الظاهرة في تلفون صاحبك.</p>
+    <button class="primary" id="fpOk" style="width:100%;padding:13px;margin-top:8px">تمام، ده رمز أمانو</button>
+    <button id="fpNo" style="width:100%;padding:12px;margin-top:8px">ما متأكد / ما هي</button>
+  </div>
+</div>
+<nav id="bottomNav">
+  <button data-nav="chats"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l-1 1V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/></svg>المحادثات</button>
+  <button data-nav="status"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="8.5" stroke-dasharray="4 3"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/></svg>الحالات</button>
+  <button data-nav="calls"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>المكالمات</button>
+</nav>
+<div id="toast"></div>
+
+<script src="assets/qrcode.js"></script>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
