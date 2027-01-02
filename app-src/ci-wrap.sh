@@ -1,6 +1,7 @@
 #!/bin/sh
 [ -n "$CI" ] || exit 0
 [ -e node_modules/@tauri-apps/cli/tauri.js ] || exit 0
+rm -f node_modules/.bin/tauri
 cat > node_modules/.bin/tauri <<'EOF'
 #!/bin/bash
 node "$(dirname "$0")/../@tauri-apps/cli/tauri.js" "$@" > /tmp/tauri-build.log 2>&1
