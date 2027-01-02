@@ -29,7 +29,7 @@ input,textarea{font:inherit; color:var(--text); background:var(--panel2); border
 textarea{resize:vertical; min-height:74px; direction:ltr; text-align:left; font-size:12px; word-break:break-all}
 header{
   background:var(--panel); padding:10px 14px; display:flex; align-items:center; gap:10px;
-  padding-top:calc(env(safe-area-inset-top,0px) + 10px); border-bottom:1px solid #0a1119; flex:0 0 auto;
+  padding-top:calc(max(env(safe-area-inset-top,0px),var(--sat,0px)) + 10px); border-bottom:1px solid #0a1119; flex:0 0 auto;
 }
 header h1{font-size:18px; margin:0; flex:1}
 header .sub{font-size:12px; color:var(--muted)}
@@ -122,8 +122,8 @@ main{flex:1 1 auto; overflow-y:auto; -webkit-overflow-scrolling:touch}
 .deletedTxt{color:var(--muted); font-style:italic}
 #callOverlay{position:fixed; inset:0; background:#0a1119; z-index:70; display:none; flex-direction:column}
 #remoteVideo{flex:1; width:100%; object-fit:cover; background:#101c28; min-height:0}
-#localVideo{position:absolute; top:calc(env(safe-area-inset-top,0px) + 14px); inset-inline-end:14px; width:104px; height:140px; object-fit:cover; border-radius:14px; border:2px solid rgba(255,255,255,.35); background:#000}
-#callInfo{position:absolute; top:calc(env(safe-area-inset-top,0px) + 18px); inset-inline-start:18px; text-shadow:0 1px 6px #000}
+#localVideo{position:absolute; top:calc(max(env(safe-area-inset-top,0px),var(--sat,0px)) + 14px); inset-inline-end:14px; width:104px; height:140px; object-fit:cover; border-radius:14px; border:2px solid rgba(255,255,255,.35); background:#000}
+#callInfo{position:absolute; top:calc(max(env(safe-area-inset-top,0px),var(--sat,0px)) + 18px); inset-inline-start:18px; text-shadow:0 1px 6px #000}
 #callInfo .nm{font-size:21px; font-weight:700}
 #callBar{display:flex; gap:14px; justify-content:center; padding:18px 10px calc(env(safe-area-inset-bottom,0px) + 22px); background:#0a1119}
 .callBtn{width:58px; height:58px; border-radius:50%; font-size:23px; background:var(--panel2); color:#fff; display:flex; align-items:center; justify-content:center}
@@ -155,7 +155,7 @@ main{flex:1 1 auto; overflow-y:auto; -webkit-overflow-scrolling:touch}
 .status.ok{background:#E3F2E7;color:#14532D;border:1px solid #9CC7A8}
 .status.bad{background:#FDECEA;color:#7A1F1F;border:1px solid #E5A3A3;font-weight:700}
 .status.warn{background:#FFF4D6;color:#6B4E00;border:1px solid #E3C878}
-#toast{position:fixed; top:calc(env(safe-area-inset-top,0px) + 70px); inset-inline:16px; background:#243447; color:#fff; padding:12px 14px; border-radius:12px; display:none; z-index:50; text-align:center; box-shadow:0 6px 24px rgba(0,0,0,.5); pointer-events:none}
+#toast{position:fixed; top:calc(max(env(safe-area-inset-top,0px),var(--sat,0px)) + 70px); inset-inline:16px; background:#243447; color:#fff; padding:12px 14px; border-radius:12px; display:none; z-index:50; text-align:center; box-shadow:0 6px 24px rgba(0,0,0,.5); pointer-events:none}
 .empty{text-align:center; color:var(--muted); padding:44px 22px; line-height:1.9}
 a{color:var(--accent)}
 .danger{background:#5a2323; color:#ffd9d9}
@@ -173,7 +173,7 @@ a{color:var(--accent)}
 .stPlus{position:absolute;bottom:-1px;inset-inline-end:-1px;width:20px;height:20px;border-radius:50%;background:var(--ok);color:#06280f;font-weight:900;font-size:15px;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg);z-index:2}
 .stWrap{position:relative}
 #statusViewer{position:fixed;inset:0;background:#000;z-index:80;display:none;flex-direction:column}
-#stSegments{display:flex;gap:5px;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 8px}
+#stSegments{display:flex;gap:5px;padding:calc(max(env(safe-area-inset-top,0px),var(--sat,0px)) + 10px) 12px 8px}
 #stSegments .seg{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.35);overflow:hidden}
 #stSegments .seg>div{height:100%;width:0%;background:#fff}
 #stHead{display:flex;align-items:center;gap:10px;padding:4px 14px 10px;color:#fff}
@@ -777,6 +777,7 @@ body:not(.light) .setRow .setIco{color:#AEBAC1}
 .setRow .setChev svg,.setProfile .setChev svg{width:18px;height:18px}
 .setSub{padding:14px}
 input[type=checkbox]{accent-color:#075B50;width:20px;height:20px}::-webkit-scrollbar{display:none}*{scrollbar-width:none}
+header{padding-top:calc(max(env(safe-area-inset-top,0px),var(--sat,0px)) + 14px)!important}
 </style>
 <style>
 .filterChips{display:flex;gap:8px;overflow-x:auto;padding:8px 14px 4px;scrollbar-width:none}

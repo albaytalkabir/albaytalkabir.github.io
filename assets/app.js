@@ -1177,6 +1177,56 @@ async function internetReachable(){
     clearTimeout(t); return true;
   }catch(e){ return false; }
 }
+
+/* ============ تحديث إجباري داخل التطبيق ============
+   الفحص بيتم بس والتطبيق متصل بالإنترنت ونجح جلب ملف الإصدار؛ لو ما في
+   إنترنت (ميريا) التطبيق بيشتغل عادي وما بيتحظر. لو في إصدار أحدث، شاشة
+   التحديث بتقفل التطبيق لحدي ما ينزّل ويتثبّت التحديث بنفس مفتاح التوقيع. */
+const APP_VERSION_CODE=1001000;
+const UPDATE_URL="https://albaytalkabir.github.io/version.json";
+let updateChecked=false;
+async function checkForUpdate(){
+  if(!window.__TAURI__||updateChecked) return;
+  if(!navigator.onLine) return;
+  try{
+    const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(),6000);
+    const res=await fetch(UPDATE_URL,{cache:"no-store",signal:ctl.signal});
+    clearTimeout(t);
+    if(!res.ok) return;
+    const info=await res.json();
+    updateChecked=true;
+    if(info&&Number(info.versionCode)>APP_VERSION_CODE&&typeof info.apkUrl==="string"&&info.apkUrl.startsWith("https://"))
+      showForcedUpdate(info);
+  }catch(e){/* بدون إنترنت: ما في حظر، الميريا تشتغل */}
+}
+function showForcedUpdate(info){
+  if(document.querySelector("#forcedUpdate")) return;
+  const d=document.createElement("div");
+  d.id="forcedUpdate";
+  d.style.cssText="position:fixed;inset:0;z-index:999;background:#F1EEE6;color:#142D46;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:28px;text-align:center;padding-top:calc(max(env(safe-area-inset-top,0px),var(--sat,0px)) + 28px)";
+  d.innerHTML='<div style="font-size:52px">⬆️</div><h2 style="margin:0">في تحديث جديد</h2>'+
+    '<p style="margin:0;line-height:1.8">نزّل التحديث وثبّتو عشان التطبيق يفتح معاك عادي.<br>محادثاتك وبياناتك بتفضل زي ما هي.</p>'+
+    '<div style="width:min(320px,85vw);height:10px;background:#ddd;border-radius:99px;overflow:hidden"><div id="updBar" style="height:100%;width:0;background:#075B50;transition:width .3s"></div></div>'+
+    '<div id="updPct" class="muted"></div>'+
+    '<button id="updBtn" class="primary" style="min-width:220px">تنزيل التحديث</button>';
+  document.body.appendChild(d);
+  window.__updateProgress=pct=>{
+    const bar=document.querySelector("#updBar"), lab=document.querySelector("#updPct");
+    if(bar) bar.style.width=Math.max(0,Math.min(100,pct))+"%";
+    if(lab) lab.textContent=pct>=100?"اكتمل التنزيل — ثبّت التحديث":"بينزّل… "+Math.round(pct)+"%";
+  };
+  document.querySelector("#updBtn").onclick=()=>{
+    markSystemDialog(600000);
+    if(window.AndroidUpdate&&window.AndroidUpdate.downloadAndInstall){
+      document.querySelector("#updBtn").disabled=true;
+      document.querySelector("#updBtn").textContent="بينزّل التحديث…";
+      window.AndroidUpdate.downloadAndInstall(info.apkUrl);
+    }else{
+      window.open(info.apkUrl,"_blank");
+    }
+  };
+}
+
 async function checkMirya(){
   if(!me||strictMode) return;
   const online=await internetReachable();
@@ -4550,7 +4600,7 @@ async function biometricUnlock(){
     await recordUnlockOk();
     await encryptPlainRecords();
     await loadAll(); await ensureIdentityKey();
-    show("viewHome"); renderFriends(); resetLockTimer(); startSignaling(); startLan(); refreshPushRegistration(); checkMirya(); restoreDraftAttach();
+    show("viewHome"); renderFriends(); resetLockTimer(); startSignaling(); startLan(); refreshPushRegistration(); checkMirya(); checkForUpdate(); restoreDraftAttach();
     toast("اتفتح بالبصمة 👆 غيّر كلمة سرك هسي من الإعدادات ← الأمان، بدون ما تحتاج القديمة.");
   }catch(e){
     $("#lockError").textContent="فتح البصمة ما تم — جرّب تاني أو اكتب كلمة سرك.";
@@ -4602,6 +4652,7 @@ async function onAppHidden(){
   if(mins===-1) lockApp();
 }
 async function onAppVisible(){
+  clearSystemDialogSoon();
   // إصلاح تجمّد الرجوع: نضّف أي طبقة عالقة وحدّث الواجهة والاتصال
   document.body.classList.remove("sheetOpen");
   for(const sel of ["#msgMenu","#attachMenu","#cameraMenu","#listEditor"]) { const el=$(sel); if(el) el.style.display="none"; }
@@ -4641,12 +4692,13 @@ async function unlockApp(){
   cryptoKey=key; pinProtected=true;
   await encryptPlainRecords();
   await loadAll(); await ensureIdentityKey();
-  show("viewHome"); renderFriends(); resetLockTimer(); startSignaling(); startLan(); refreshPushRegistration(); checkMirya(); restoreDraftAttach();
+  show("viewHome"); renderFriends(); resetLockTimer(); startSignaling(); startLan(); refreshPushRegistration(); checkMirya(); checkForUpdate(); restoreDraftAttach();
   if(pendingLinkCode){ const l=pendingLinkCode; pendingLinkCode=null; location.hash=l.kind+"="+l.code; }
 }
 
 /* ============ البداية + خطافات اختبار ============ */
 (async()=>{
+  if(window.__TAURI__) document.documentElement.style.setProperty('--sat','30px');
   await openDB(); bind(); await applyPreUnlockIcon(); registerSW();
   $("#unlockBtn").onclick=unlockApp;
   $("#lockPin").addEventListener("keydown",e=>{ if(e.key==="Enter") unlockApp(); });
@@ -4660,7 +4712,7 @@ async function unlockApp(){
     if(cryptoKey) await encryptPlainRecords(); // ترحيل أي سجلات قديمة plain
     else if(deviceKeyFailed) setTimeout(()=>toast("تنبيه: التشفير المحلي ما اشتغل في جهازك. فعّل كلمة مرور من الإعدادات عشان بياناتك تتقفل وتتشفر."),800);
     await loadAll(); await ensureIdentityKey(); cleanupExpiredPartials();
-    if(me){ show("viewHome"); renderFriends(); startSignaling(); startLan(); refreshPushRegistration(); checkMirya(); restoreDraftAttach(); } else show("viewWelcome");
+    if(me){ show("viewHome"); renderFriends(); startSignaling(); startLan(); refreshPushRegistration(); checkMirya(); checkForUpdate(); restoreDraftAttach(); } else show("viewWelcome");
   }
   handleLinkFragment().catch(()=>{});
   // رسومات الإيموجي بتتحمّل بس لما لوحة الإيموجي تتفتح أول مرة (أخف على الذاكرة)
