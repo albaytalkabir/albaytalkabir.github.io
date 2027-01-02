@@ -1186,21 +1186,22 @@ async function internetReachable(){
 const APP_VERSION_CODE=1000003;
 const UPDATE_URL="https://albaytalkabir.github.io/version.json";
 let updateChecked=false,updateTimer=null;
-async function checkForUpdate(){
+async function checkForUpdate(manual){
   if(updateChecked) return;
   const native=!!(window.__TAURI__||window.AndroidUpdate||window.AndroidBio||location.protocol==="tauri:"||location.hostname==="tauri.localhost");
-  if(!native) return;
-  if(!navigator.onLine) return;
+  if(!native){ if(manual) manualUpdateMsg("فحص التحديث بيشتغل في نسخة التطبيق."); return; }
+  if(!navigator.onLine){ if(manual) manualUpdateMsg("ما في إنترنت هسي. وصّل الشبكة وحاول تاني."); return; }
+  if(manual) manualUpdateMsg("بنفحص التحديث…");
   try{
     const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(),8000);
     const res=await fetch(UPDATE_URL+"?t="+Date.now(),{cache:"no-store",signal:ctl.signal});
     clearTimeout(t);
-    if(!res.ok) return;
+    if(!res.ok){ if(manual) manualUpdateMsg("ما قدرنا نفحص هسي. حاول تاني بعد شوية."); return; }
     const info=await res.json();
     if(info&&Number(info.versionCode)>APP_VERSION_CODE&&typeof info.apkUrl==="string"&&info.apkUrl.startsWith("https://")){
       updateChecked=true; showForcedUpdate(info);
-    }
-  }catch(e){/* فشل مؤقت: إعادة المحاولة دورياً، بدون حظر أوفلاين */}
+    }else if(manual) manualUpdateMsg("نسختك محدّثة، ما في تحديث جديد.");
+  }catch(e){ if(manual) manualUpdateMsg("ما قدرنا نفحص هسي. اتأكد من الشبكة وحاول تاني."); }
 }
 function startUpdateChecks(){
   checkForUpdate();
@@ -1210,6 +1211,8 @@ function startUpdateChecks(){
   document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkForUpdate(); });
 }
 setTimeout(startUpdateChecks,1500);
+function manualUpdateMsg(t){ const el=document.querySelector("#manualUpdateMsg"); if(el) el.textContent=t; }
+document.addEventListener("click",e=>{ if(e.target&&e.target.id==="manualUpdateBtn") checkForUpdate(true); });
 function showForcedUpdate(info){
   if(document.querySelector("#forcedUpdate")) return;
   const d=document.createElement("div");
