@@ -2136,6 +2136,7 @@ function applyPrefs(){
   document.body.classList.toggle("light",!!light);
   for(const t of ["emerald","petroleum","gold","ivory"]) document.body.classList.toggle("theme-"+t,prefs.theme===t);
   document.body.classList.toggle("font-cairo",prefs.uiFont==="cairo");
+  applyDownloadedFonts();
   document.documentElement.style.setProperty("--accent",prefs.accent);
   document.documentElement.style.setProperty("--accent2",prefs.accent);
   document.documentElement.style.setProperty("--msgFont",(prefs.fontSize||16)+"px");
@@ -2240,9 +2241,53 @@ function renderWallpaperGallery(){
   });
 }
 
+/* خطوط عربية حرة قابلة للتنزيل، بتتحفظ في الجهاز وتشتغل بدون نت */
+async function applyDownloadedFonts(){
+  for(const f of prefs.fontPack||[]){
+    try{ const face=new FontFace(f.family,"url(data:font/ttf;base64,"+f.b64+")"); await face.load(); document.fonts.add(face); }catch(e){}
+  }
+  let st=document.querySelector("#dlFontStyle");
+  if(!st){ st=document.createElement("style"); st.id="dlFontStyle"; document.head.appendChild(st); }
+  const fam=(prefs.fontPack||[]).find(f=>f.id===prefs.uiFont);
+  st.textContent=fam?("body,body button,body input,body textarea,body select{font-family:'"+fam.family+"','IBM Plex Sans Arabic',sans-serif}"): "";
+}
+async function downloadFontPack(){
+  const btn=$("#fontDownloadBtn"); if(btn){btn.disabled=true;btn.textContent="بينزّل الخطوط…";}
+  try{
+    const res=await fetch("https://albaytalkabir.github.io/fonts/pack.json",{cache:"no-store"});
+    if(!res.ok) throw new Error("pack");
+    const pack=await res.json(); const cached=[];
+    for(const f of pack.fonts||[]){
+      const file=(f.files||[])[0]; if(!file) continue;
+      const r=await fetch(file.url); if(!r.ok) continue;
+      cached.push({id:f.id,family:f.family,label:f.label,b64:(await r.text()).trim()});
+    }
+    if(!cached.length) throw new Error("empty");
+    prefs.fontPack=cached; await savePrefs(); await applyDownloadedFonts(); renderFontPack();
+    toast("اتنزّلت الخطوط — اختار خطك، وبيشتغل بدون نت.");
+  }catch(e){
+    renderFontPack();
+    const b2=$("#fontDownloadBtn");
+    if(b2){ b2.textContent="إعادة محاولة تنزيل الخطوط";
+      const d=document.createElement("div"); d.className="muted small";
+      d.textContent="تنزيل الخطوط ما تم — اتأكد من النت واضغط إعادة المحاولة."; b2.before(d); }
+  }
+}
+function renderFontPack(){
+  const box=$("#fontPackBox"); if(!box) return;
+  const pack=prefs.fontPack||[];
+  box.innerHTML=(pack.length?'<div class="segRow" style="margin:8px 0">'+pack.map(f=>'<button data-dlfont="'+f.id+'" class="'+(prefs.uiFont===f.id?"on":"")+'" style="font-family:\''+f.family+'\'">'+esc(f.label)+"</button>").join("")+"</div>":"")
+    +'<button id="fontDownloadBtn" style="width:100%">تنزيل خطوط عربية من الإنترنت</button>'
+    +'<p class="muted small">خطوط حرة: تجوال، المراعي، أميري، روبيك. بتتحفظ في جهازك وتشتغل بدون نت.</p>';
+  box.querySelector("#fontDownloadBtn").onclick=downloadFontPack;
+  box.querySelectorAll("[data-dlfont]").forEach(b=>b.onclick=async()=>{
+    prefs.uiFont=b.dataset.dlfont; await savePrefs(); applyPrefs(); renderPrefsUI();
+    toast("اتطبّق الخط");
+  });
+}
 function renderPrefsUI(){
   document.querySelectorAll("#prefTheme button").forEach(b=>b.classList.toggle("on",b.dataset.theme===prefs.theme));
-  renderWallpaperGallery(); renderWallpaperCustomizer(); document.querySelectorAll("#prefWallpaper button").forEach(b=>b.classList.toggle("on",b.dataset.wp===prefs.wallpaper));
+  renderWallpaperGallery(); renderWallpaperCustomizer(); renderFontPack(); document.querySelectorAll("#prefWallpaper button").forEach(b=>b.classList.toggle("on",b.dataset.wp===prefs.wallpaper));
   document.querySelectorAll("#prefAudience button").forEach(b=>b.classList.toggle("on",b.dataset.aud===stAudience.mode));
   const acc=$("#prefAccent"); acc.innerHTML="";
   for(const c of ACCENTS){
