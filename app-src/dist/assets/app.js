@@ -4593,26 +4593,66 @@ function bind(){
     ;
     renderFriends(); refreshConnUI(); syncSettingsHome();
   };
+
+/* محرر قص صورة البروفايل/الأيقونة: سحب، تكبير، تدوير، إضاءة */
+function openCropEditor(file,title,onApply){
+  const url=URL.createObjectURL(file); const img=new Image();
+  img.onload=()=>{
+    let zoom=1,rot=0,bright=100,ox=0,oy=0,drag=null;
+    const ov=document.createElement("div");
+    ov.style.cssText="position:fixed;inset:0;z-index:1200;background:rgba(10,25,35,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;color:#F1EEE6";
+    ov.innerHTML='<b style="font-family:Cairo,sans-serif;font-size:20px">'+title+'</b>'
+      +'<canvas width="640" height="640" style="width:min(84vw,340px);height:min(84vw,340px);border-radius:50%;touch-action:none;background:#142D46;cursor:grab"></canvas>'
+      +'<div class="muted small" style="color:#cfd8d3">اسحب الصورة عشان تظبط مكانها</div>'
+      +'<label style="width:min(84vw,340px)">تكبير <input type="range" id="cropZoom" min="100" max="300" value="100" style="width:100%"></label>'
+      +'<label style="width:min(84vw,340px)">إضاءة <input type="range" id="cropBright" min="60" max="140" value="100" style="width:100%"></label>'
+      +'<div class="row"><button id="cropRotate">تدوير</button><button id="cropCancel">إلغاء</button><button id="cropApply" class="primary">اعتماد الصورة</button></div>';
+    document.body.appendChild(ov);
+    const cv=ov.querySelector("canvas"),ctx=cv.getContext("2d");
+    function draw(){
+      ctx.clearRect(0,0,640,640); ctx.save();
+      ctx.filter="brightness("+bright+"%)";
+      ctx.translate(320+ox,320+oy); ctx.rotate(rot*Math.PI/180);
+      const base=Math.max(640/img.width,640/img.height)*zoom;
+      ctx.drawImage(img,-img.width*base/2,-img.height*base/2,img.width*base,img.height*base);
+      ctx.restore();
+    }
+    draw();
+    cv.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,ox,oy};cv.setPointerCapture(e.pointerId);});
+    cv.addEventListener("pointermove",e=>{if(!drag)return;const k=640/cv.clientWidth;ox=drag.ox+(e.clientX-drag.x)*k;oy=drag.oy+(e.clientY-drag.y)*k;draw();});
+    cv.addEventListener("pointerup",()=>drag=null);
+    ov.querySelector("#cropZoom").oninput=e=>{zoom=e.target.value/100;draw();};
+    ov.querySelector("#cropBright").oninput=e=>{bright=+e.target.value;draw();};
+    ov.querySelector("#cropRotate").onclick=()=>{rot=(rot+90)%360;draw();};
+    ov.querySelector("#cropCancel").onclick=()=>{ov.remove();URL.revokeObjectURL(url);};
+    ov.querySelector("#cropApply").onclick=async()=>{
+      const out=document.createElement("canvas");out.width=out.height=512;
+      out.getContext("2d").drawImage(cv,0,0,512,512);
+      const dataURL=out.toDataURL("image/jpeg",0.85);
+      ov.remove();URL.revokeObjectURL(url); await onApply(dataURL);
+    };
+  };
+  img.onerror=()=>{URL.revokeObjectURL(url);toast("ما قدرنا نقرا الصورة دي — جرّب صورة تانية.");};
+  img.src=url;
+}
   $("#profPhotoBtn").onclick=()=>{ const pk=$("#profPhotoPick"); pk.value=""; pk.click(); };
   $("#profPhotoPick").onchange=async e=>{
     const f=e.target.files[0]; if(!f) return;
-    const dataURL=await squareAvatarDataURL(f);
-    if(!dataURL){ toast("ما قدرنا نقرا الصورة دي — جرّب صورة تانية."); return; }
+    openCropEditor(f,"قص صورة البروفايل",async dataURL=>{
     me.avatar=dataURL; me.profileUpdatedAt=Date.now();
     await dbPut("meta",{k:"me",v:me});
     setAvatarEl($("#myProfAvatar"),me);
     await broadcastProfile();
-    renderFriends();
-    ;
+    renderFriends(); toast("اتحدّثت صورة البروفايل");
+    });
   };
   $("#appIconUploadBtn").onclick=()=>{ const pk=$("#appIconPick"); pk.value=""; pk.click(); };
   $("#appIconPick").onchange=async e=>{
     const f=e.target.files[0]; if(!f) return;
-    const dataURL=await squareAvatarDataURL(f);
-    if(!dataURL){ toast("ما قدرنا نقرا الصورة دي — جرّب صورة تانية."); return; }
-    prefs.appIconCustom=dataURL; prefs.appIcon="custom";
-    await savePrefs(); renderPrefsUI();
-    ;
+    openCropEditor(f,"قص صورة الأيقونة",async dataURL=>{
+      prefs.appIconCustom=dataURL; prefs.appIcon="custom";
+      await savePrefs(); renderPrefsUI(); toast("اتطبّقت أيقونتك داخل التطبيق");
+    });
   };
   $("#profPhotoRemove").onclick=async()=>{
     if(!me.avatar){ toast("ما في صورة بروفايل أصلاً."); return; }
