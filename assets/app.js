@@ -2908,6 +2908,7 @@ function show(view){
   if(view==="viewStatusPage") renderStatusPage();
   if(view==="viewCalls") renderCallsPage();
 }
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button,a");if(b&&b.blur)setTimeout(()=>b.blur(),60);},true);
 window.addEventListener("popstate",()=>{
   if(navStack.length>1){
     navStack.pop();

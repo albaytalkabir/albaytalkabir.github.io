@@ -797,6 +797,15 @@ body.theme-gold header{background:#F1E4C8!important}
 .wpPreview .wpOut{top:92px;inset-inline-end:14px;background:#075B50;color:#fff;border-start-end-radius:4px}
 .wpActions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .wpActions button{min-height:48px}
+
+/* أزرار اللمس: تأثير ضغط لحظي بس، ما يفضل عالق بعد الرفع */
+*{-webkit-tap-highlight-color:transparent}
+button,a,[role="button"]{touch-action:manipulation}
+@media (hover:none){
+  button:hover,a:hover,[role="button"]:hover{filter:none!important;transform:none!important}
+}
+button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none;box-shadow:none}
+button:active{filter:brightness(.92);transform:scale(.98)}
 </style>
 <style>
 .filterChips{display:flex;gap:8px;overflow-x:auto;padding:8px 14px 4px;scrollbar-width:none}
