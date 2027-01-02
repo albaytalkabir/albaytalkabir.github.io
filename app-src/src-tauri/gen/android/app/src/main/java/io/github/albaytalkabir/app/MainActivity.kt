@@ -178,7 +178,7 @@ class MainActivity : TauriActivity() {
       lock.acquire()
     } catch (e: Exception) {}
     super.onCreate(savedInstanceState)
-    window.decorView.postDelayed({
+    fun injectBridges() {
       fun findWebView(view: View): WebView? {
         if (view is WebView) return view
         if (view is ViewGroup) for (i in 0 until view.childCount) {
@@ -186,10 +186,14 @@ class MainActivity : TauriActivity() {
         }
         return null
       }
-      findWebView(window.decorView)?.addJavascriptInterface(UpdateBridge(), "AndroidUpdate")
-      findWebView(window.decorView)?.addJavascriptInterface(BioBridge(), "AndroidBio")
-      findWebView(window.decorView)?.addJavascriptInterface(IconBridge(), "AndroidIcon")
-    }, 1500)
+      val wv = findWebView(window.decorView) ?: return
+      wv.addJavascriptInterface(UpdateBridge(), "AndroidUpdate")
+      wv.addJavascriptInterface(BioBridge(), "AndroidBio")
+      wv.addJavascriptInterface(IconBridge(), "AndroidIcon")
+      wv.evaluateJavascript("window.renderBioState && window.renderBioState()", null)
+    }
+    window.decorView.post { injectBridges() }
+    for (delay in listOf(500L, 1500L, 3000L)) window.decorView.postDelayed({ injectBridges() }, delay)
     ViewCompat.setOnApplyWindowInsetsListener(window.decorView) { v, insets ->
       val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
       val density = resources.displayMetrics.density

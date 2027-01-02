@@ -1204,12 +1204,12 @@ function showForcedUpdate(info){
   if(document.querySelector("#forcedUpdate")) return;
   const d=document.createElement("div");
   d.id="forcedUpdate";
-  d.style.cssText="position:fixed;inset:0;z-index:999;background:#F1EEE6;color:#142D46;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:28px;text-align:center;padding-top:calc(max(env(safe-area-inset-top,0px),var(--sat,0px)) + 28px)";
-  d.innerHTML='<div style="font-size:52px">⬆️</div><h2 style="margin:0">في تحديث جديد</h2>'+
-    '<p style="margin:0;line-height:1.8">نزّل التحديث وثبّتو عشان التطبيق يفتح معاك عادي.<br>محادثاتك وبياناتك بتفضل زي ما هي.</p>'+
+  d.style.cssText="position:fixed;inset:0;z-index:999;background:#F1EEE6;color:#142D46;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:28px;text-align:center;font-family:'IBM Plex Sans Arabic',sans-serif;padding-top:calc(max(env(safe-area-inset-top,0px),var(--sat,0px)) + 28px)";
+  d.innerHTML='<div style="width:76px;height:76px;border-radius:50%;background:#075B50;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 24px rgba(7,91,80,.25)"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#F1EEE6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg></div><h2 style="margin:0;font-family:Cairo,sans-serif;font-size:28px;font-weight:800;color:#142D46">في تحديث جديد</h2>'+
+    '<p style="margin:0;line-height:1.8;font-family:\'IBM Plex Sans Arabic\',sans-serif;font-size:16px">نزّل التحديث وثبّتو عشان التطبيق يفتح معاك عادي.<br>محادثاتك وبياناتك بتفضل زي ما هي.</p>'+
     '<div style="width:min(320px,85vw);height:10px;background:#ddd;border-radius:99px;overflow:hidden"><div id="updBar" style="height:100%;width:0;background:#075B50;transition:width .3s"></div></div>'+
-    '<div id="updPct" class="muted"></div>'+
-    '<button id="updBtn" class="primary" style="min-width:220px">تنزيل التحديث</button>';
+    '<div id="updPct" class="muted" style="font-family:\'IBM Plex Sans Arabic\',sans-serif"></div>'+
+    '<button id="updBtn" class="primary" style="min-width:220px;font-family:\'IBM Plex Sans Arabic\',sans-serif;font-weight:700">تنزيل التحديث</button>';
   document.body.appendChild(d);
   window.__updateProgress=pct=>{
     const bar=document.querySelector("#updBar"), lab=document.querySelector("#updPct");
@@ -1478,7 +1478,7 @@ async function onData(fid,data){
   if(o.t==="ice-restart-answer"){
     const c=conns.get(fid); if(!c||typeof o.sdp!=="string"||o.sdp.length>65536) return;
     if(c.pc.signalingState!=="have-local-offer") return;
-    try{ await c.pc.setRemoteDescription({type:"answer",sdp:o.sdp}); setConnState(fid,"connected"); toast("رجع الاتصال ✅"); }catch(e){}
+    try{ await c.pc.setRemoteDescription({type:"answer",sdp:o.sdp}); setConnState(fid,"connected"); toast("رجع الاتصال "); }catch(e){}
     return;
   }
   if(o.t==="gsync"){ if(await verifyControl(fid,o)) for(const snap of o.groups||[]) await applyGroupSnapshot(snap,fid); }
@@ -1917,7 +1917,7 @@ async function sendAttachment(file,kind,caption,extra){
   if(file.size>MAX_FILE){ toast("الملف أكبر من 200 ميغابايت — اختار ملف أصغر."); return; }
   if(prefs.dataSaver!==false&&kind==="image"&&file.size>300*1024){
     try{ const blob=await compressStatusImage(file,1280,0.72);
-      if(blob&&blob.size<file.size){ toast("اتضغطت الصورة من "+fmtSize(file.size)+" لـ "+fmtSize(blob.size)+" 📶");
+      if(blob&&blob.size<file.size){ toast("اتضغطت الصورة من "+fmtSize(file.size)+" لـ "+fmtSize(blob.size)+" ");
         file=new File([blob],file.name.replace(/\.[^.]+$/,"")+".jpg",{type:"image/jpeg"}); } }catch(e){}
   }
   if(prefs.dataSaver!==false&&kind==="video"&&file.size>10*1024*1024){
@@ -2075,8 +2075,9 @@ function applyChatTheme(fid){
   const cp=chatPref(fid||currentFriend);
   const box=$("#chatMsgs");
   if(box){ const wp=cp.wallpaper||prefs.wallpaper;
-    if(wp==="custom"&&prefs.wallpaperCustom){ box.style.background="url(\""+prefs.wallpaperCustom+"\") center/cover"; }
-    else { box.style.background=WALLPAPERS[wp]||""; box.style.backgroundSize=wp==="dots"?"22px 22px":""; } }
+    const bg=(wp==="custom"&&(cp.wallpaperCustom||prefs.wallpaperCustom))?"url(\""+(cp.wallpaperCustom||prefs.wallpaperCustom)+"\") center/cover":(WALLPAPERS[wp]||"");
+    box.style.setProperty("background",bg,"important");
+    box.style.setProperty("background-size",wp==="dots"?"22px 22px":"cover","important"); }
   const acc=cp.accent||prefs.accent;
   document.documentElement.style.setProperty("--accent",acc);
   document.documentElement.style.setProperty("--accent2",acc);
@@ -2104,16 +2105,22 @@ function renderChatThemeCard(fid){
     main.insertBefore(card,main.children[2]||null);
   }
   const cp=chatPref(fid);
-  card.innerHTML="<b>مظهر المحادثة دي</b>"+
-    '<div class="muted small">خلفية ولون ونغمة خاصة بالمحادثة دي بس.</div><div style="height:8px"></div>'+
-    '<b class="small">الخلفية</b><div class="segRow" id="csWp">'+
+  const wpNow=cp.wallpaper||prefs.wallpaper, wpCustomNow=cp.wallpaperCustom||prefs.wallpaperCustom;
+  card.innerHTML="<b style=\"font-size:18px\">تخصيص خلفية المحادثة</b>"+
+    '<div class="muted small">خلفية خاصة بالمحادثة دي، أو طبّقها على كل محادثاتك.</div>'+
+    '<div class="wpPreview" style="background:'+wallpaperCss(wpNow,wpCustomNow).replace(/"/g,"&quot;")+';background-size:'+(wpNow==="dots"?"22px 22px":"cover")+'"><div class="wpBubble wpIn">أهلاً بيك</div><div class="wpBubble wpOut">دي خلفية محادثتنا</div></div>'+
+    '<div class="wpActions"><button id="csWpOwn" class="primary">صورة من المعرض</button><button id="csWpAll">تطبيق على كل المحادثات</button></div><div style="height:10px"></div>'+
+    '<b>مظهر المحادثة دي</b><div class="muted small">لون ونغمة خاصة بالمحادثة دي بس.</div><div style="height:8px"></div>'+
+    '<b class="small">خلفيات جاهزة</b><div class="segRow" id="csWp">'+
     [["","الافتراضية"],["none","بدون"],["night","ليلي"],["sea","بحري"],["forest","أخضر"],["dots","نقط"]]
       .map(([v,l])=>'<button data-cswp="'+v+'" class="'+((cp.wallpaper||"")===v?"on":"")+'">'+l+"</button>").join("")+"</div>"+
     '<b class="small">لون المحادثة</b><div class="accentSwatches" id="csAccent"></div>'+
     '<b class="small">نغمة الإشعار</b><div class="segRow" id="csTone">'+
     [["default","عادية"],["soft","هادية"],["bright","واضحة"],["deep","عميقة"],["none","بدون صوت"]]
       .map(([v,l])=>'<button data-cstone="'+v+'" class="'+((cp.tone||"default")===v?"on":"")+'">'+l+"</button>").join("")+"</div>";
-  card.querySelectorAll("[data-cswp]").forEach(b=>b.onclick=async()=>{ await setChatPref(fid,{wallpaper:b.dataset.cswp||undefined}); renderChatThemeCard(fid); });
+  card.querySelector("#csWpOwn").onclick=()=>pickOwnWallpaper(fid);
+  card.querySelector("#csWpAll").onclick=async()=>{ prefs.wallpaper=cp.wallpaper||prefs.wallpaper; if(cp.wallpaperCustom)prefs.wallpaperCustom=cp.wallpaperCustom; await savePrefs(); renderPrefsUI(); toast("اتطبّقت الخلفية على كل المحادثات "); };
+  card.querySelectorAll("[data-cswp]").forEach(b=>b.onclick=async()=>{ await setChatPref(fid,{wallpaper:b.dataset.cswp||undefined,wallpaperCustom:undefined}); renderChatThemeCard(fid); });
   const acc=card.querySelector("#csAccent");
   for(const c of ACCENTS){
     const b=document.createElement("button");b.style.background=c;b.className=c===(cp.accent||prefs.accent)?"on":"";
@@ -2136,6 +2143,43 @@ function applyPrefs(){
   applyAppIcon();
 }
 
+
+let pendingWallpaper=null;
+function wallpaperCss(wp,custom){
+  if(wp==="custom"&&custom) return 'url("'+custom+'") center/cover';
+  return WALLPAPERS[wp]||"linear-gradient(160deg,#075B50,#142D46)";
+}
+function renderWallpaperCustomizer(){
+  const prev=$("#wpPreview"); if(!prev) return;
+  const wp=pendingWallpaper?pendingWallpaper.wallpaper:prefs.wallpaper;
+  const custom=pendingWallpaper?pendingWallpaper.custom:prefs.wallpaperCustom;
+  prev.style.background=wallpaperCss(wp,custom);
+  prev.style.backgroundSize=wp==="dots"?"22px 22px":"cover";
+  const st=$("#wpCustomState");
+  if(st) st.textContent=pendingWallpaper?"دي معاينة بس — اضغط «تطبيق على كل المحادثات» عشان تثبت.":(prefs.wallpaper==="custom"?"خلفية صورتك مطبقة على كل المحادثات.":"اختار صورة أو خلفية جاهزة.");
+}
+async function imageFileToWallpaper(file){
+  const bmp=await createImageBitmap(file);
+  const scale=Math.min(1,1080/Math.max(bmp.width,bmp.height));
+  const c=document.createElement("canvas");
+  c.width=Math.max(1,Math.round(bmp.width*scale)); c.height=Math.max(1,Math.round(bmp.height*scale));
+  c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+  return c.toDataURL("image/jpeg",.82);
+}
+async function pickOwnWallpaper(fid){
+  const input=document.createElement("input"); input.type="file"; input.accept="image/*"; input.style.display="none";
+  document.body.appendChild(input); markSystemDialog(180000);
+  input.onchange=async()=>{
+    const file=input.files&&input.files[0]; input.remove(); clearSystemDialogSoon();
+    if(!file) return;
+    try{
+      const data=await imageFileToWallpaper(file);
+      if(fid){ await setChatPref(fid,{wallpaper:"custom",wallpaperCustom:data}); renderChatThemeCard(fid); toast("اتطبّقت الخلفية على المحادثة دي "); }
+      else { pendingWallpaper={wallpaper:"custom",custom:data}; renderWallpaperCustomizer(); toast("شوف المعاينة، وبعدها طبّقها على كل المحادثات."); }
+    }catch(e){ toast("الصورة دي ما اتقرت — جرّب صورة تانية."); }
+  };
+  input.click();
+}
 /* معرض خلفيات + حزم قابلة للتنزيل (بتتحفظ في الجهاز وتشتغل بدون نت) */
 async function downloadWallpaperPack(){
   const box=$("#wpGallery"); if(box) box.innerHTML='<div class="muted small">بينزّل الحزمة…</div>';
@@ -2151,7 +2195,7 @@ async function downloadWallpaperPack(){
     }
     prefs.wallpaperPack=cached; prefs.themePack=pack.themes||[];
     await savePrefs(); renderWallpaperGallery();
-    toast("اتنزّلت حزمة الخلفيات والسمات ✓ بتشتغل هسي بدون نت.");
+    toast("اتنزّلت حزمة الخلفيات والسمات بتشتغل هسي بدون نت.");
   }catch(e){
     if(box) box.innerHTML='<div class="muted small">التنزيل ما تم — اتأكد من النت وجرّب تاني.</div>';
   }
@@ -2177,19 +2221,20 @@ function renderWallpaperGallery(){
   box.querySelector("#wpDownloadBtn").onclick=downloadWallpaperPack;
   box.querySelectorAll("[data-wpdl]").forEach(b=>b.onclick=async()=>{
     const w=(prefs.wallpaperPack||[]).find(x=>x.id===b.dataset.wpdl); if(!w) return;
-    prefs.wallpaper="custom"; prefs.wallpaperCustom=w.data;
-    await savePrefs(); renderPrefsUI(); toast("اتطبّقت الخلفية ✓");
+    pendingWallpaper={wallpaper:"custom",custom:w.data}; renderWallpaperCustomizer();
+    document.querySelector("#wallpaperCustomCard")?.scrollIntoView({behavior:"smooth",block:"start"});
+    toast("شوف المعاينة فوق، وبعدها طبّقها على كل المحادثات.");
   });
   box.querySelectorAll("[data-theme-pack]").forEach(b=>b.onclick=async()=>{
     const t=(prefs.themePack||[]).find(x=>x.id===b.dataset.themePack); if(!t) return;
     prefs.theme=t.theme; prefs.accent=t.accent;
-    await savePrefs(); renderPrefsUI(); toast("اتطبّقت السمة ✓");
+    await savePrefs(); renderPrefsUI(); toast("اتطبّقت السمة ");
   });
 }
 
 function renderPrefsUI(){
   document.querySelectorAll("#prefTheme button").forEach(b=>b.classList.toggle("on",b.dataset.theme===prefs.theme));
-  renderWallpaperGallery(); document.querySelectorAll("#prefWallpaper button").forEach(b=>b.classList.toggle("on",b.dataset.wp===prefs.wallpaper));
+  renderWallpaperGallery(); renderWallpaperCustomizer(); document.querySelectorAll("#prefWallpaper button").forEach(b=>b.classList.toggle("on",b.dataset.wp===prefs.wallpaper));
   document.querySelectorAll("#prefAudience button").forEach(b=>b.classList.toggle("on",b.dataset.aud===stAudience.mode));
   const acc=$("#prefAccent"); acc.innerHTML="";
   for(const c of ACCENTS){
@@ -2288,7 +2333,7 @@ async function setPrivateNick(fid,raw){
   const nf={...f}; if(nick) nf.nick=nick; else delete nf.nick;
   await saveFriend(nf);           // محلي بس (ومشفر مع القفل) — ما بيترسل
   renderFriends(); refreshConnUI();
-  toast(nick?"بقى الاسم عندك «"+nick+"» 🏷️ (كنية خاصة بيك إنت بس)":"اتشالت الكنية، ورجع الاسم الحقيقي.");
+  toast(nick?"بقى الاسم عندك «"+nick+"» (كنية خاصة بيك إنت بس)":"اتشالت الكنية، ورجع الاسم الحقيقي.");
 }
 async function setMyGroupNick(gid,raw){
   const g=groups.get(gid); if(!g) return;
@@ -2303,7 +2348,7 @@ async function setMyGroupNick(gid,raw){
     if(isOnline(m.id)) sendControl(m.id,obj); else await queueOutbox(m.id,obj);
   }
   renderMsgs(); openGroupSettings();
-  toast(nick?"كنيتك في المجموعة بقت «"+nick+"» 🏷️":"اتشالت كنيتك من المجموعة.");
+  toast(nick?"كنيتك في المجموعة بقت «"+nick+"» ":"اتشالت كنيتك من المجموعة.");
 }
 async function applyGroupNick(fid,o){
   const g=groups.get(o.groupId); if(!g) return;
@@ -3181,8 +3226,8 @@ async function startVoiceRec(onDone){
     $("#stRecBar").style.display="none";
     $("#micBtn").classList.remove("recording"); updateComposerButtons();
     const dur=(Date.now()-vr.t0)/1000;
-    if(vr.cancelled){ toast("اتلغى التسجيل 🗑️"); return; }
-    if(dur<0.7||!chunks.length){ toast("اضغط مطولاً على المايك عشان تسجّل 🎤"); return; }
+    if(vr.cancelled){ toast("اتلغى التسجيل "); return; }
+    if(dur<0.7||!chunks.length){ toast("اضغط مطولاً على المايك عشان تسجّل "); return; }
     const type=rec.mimeType||mime||"audio/webm";
     const ext=type.includes("mp4")?"m4a":type.includes("ogg")?"ogg":"webm";
     const blob=new Blob(chunks,{type});
@@ -3267,7 +3312,7 @@ function copyText(txt,what){
 }
 function fallbackCopy(txt){
   const ta=document.createElement("textarea"); ta.value=txt; document.body.appendChild(ta);
-  ta.select(); try{document.execCommand("copy"); toast("اتنسخ الكود ✅");}catch(e){toast("انسخ الكود يدوياً من الخانة.");}
+  ta.select(); try{document.execCommand("copy"); toast("اتنسخ الكود ");}catch(e){toast("انسخ الكود يدوياً من الخانة.");}
   ta.remove();
 }
 function shareText(txt){
@@ -3667,7 +3712,7 @@ function openMsgMenu(m){
       const a=document.createElement("a");
       a.href="sms:?&body="+encodeURIComponent(m.text);
       document.body.appendChild(a); a.click(); a.remove();
-      toast("اتفتح تطبيق الرسائل — اختار رقم صاحبك واضغط إرسال 📩");
+      toast("اتفتح تطبيق الرسائل — اختار رقم صاحبك واضغط إرسال ");
     });
     if(mine&&m.kind==="text") addOpt("✏️ تعديل",()=>{
       $("#menuOpts").style.display="none"; $("#menuReacts").innerHTML="";
@@ -3713,7 +3758,7 @@ function showForwardList(){
         await addMyMsg(t.id,{id,kind:src.kind,fileName:src.fileName,mime:src.mime,size:src.size,blobId:id,caption:src.caption,forwarded:true});
       }
       currentFriend=prevChat; renderMsgs();
-      toast("اتوجّهت إلى "+t.name+" ↪️");
+      toast("اتوجّهت إلى "+t.name+" ↪ ");
     };
     list.appendChild(b);
   }
@@ -3912,7 +3957,7 @@ async function confirmSettings(id){
     try{ window.AndroidIcon.setIcon(prefs.appIcon); }catch(e){}
   }
   snapshotSettings(id);
-  toast("اتحفظت إعدادات الصفحة دي ✓");
+  toast("اتحفظت إعدادات الصفحة دي ");
 }
 async function resetSettingsPage(id){
   const defs=SET_DEFAULTS[id]||{};
@@ -3950,7 +3995,8 @@ function restructureSettings(){
   const main=document.querySelector("#viewSettings main");
   if(!main||main.dataset.restructured) return;
   main.dataset.restructured="1";
-  const cards=[...main.querySelectorAll(":scope > .card")];
+  const wallpaperCard=$("#wallpaperCustomCard");
+  const cards=[...main.querySelectorAll(":scope > .card")].filter(c=>c!==wallpaperCard);
   const titles=[...main.querySelectorAll(":scope > .secTitle")];
   titles.forEach(t=>t.remove());
   // ترتيب البطاقات الحالي معروف: بروفايل، حالاتي، مقربون، خصوصية، هوية(مخفية)، مظهر، تخزين، نسخة، قفل، إشعارات، صارم، حول، أمان، مسح
@@ -3971,7 +4017,7 @@ function restructureSettings(){
   const cats=[
     ["account","key","الحساب","كلمة السر، البصمة، رمز الأمان",[pin,strict,wipe]],
     ["privacy","lock","الخصوصية","الحالة، الاتصال، المحظورون",[privacy]],
-    ["chats","chat","المحادثات","المظهر، الخط، الأيقونة، الخلفية",[appearance]],
+    ["chats","chat","المحادثات","المظهر، الخط، الأيقونة، الخلفية",[wallpaperCard,appearance]],
     ["notify","bell","الإشعارات","إشعارات الجهاز وإخفاء اسم المرسل",[notify]],
     ["storage","db","التخزين والبيانات","المساحة، الوسائط، توفير البيانات",[storage,dataCard]],
     ["status","circle","الحالات والمقربون","حالاتي والأصدقاء المقربون",[status,close]],
@@ -4190,7 +4236,7 @@ function bind(){
     if(!name){ toast("اكتب اسم المجموعة أول."); return; }
     if(!ids.length){ toast("اختار عضو واحد على الأقل."); return; }
     const g=await createGroup(name,ids);
-    toast("اتعملت مجموعة «"+name+"» 👥");
+    toast("اتعملت مجموعة «"+name+"» ");
     openChat(g.id);
   };
   $("#gsBack").onclick=()=>{ show("viewChat"); refreshConnUI(); renderMsgs(); };
@@ -4248,7 +4294,7 @@ function bind(){
   $("#csMute").onchange=async e=>{
     const f=friends.get(currentFriend); if(!f) return;
     await saveFriend({...f,muted:e.target.checked}); renderFriends(); refreshPushRegistration();
-    toast(e.target.checked?"اتكتمت إشعارات المحادثة 🔇":"اتفتحت إشعارات المحادثة 🔔");
+    toast(e.target.checked?"اتكتمت إشعارات المحادثة ":"اتفتحت إشعارات المحادثة ");
   };
   $("#csClear").onclick=clearChat;
   $("#csNickSave").onclick=async()=>{ await setPrivateNick(currentFriend,$("#csNickInput").value); openChatSettings(); };
@@ -4306,8 +4352,17 @@ function bind(){
     
   });
   document.querySelectorAll("#prefWallpaper button").forEach(b=>b.onclick=async()=>{
-    prefs.wallpaper=b.dataset.wp; await savePrefs(); renderPrefsUI(); ;
+    pendingWallpaper={wallpaper:b.dataset.wp,custom:null}; renderWallpaperCustomizer();
+    document.querySelector("#wallpaperCustomCard")?.scrollIntoView({behavior:"smooth",block:"start"});
   });
+  { const own=$("#wpOwnPhotoBtn"); if(own) own.onclick=()=>pickOwnWallpaper(null);
+    const ready=$("#wpReadyBtn"); if(ready) ready.onclick=()=>document.querySelector("#prefWallpaper")?.scrollIntoView({behavior:"smooth",block:"center"});
+    const all=$("#wpApplyAllBtn"); if(all) all.onclick=async()=>{
+      if(pendingWallpaper){ prefs.wallpaper=pendingWallpaper.wallpaper; if(pendingWallpaper.custom)prefs.wallpaperCustom=pendingWallpaper.custom; pendingWallpaper=null; }
+      await savePrefs(); renderPrefsUI(); toast("اتطبّقت الخلفية على كل المحادثات ");
+    };
+    const rem=$("#wpRemoveBtn"); if(rem) rem.onclick=async()=>{ pendingWallpaper=null; prefs.wallpaper="none"; prefs.wallpaperCustom=null; await savePrefs(); renderPrefsUI(); toast("اتشالت الخلفية."); };
+  }
   document.querySelectorAll("#prefAudience button").forEach(b=>b.onclick=async()=>{
     stAudience.mode=b.dataset.aud;
     await dbPut("meta",{k:"statusAudience",v:stAudience});
@@ -4331,9 +4386,9 @@ function bind(){
     paint();
   }
   $("#prefDataSaver").onchange=async e=>{ prefs.dataSaver=e.target.checked; await savePrefs();
-    toast(e.target.checked?"وضع توفير البيانات شغال 📶":"وضع توفير البيانات مقفول — جودة كاملة."); };
-  $("#prefWakeLock").onchange=async e=>{ prefs.wakeLock=e.target.checked; await savePrefs(); applyWakeLock(); toast(e.target.checked?"الشاشة حتفضل شغالة أثناء المحادثة 🔆":"اتقفل إبقاء الشاشة."); };
-  $("#prefReadReceipts").onchange=async e=>{ prefs.readReceipts=e.target.checked; await savePrefs(); toast(e.target.checked?"إيصالات القراءة شغالة 👁️":"إيصالات القراءة مقفولة — ما حيظهر إنك شفت الحالة."); };
+    toast(e.target.checked?"وضع توفير البيانات شغال ":"وضع توفير البيانات مقفول — جودة كاملة."); };
+  $("#prefWakeLock").onchange=async e=>{ prefs.wakeLock=e.target.checked; await savePrefs(); applyWakeLock(); toast(e.target.checked?"الشاشة حتفضل شغالة أثناء المحادثة ":"اتقفل إبقاء الشاشة."); };
+  $("#prefReadReceipts").onchange=async e=>{ prefs.readReceipts=e.target.checked; await savePrefs(); toast(e.target.checked?"إيصالات القراءة شغالة ":"إيصالات القراءة مقفولة — ما حيظهر إنك شفت الحالة."); };
   $("#prefLastSeen").onchange=async e=>{
     prefs.lastSeen=e.target.checked; await savePrefs();
     me.profileUpdatedAt=Date.now(); await dbPut("meta",{k:"me",v:me});
@@ -4347,13 +4402,13 @@ function bind(){
     for(const b of blobs){ freed+=b.blob?b.blob.size:0; await dbDel("blobs",b.id); revokeBlobURL(b.id); }
     for(const st of [...statuses.values()]) if(st.kind!=="text") await deleteStatusLocal(st);
     renderStorageDetail(); renderStatusStrip();
-    toast("اتمسحت الوسائط واتحررت "+fmtSize(freed)+" 🧹");
+    toast("اتمسحت الوسائط واتحررت "+fmtSize(freed)+" ");
   };
   $("#fpBlockBtn").onclick=async()=>{
     const f=friends.get(currentProfileId); if(!f) return;
     if(!f.blocked&&!confirm("تحظر "+f.name+"؟")) return;
     await saveFriend({...f,blocked:!f.blocked});
-    toast(f.blocked?"اتلغى حظر "+f.name:"اتحظر "+f.name+" 🚫");
+    toast(f.blocked?"اتلغى حظر "+f.name:"اتحظر "+f.name+" ");
     openFriendProfile(currentProfileId,true); renderFriends();
   };
   $("#bioEnrollBtn").onclick=enrollBiometric;
@@ -4375,7 +4430,7 @@ function bind(){
     try{ perm=await Notification.requestPermission(); }catch(e){}
     if(perm==="granted"){
       const ok=await enablePush();
-      toast(ok?"اتفعّلت الإشعارات ✓ حيوصلك تنبيه عام لو جاتك رسالة والتطبيق مقفول.":"الإذن تمام، لكن تنبيه التطبيق المقفول ما اتفعّل هنا — جرّب من رابط التطبيق في كروم.");
+      toast(ok?"اتفعّلت الإشعارات حيوصلك تنبيه عام لو جاتك رسالة والتطبيق مقفول.":"الإذن تمام، لكن تنبيه التطبيق المقفول ما اتفعّل هنا — جرّب من رابط التطبيق في كروم.");
     } else toast(perm==="denied"?"الإذن اترفض — فعّلو من علامة القفل جنب الرابط.":"لسه ما اتفعّلت — اضغط الزر واسمح بالإشعارات.");
     refreshNotifyUI();
   };
@@ -4424,7 +4479,7 @@ function bind(){
       toast("اتغيّرت كلمة السر — فعّل فتح البصمة من جديد بيها.");
     }
     $("#pinCurrent").value=""; $("#pinNew").value="";
-    toast("اتفعّل القفل والتشفير 🔒");
+    toast("اتفعّل القفل والتشفير ");
     window.__setKeepSub=true; $("#settingsBtn").click();
   };
   $("#pinRemoveBtn").onclick=async()=>{
@@ -4578,7 +4633,7 @@ function bind(){
     $("#replyBar").style.display="block";
     $("#msgInput").value=text;
     await sendText();
-    toast("اترسل ردك على الحالة 💬");
+    toast("اترسل ردك على الحالة ");
   };
   $("#stReplyInput").addEventListener("focus",()=>{ if(stView&&stView.timer){ clearInterval(stView.timer); stView.timer=null; } });
   /* بروفايل صاحب */
@@ -4597,7 +4652,7 @@ function bind(){
   $("#fpMute").onchange=async e=>{
     const f=friends.get(currentProfileId); if(!f) return;
     await saveFriend({...f,muted:e.target.checked}); renderFriends(); refreshPushRegistration();
-    toast(e.target.checked?"اتكتمت إشعارات الصاحب ده 🔇":"اتفتحت إشعارات الصاحب ده 🔔");
+    toast(e.target.checked?"اتكتمت إشعارات الصاحب ده ":"اتفتحت إشعارات الصاحب ده ");
   };
   const openHeaderProfile=()=>{
     if(!currentFriend) return;
@@ -4620,7 +4675,7 @@ function bind(){
     a.href=makeTempURL(new Blob([JSON.stringify(out)],{type:"application/json"}));
     a.download="محادثات-محلية-نسخة-احتياطية.json"; a.click();
     setTimeout(()=>revokeTempURL(a.href),4000);
-    toast("اتصدّرت نسخة مشفرة بكلمة سرك 🔒 احفظها في مكان أمين.");
+    toast("اتصدّرت نسخة مشفرة بكلمة سرك احفظها في مكان أمين.");
   };
   $("#importBtn").onclick=()=>$("#importPick").click();
   $("#importPick").onchange=async e=>{
@@ -4664,7 +4719,7 @@ function bind(){
         if(!friends.has(m.friendId)&&!groups.has(m.friendId)) continue; // رسالة بدون صاحب/مجموعة معروفة بتتساب
         if(!(await dbGet("messages",m.id))){ await dbPut("messages",m); addedM++; }
       }
-      renderFriends(); toast("اتستوردت النسخة ✅ أضفنا "+addedF+" صاحب و"+addedG+" مجموعة و"+addedM+" رسالة.");
+      renderFriends(); toast("اتستوردت النسخة أضفنا "+addedF+" صاحب و"+addedG+" مجموعة و"+addedM+" رسالة.");
     }catch(err){ toast("الملف ده ما نسخة صحيحة من التطبيق."); }
   };
   $("#wipeBtn").onclick=async()=>{
@@ -4688,20 +4743,35 @@ function bind(){
    مفتاح البيانات بيتلفّ بمفتاح مشتق من نتيجة PRF بتاعة بصمة الجهاز.
    بيشتغل بس لو اتفعّل قبل نسيان الرقم، وفي متصفح/جهاز بيدعم PRF. */
 let bioUnlockedSession=false;
+let bioGuidance="";
+function bioGuide(msg,focusId){
+  bioGuidance=msg;
+  const el=$("#bioState"); if(el) el.textContent=msg;
+  toast(msg);
+  const f=focusId&&$(focusId);
+  if(f){ f.scrollIntoView({block:"center",behavior:"smooth"}); f.style.outline="3px solid #C5A46D"; setTimeout(()=>{f.focus();},350);
+    f.addEventListener("input",()=>{f.style.outline="";},{once:true}); }
+}
+function isNativeApp(){ return !!(window.__TAURI__||window.AndroidBio||location.protocol==="tauri:"||location.hostname==="tauri.localhost"); }
+async function waitAndroidBio(){
+  for(let i=0;i<40&&isNativeApp()&&!window.AndroidBio;i++) await new Promise(r=>setTimeout(r,100));
+  return window.AndroidBio||null;
+}
 async function bioSupported(){
-  if(window.__TAURI__&&window.AndroidBio){
+  if(isNativeApp()) await waitAndroidBio();
+  if(window.AndroidBio){
     try{ return window.AndroidBio.isAvailable()
       ? {ok:true,native:true}
       : {ok:false,why:"فعّل قفل الشاشة وبصمة جهازك من إعدادات التلفون أول، وبعدين ارجع هنا. كلمة سرك شغالة عادي هسي."};
     }catch(e){ return {ok:false,why:"البصمة ما متاحة في الجهاز ده هسي. كلمة سرك شغالة عادي."}; }
   }
-  if(location.protocol==="file:") return {ok:false,why:"البصمة بتشتغل لما تفتح التطبيق من الرابط في كروم، وبتكون أساسية في نسخة التطبيق. كلمة سرك شغالة عادي هسي."};
+  if(location.protocol==="file:") return {ok:false,why:"افتح التطبيق من الرابط الآمن عشان تفعّل البصمة. كلمة سرك شغالة عادي هسي."};
   if(!window.isSecureContext||!window.PublicKeyCredential||!navigator.credentials)
-    return {ok:false,why:"البصمة بتشتغل في نسخة التطبيق. كلمة سرك شغالة عادي هسي."};
+    return {ok:false,why:"المتصفح ده ما بيدعم فتح البصمة هسي. كلمة سرك شغالة عادي."};
   try{
     const avail=await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
     if(!avail) return {ok:false,why:"فعّل قفل الشاشة وبصمة جهازك من إعدادات التلفون أول، وبعدين ارجع هنا. كلمة سرك شغالة عادي هسي."};
-  }catch(e){ return {ok:false,why:"البصمة بتشتغل في نسخة التطبيق. كلمة سرك شغالة عادي هسي."}; }
+  }catch(e){ return {ok:false,why:"المتصفح ده ما بيدعم فتح البصمة هسي. كلمة سرك شغالة عادي."}; }
   return {ok:true};
 }
 async function prfKEK(prfBytes){
@@ -4712,12 +4782,12 @@ async function prfKEK(prfBytes){
 async function enrollBiometric(){
   const sup=await bioSupported();
   if(!sup.ok){ toast(sup.why); return; }
-    if(!(await rawGet("meta","verifier"))){ toast("فعّل القفل بكلمة سر أول، بعدين فعّل البصمة."); return; }
+    if(!(await rawGet("meta","verifier"))){ bioGuide("خطوة أخيرة: اكتب كلمة مرور جديدة فوق واضغط «تفعيل / تغيير كلمة السر»، بعدين ارجع فعّل البصمة.","#pinNew"); return; }
   const pin=$("#pinCurrent").value;
   const vr=await attemptVerifyPIN(pin,true);
   if(vr&&vr.wait){ toast("استنى "+Math.ceil(vr.wait/1000)+" ثانية وحاول تاني."); return; }
-  if(!vr){ toast("اكتب كلمة سرك الحالية في خانة «كلمة السر الحالية» أول عشان نفعّل البصمة."); return; }
-  if(window.__TAURI__&&window.AndroidBio){
+  if(!vr){ bioGuide(pin?"كلمة السر الحالية غلط — صحّحها في الخانة المظللة فوق، بعدين اضغط «تفعيل فتح البصمة» تاني.":"خطوة أخيرة: اكتب كلمة سرك الحالية في الخانة المظللة فوق، بعدين اضغط «تفعيل فتح البصمة» تاني.","#pinCurrent"); return; }
+  if(window.AndroidBio){
     try{
       markSystemDialog(120000);
       const res=await new Promise((resolve,reject)=>{
@@ -4727,7 +4797,7 @@ async function enrollBiometric(){
       });
       if(!res||!res.iv||!res.wrapped) throw new Error("bio");
       await rawPut("meta",{k:"bioWrap",v:{native:true,iv:res.iv,wrapped:res.wrapped,createdAt:Date.now()}});
-      toast("اتفعّل فتح البصمة 👆 لو نسيت كلمة سرك، افتح بيها وغيّرها من الإعدادات.");
+      bioGuidance=""; toast("اتفعّل فتح البصمة لو نسيت كلمة سرك، افتح بيها وغيّرها من الإعدادات.");
       renderBioState();
     }catch(e){ toast("تفعيل البصمة ما تم — اتأكد إنو قفل الشاشة والبصمة مفعّلين في جهازك. كلمة سرك شغالة عادي."); }
     finally{ vr.raw.fill(0); clearSystemDialogSoon(); }
@@ -4758,7 +4828,7 @@ async function enrollBiometric(){
       const ext2=assertion.getClientExtensionResults();
       prfOut=ext2&&ext2.prf&&ext2.prf.results&&ext2.prf.results.first;
     }
-    if(!prfOut){ toast("جهازك ما بيدعم فتح البصمة من المتصفح — البصمة بتشتغل في نسخة التطبيق. كلمة سرك شغالة عادي."); return; }
+    if(!prfOut){ toast("جهازك ما بيدعم فتح البصمة من المتصفح ده. كلمة سرك شغالة عادي."); return; }
     const kek=await prfKEK(new Uint8Array(prfOut));
     const iv=crypto.getRandomValues(new Uint8Array(12));
     const wrapped=await crypto.subtle.encrypt({name:"AES-GCM",iv},kek,vr.raw);
@@ -4766,10 +4836,10 @@ async function enrollBiometric(){
       credId:bytesToB64(cred.rawId), prfSalt:bytesToB64(prfSalt),
       iv:bytesToB64(iv), wrapped:bytesToB64(wrapped), createdAt:Date.now()
     }});
-    toast("اتفعّل فتح البصمة 👆 لو نسيت كلمة سرك، افتح بيها وغيّرها من الإعدادات.");
+    bioGuidance=""; toast("اتفعّل فتح البصمة لو نسيت كلمة سرك، افتح بيها وغيّرها من الإعدادات.");
     renderBioState();
   }catch(e){
-    toast(e&&e.name==="NotAllowedError"?"اتلغى تفعيل البصمة أو اترفض — اتأكد إنو قفل الشاشة والبصمة مفعّلين في جهازك. كلمة سرك شغالة عادي.":"تفعيل البصمة ما تم هسي — البصمة بتشتغل في نسخة التطبيق. كلمة سرك شغالة عادي.");
+    toast(e&&e.name==="NotAllowedError"?"اتلغى تفعيل البصمة أو اترفض — اتأكد إنو قفل الشاشة والبصمة مفعّلين في جهازك. كلمة سرك شغالة عادي.":"تفعيل البصمة ما تم هسي. كلمة سرك شغالة عادي.");
   } finally{ vr.raw.fill(0); }
 }
 async function biometricUnlock(){
@@ -4795,7 +4865,7 @@ async function biometricUnlock(){
       await encryptPlainRecords();
       await loadAll(); await ensureIdentityKey();
       show("viewHome"); renderFriends(); resetLockTimer(); startSignaling(); startLan(); refreshPushRegistration(); checkMirya(); checkForUpdate(); restoreDraftAttach();
-      toast("اتفتح بالبصمة 👆");
+      toast("اتفتح بالبصمة ");
     }catch(e){
       $("#lockError").textContent="فتح البصمة ما تم — جرّب تاني أو اكتب كلمة سرك.";
       navigator.vibrate&&navigator.vibrate(200);
@@ -4824,7 +4894,7 @@ async function biometricUnlock(){
     await encryptPlainRecords();
     await loadAll(); await ensureIdentityKey();
     show("viewHome"); renderFriends(); resetLockTimer(); startSignaling(); startLan(); refreshPushRegistration(); checkMirya(); checkForUpdate(); restoreDraftAttach();
-    toast("اتفتح بالبصمة 👆 غيّر كلمة سرك هسي من الإعدادات ← الأمان، بدون ما تحتاج القديمة.");
+    toast("اتفتح بالبصمة غيّر كلمة سرك هسي من الإعدادات ← الأمان، بدون ما تحتاج القديمة.");
   }catch(e){
     $("#lockError").textContent="فتح البصمة ما تم — جرّب تاني أو اكتب كلمة سرك.";
     navigator.vibrate&&navigator.vibrate(200);
@@ -4833,14 +4903,19 @@ async function biometricUnlock(){
 async function renderBioState(){
   const el=$("#bioState"); if(!el) return;
   const rec=await rawGet("meta","bioWrap");
+  const lockBtnEarly=$("#bioUnlockBtn");
+  if(lockBtnEarly) lockBtnEarly.style.display=rec?"block":"none";
+  if(rec) bioGuidance="";
   const sup=await bioSupported();
   el.textContent=rec
-    ? "فتح البصمة مفعّل."
-    : sup.ok
-      ? "فتح البصمة ما مفعّل لسه."
-      : sup.why;
+    ? "فتح البصمة مفعّل ✓"
+    : bioGuidance
+      ? bioGuidance
+      : sup.ok
+        ? "فتح البصمة ما مفعّل لسه — اضغط «تفعيل فتح البصمة» واكتب كلمة سرك الحالية لو طلبها."
+        : sup.why;
   const eb=$("#bioEnrollBtn"); eb.disabled=!sup.ok||!!rec;
-  eb.textContent=rec?"البصمة مفعّلة ✓":sup.ok?"تفعيل فتح البصمة":"البصمة ما متاحة هسي";
+  eb.textContent=rec?"البصمة مفعّلة ✓":sup.ok?"تفعيل فتح البصمة":(isNativeApp()?"فعّل بصمة الجهاز أولاً":"البصمة ما متاحة هسي");
   $("#bioRemoveBtn").disabled=!rec;
   const lockBtn=$("#bioUnlockBtn");
   if(lockBtn) lockBtn.style.display=rec?"block":"none";
@@ -4921,7 +4996,10 @@ async function unlockApp(){
 
 /* ============ البداية + خطافات اختبار ============ */
 (async()=>{
-  if(window.__TAURI__) document.documentElement.style.setProperty('--sat','30px');
+  if(isNativeApp()) document.documentElement.style.setProperty('--sat','30px');
+  document.addEventListener("visibilitychange",()=>{ if(!document.hidden) renderBioState(); });
+  window.addEventListener("focus",()=>renderBioState());
+  [500,1500,3000,5000].forEach(ms=>setTimeout(()=>renderBioState(),ms));
   await openDB(); bind(); await applyPreUnlockIcon(); registerSW();
   $("#unlockBtn").onclick=unlockApp;
   $("#lockPin").addEventListener("keydown",e=>{ if(e.key==="Enter") unlockApp(); });

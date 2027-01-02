@@ -634,7 +634,8 @@ body:not(.light){background:#0E1E30!important}
 body:not(.light) header{background:#142D46!important;border-bottom:1px solid rgba(255,255,255,.08)!important}
 body:not(.light) .card,body:not(.light) .step{background:#1A344E!important;border-color:rgba(255,255,255,.07)!important}
 body:not(.light) input,body:not(.light) textarea{background:#1A344E!important;border-color:rgba(255,255,255,.14)!important;color:#EDF2F5}
-body:not(.light) #chatMsgs,body:not(.light) #composer{background:#0B1A29!important}
+body:not(.light) #composer{background:#0B1A29!important}
+body:not(.light) #chatMsgs{background-color:#0B1A29}
 body:not(.light) .bubble{background:#1E3A55!important;color:#EDF2F5!important}
 body:not(.light) .bubble.me{background:#075B50!important;color:#F1EEE6!important}
 body:not(.light) #inputWrap{background:#1E3A55!important}
@@ -788,6 +789,14 @@ body.theme-ivory{--bg:#F1EEE6;--panel:#FFFFFF;--accent:#075B50;--accent2:#075B50
 body.theme-petroleum header{background:#0B1C2E!important;color:#F1EEE6}
 body.theme-emerald header{background:#DDEAE4!important}
 body.theme-gold header{background:#F1E4C8!important}
+.segRow{flex-wrap:wrap}.segRow button{flex:1 1 30%;min-height:44px;border-radius:999px;padding:8px 6px}
+.wpCustomCard{border:2px solid rgba(7,91,80,.35)}
+.wpPreview{height:190px;border-radius:20px;overflow:hidden;position:relative;background:linear-gradient(160deg,#075B50,#142D46);background-size:cover;background-position:center;margin:10px 0;border:1px solid rgba(20,45,70,.18)}
+.wpPreview .wpBubble{position:absolute;max-width:72%;padding:9px 12px;border-radius:16px;font-size:14px;line-height:1.5;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.wpPreview .wpIn{top:28px;inset-inline-start:14px;background:#fff;color:#142D46;border-start-start-radius:4px}
+.wpPreview .wpOut{top:92px;inset-inline-end:14px;background:#075B50;color:#fff;border-start-end-radius:4px}
+.wpActions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wpActions button{min-height:48px}
 </style>
 <style>
 .filterChips{display:flex;gap:8px;overflow-x:auto;padding:8px 14px 4px;scrollbar-width:none}
@@ -1251,6 +1260,22 @@ body.theme-gold header{background:#F1E4C8!important}
         <div style="flex:1;text-align:center"><div style="height:38px;border-radius:12px;background:#F1EEE6;border:1px solid rgba(20,45,70,.25)"></div><div class="muted small">عاجي<br><span dir="ltr">#F1EEE6</span></div></div>
       </div>
       <p class="muted small"></p>
+    </div>
+    <div class="card wpCustomCard" id="wallpaperCustomCard">
+      <b style="font-size:19px">تخصيص خلفية المحادثة</b>
+      <p class="muted small">اختار صورة من معرضك أو خلفية جاهزة، وشوف شكلها هنا قبل ما تطبقها على كل محادثاتك.</p>
+      <div class="wpPreview" id="wpPreview" aria-label="معاينة خلفية المحادثة">
+        <div class="wpBubble wpIn">أهلاً بيك في البيت الكبير</div>
+        <div class="wpBubble wpOut">الخلفية دي شكلها جميل</div>
+      </div>
+      <div class="wpActions">
+        <button id="wpOwnPhotoBtn" class="primary">صورة من المعرض</button>
+        <button id="wpReadyBtn">خلفيات جاهزة</button>
+        <button id="wpApplyAllBtn">تطبيق على كل المحادثات</button>
+        <button id="wpRemoveBtn">إزالة الخلفية</button>
+      </div>
+      <input type="file" id="wpOwnPhotoPick" accept="image/*" style="display:none">
+      <p class="muted small" id="wpCustomState"></p>
     </div>
     <div class="card">
       <b>المظهر</b>
