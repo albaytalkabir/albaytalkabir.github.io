@@ -14,6 +14,22 @@ import android.webkit.WebView
 import android.view.View
 import android.view.ViewGroup
 class MainActivity : TauriActivity() {
+  inner class IconBridge {
+    @android.webkit.JavascriptInterface
+    fun setIcon(key: String) {
+      val keys = listOf("quttiyaFlag","quttiyaShadow","quttiyaNight","quttiyaIvory","quttiyaLight","quttiyaDark","quttiyaGold","quttiyaPetroleum","flagSudan","flagPalestine","flagJordan","flagUAE","flagKuwait","flagQatar","flagBahrain","flagYemen","flagLibya","flagMorocco","flagAlgeria","flagTunisia","flagLebanon","flagMauritania","flagSomalia","ballRed","ballBlue","ballWhite","ballGreen","ballBlackWhite","ballSky","bubbleGreen","bubbleEmerald","bubbleBlue","bubbleGold","bubbleDark")
+      if (key !in keys) return
+      val pm = packageManager
+      for (k in keys) {
+        val comp = android.content.ComponentName(packageName, packageName + ".Icon" + k)
+        pm.setComponentEnabledSetting(comp,
+          if (k == key) android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+          else android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+          android.content.pm.PackageManager.DONT_KILL_APP)
+      }
+    }
+  }
+
   inner class BioBridge {
     private fun keyStoreKey(): javax.crypto.SecretKey {
       val ks = java.security.KeyStore.getInstance("AndroidKeyStore"); ks.load(null)
@@ -172,6 +188,7 @@ class MainActivity : TauriActivity() {
       }
       findWebView(window.decorView)?.addJavascriptInterface(UpdateBridge(), "AndroidUpdate")
       findWebView(window.decorView)?.addJavascriptInterface(BioBridge(), "AndroidBio")
+      findWebView(window.decorView)?.addJavascriptInterface(IconBridge(), "AndroidIcon")
     }, 1500)
     ViewCompat.setOnApplyWindowInsetsListener(window.decorView) { v, insets ->
       val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
