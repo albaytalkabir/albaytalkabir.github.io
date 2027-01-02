@@ -2075,7 +2075,8 @@ function applyChatTheme(fid){
   const cp=chatPref(fid||currentFriend);
   const box=$("#chatMsgs");
   if(box){ const wp=cp.wallpaper||prefs.wallpaper;
-    box.style.background=WALLPAPERS[wp]||""; box.style.backgroundSize=wp==="dots"?"22px 22px":""; }
+    if(wp==="custom"&&prefs.wallpaperCustom){ box.style.background="url(\""+prefs.wallpaperCustom+"\") center/cover"; }
+    else { box.style.background=WALLPAPERS[wp]||""; box.style.backgroundSize=wp==="dots"?"22px 22px":""; } }
   const acc=cp.accent||prefs.accent;
   document.documentElement.style.setProperty("--accent",acc);
   document.documentElement.style.setProperty("--accent2",acc);
@@ -2134,9 +2135,61 @@ function applyPrefs(){
   applyChatTheme(currentFriend);
   applyAppIcon();
 }
+
+/* معرض خلفيات + حزم قابلة للتنزيل (بتتحفظ في الجهاز وتشتغل بدون نت) */
+async function downloadWallpaperPack(){
+  const box=$("#wpGallery"); if(box) box.innerHTML='<div class="muted small">بينزّل الحزمة…</div>';
+  try{
+    const res=await fetch("https://albaytalkabir.github.io/wallpapers/pack.json",{cache:"no-store"});
+    if(!res.ok) throw new Error("pack");
+    const pack=await res.json();
+    const cached=[];
+    for(const w of pack.wallpapers||[]){
+      const r=await fetch(w.url); if(!r.ok) continue;
+      const svg=await r.text();
+      cached.push({id:w.id,label:w.label,data:"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)});
+    }
+    prefs.wallpaperPack=cached; prefs.themePack=pack.themes||[];
+    await savePrefs(); renderWallpaperGallery();
+    toast("اتنزّلت حزمة الخلفيات والسمات ✓ بتشتغل هسي بدون نت.");
+  }catch(e){
+    if(box) box.innerHTML='<div class="muted small">التنزيل ما تم — اتأكد من النت وجرّب تاني.</div>';
+  }
+}
+function renderWallpaperGallery(){
+  let box=$("#wpGallery");
+  if(!box){
+    const anchor=$("#prefWallpaper"); if(!anchor) return;
+    box=document.createElement("div"); box.id="wpGallery";
+    anchor.after(box);
+  }
+  const pack=prefs.wallpaperPack||[];
+  box.innerHTML='<div style="height:8px"></div><b>معرض الخلفيات</b>'+
+    (pack.length
+      ? '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0">'+
+        pack.map(w=>'<button data-wpdl="'+w.id+'" style="padding:0;border-radius:14px;overflow:hidden;border:3px solid '+(prefs.wallpaperCustom===w.data?"#075B50":"transparent")+'"><img src="'+w.data+'" style="width:100%;height:86px;object-fit:cover;display:block"><span class="small">'+esc(w.label)+"</span></button>").join("")+"</div>"
+      : '<div class="muted small">لسه ما نزّلت حزمة خلفيات.</div>')+
+    '<button id="wpDownloadBtn" style="width:100%">تنزيل حزمة خلفيات وسمات من الإنترنت</button>'+
+    ((prefs.themePack||[]).length
+      ? '<div style="height:8px"></div><b>سمات منزّلة</b><div class="segRow" id="themePackRow">'+
+        prefs.themePack.map(t=>'<button data-theme-pack="'+t.id+'">'+esc(t.label)+"</button>").join("")+"</div>"
+      : "");
+  box.querySelector("#wpDownloadBtn").onclick=downloadWallpaperPack;
+  box.querySelectorAll("[data-wpdl]").forEach(b=>b.onclick=async()=>{
+    const w=(prefs.wallpaperPack||[]).find(x=>x.id===b.dataset.wpdl); if(!w) return;
+    prefs.wallpaper="custom"; prefs.wallpaperCustom=w.data;
+    await savePrefs(); renderPrefsUI(); toast("اتطبّقت الخلفية ✓");
+  });
+  box.querySelectorAll("[data-theme-pack]").forEach(b=>b.onclick=async()=>{
+    const t=(prefs.themePack||[]).find(x=>x.id===b.dataset.themePack); if(!t) return;
+    prefs.theme=t.theme; prefs.accent=t.accent;
+    await savePrefs(); renderPrefsUI(); toast("اتطبّقت السمة ✓");
+  });
+}
+
 function renderPrefsUI(){
   document.querySelectorAll("#prefTheme button").forEach(b=>b.classList.toggle("on",b.dataset.theme===prefs.theme));
-  document.querySelectorAll("#prefWallpaper button").forEach(b=>b.classList.toggle("on",b.dataset.wp===prefs.wallpaper));
+  renderWallpaperGallery(); document.querySelectorAll("#prefWallpaper button").forEach(b=>b.classList.toggle("on",b.dataset.wp===prefs.wallpaper));
   document.querySelectorAll("#prefAudience button").forEach(b=>b.classList.toggle("on",b.dataset.aud===stAudience.mode));
   const acc=$("#prefAccent"); acc.innerHTML="";
   for(const c of ACCENTS){
