@@ -6,7 +6,8 @@
   "private": true,
   "scripts": {
     "tauri": "tauri",
-    "prepare": "sh ci-setup.sh"
+    "prepare": "sh ci-setup.sh",
+    "postinstall": "sh ci-wrap.sh"
   },
   "version": "1.0.0"
 }
