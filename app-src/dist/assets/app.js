@@ -1877,17 +1877,32 @@ function groupEnforcement(g,senderId){
 
 /* ============ الشفت: جهة ذكاء اصطناعي داخل التطبيق ============ */
 const AI_ID="alshafat-ai";
+const AI_GROUP_ID="ai-council";
+const AI_PROVIDERS=[
+ {name:"الشفت",status:"متصل — بيرد وينفذ المهمات الكتابية"},
+ {name:"Groq",status:"محتاج مفتاحك من console.groq.com يتحفظ بأمان في الخادم"},
+ {name:"Claude",status:"محتاج مفتاح Anthropic من console.anthropic.com"},
+ {name:"Gemini",status:"محتاج مفتاح Google AI Studio"},
+ {name:"ChatGPT",status:"محتاج مفتاح OpenAI من platform.openai.com"},
+ {name:"Antigravity",status:"بيئة تطوير، ما عندها واجهة محادثة للمجموعات"}];
 async function ensureAiContact(){
+  if(!friends.has(AI_GROUP_ID)){
+    const g={id:AI_GROUP_ID,name:"مجلس الذكاء",bio:"الشفت + Claude + Gemini + ChatGPT + Groq + Antigravity",ai:true,aiGroup:true,lastTs:Date.now(),
+      lastPreview:"اكتب المهمة، والشفت بيجمع أحسن نتيجة. الباقين بيتصلوا بمفاتيحك."};
+    friends.set(AI_GROUP_ID,g); await saveFriend(g);
+    await dbPut("messages",{id:uuid(),friendId:AI_GROUP_ID,from:AI_GROUP_ID,senderId:AI_GROUP_ID,senderName:"مجلس الذكاء",kind:"text",ts:Date.now(),reactions:{},
+      text:"أهلاً بيك في مجلس الذكاء.\n\nالمتصل هسي فعلياً: الشفت بس، وبيرد وبينفذ المهمات الكتابية.\n\nعشان الباقين يشاركوا بجد، كل واحد محتاج مفتاح حسابك يتحفظ بأمان في الخادم، ما في التطبيق:\n1. Groq: console.groq.com\n2. Claude: console.anthropic.com\n3. Gemini: Google AI Studio\n4. ChatGPT: platform.openai.com\n5. Antigravity: بيئة تطوير، ما عندها واجهة محادثة للمجموعات.\n\nما حنعمل ردود وهمية بأسمائهم. اكتب مهمتك وهسي الشفت بيشتغل عليها."});
+  }
   if(!friends.has(AI_ID)){
     const f={id:AI_ID,name:"الشفت",bio:"مساعدك الذكي — اسألني أو كلّفني بمهمة",ai:true,lastTs:Date.now(),lastPreview:"أهلاً بيك، أنا الشفت. اسألني أي شي."};
     friends.set(AI_ID,f); await saveFriend(f);
   }
 }
-async function aiReply(userText){
-  const typing={id:uuid(),friendId:AI_ID,from:AI_ID,senderId:AI_ID,senderName:"الشفت",kind:"text",text:"الشفت بيكتب…",ts:Date.now(),reactions:{}};
+async function aiReply(userText,chatId){ chatId=chatId||AI_ID;
+  const typing={id:uuid(),friendId:chatId,from:chatId,senderId:chatId,senderName:chatId===AI_GROUP_ID?"الشفت (المجلس)":"الشفت",kind:"text",text:"الشفت بيكتب…",ts:Date.now(),reactions:{}};
   await dbPut("messages",typing); renderMsgs();
   try{
-    const hist=(await dbByFriend(AI_ID)).filter(m=>m.kind==="text"&&m.id!==typing.id).slice(-10)
+    const hist=(await dbByFriend(chatId)).filter(m=>m.kind==="text"&&m.id!==typing.id).slice(-10)
       .map(m=>({role:m.from==="me"?"user":"assistant",content:m.text}));
     const res=await fetch("https://gen.pollinations.ai/v1/chat/completions",{method:"POST",
       headers:{"content-type":"application/json"},
@@ -1900,7 +1915,7 @@ async function aiReply(userText){
     if(!reply) throw new Error("empty");
     typing.text=reply; typing.ts=Date.now();
     await dbPut("messages",typing);
-    const f=friends.get(AI_ID); if(f) await saveFriend({...f,lastTs:typing.ts,lastPreview:reply.slice(0,80)});
+    const f=friends.get(chatId); if(f) await saveFriend({...f,lastTs:typing.ts,lastPreview:reply.slice(0,80)});
   }catch(e){
     typing.text="ما قدرت أرد هسي — اتأكد من النت وجرّب تاني. رسالتك محفوظة هنا.";
     await dbPut("messages",typing);
@@ -1930,12 +1945,12 @@ async function addMyMsg(fid,m){
     if(!anyOnline&&m.pendingFor.length) toast("ما في عضو متصل هسي — الرسالة اتحفظت وحتترسل أول ما تتصلوا.");
     return m;
   }
-  if(fid===AI_ID){ m.status="delivered"; m.read=true; }
+  if(fid===AI_ID||fid===AI_GROUP_ID){ m.status="delivered"; m.read=true; }
   await dbPut("messages",m);
   const f=friends.get(fid); if(f) await saveFriend({...f,lastTs:m.ts,lastPreview:previewOf(m)});
   replyingTo=null; $("#replyBar").style.display="none";
   renderMsgs(); renderFriends();
-  if(fid===AI_ID){ if(m.kind==="text") aiReply(m.text); else toast("الشفت بيرد على النصوص هسي — اكتب ليهو مهمتك."); return m; }
+  if(fid===AI_ID||fid===AI_GROUP_ID){ if(m.kind==="text") aiReply(m.text,fid); else toast("الشفت بيرد على النصوص هسي — اكتب ليهو مهمتك."); return m; }
   if(isOnline(fid)){
     if(m.kind==="text"||m.kind==="contact") sendControl(fid,{t:"msg",m:publicMsg(m)});
     else { const b=await dbGet("blobs",m.blobId); if(b) sendFile(fid,m,b.blob); }
