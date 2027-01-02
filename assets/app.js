@@ -936,12 +936,12 @@ async function shareLink(kind,code){
   try{ await decodeCode(code); }catch(e){ toast("الدعوة ما اتجهّزت صاح — جرّب إنشاء دعوة جديدة."); return false; }
   if(location.protocol==="file:"){
     const text=(kind==="invite"?"تعال نتكلم في «البيت الكبير». افتح التطبيق والصق الكود ده في «وصلني كود دعوة»: ":"ده كود الرد، الصقو في التطبيق عشان نتصل: ")+code;
-    if(navigator.share){ try{ await navigator.share({title:"البيت الكبير",text}); return true; }catch(e){ if(e&&e.name==="AbortError") return false; } }
+    if(navigator.share){ try{ markSystemDialog(); await navigator.share({title:"البيت الكبير",text}); return true; }catch(e){ if(e&&e.name==="AbortError") return false; } }
     copyText(text,"الكود"); return false;
   }
   const url=inviteLink(kind,code);
   const text=kind==="invite"?"تعال نتكلم في «البيت الكبير»":"ده رابط الرد، افتحو عشان نتصل";
-  if(navigator.share){ try{ await navigator.share({title:"البيت الكبير",text,url}); return true; }catch(e){ if(e&&e.name==="AbortError") return false; } }
+  if(navigator.share){ try{ markSystemDialog(); await navigator.share({title:"البيت الكبير",text,url}); return true; }catch(e){ if(e&&e.name==="AbortError") return false; } }
   copyText(url,"الرابط"); return false;
 }
 async function ensureInviteCode(){ if($("#inviteCode").value&&pendingKind==="offer") return $("#inviteCode").value; return makeInvite(); }
@@ -1181,11 +1181,11 @@ async function checkMirya(){
   if(!me||strictMode) return;
   const online=await internetReachable();
   if(!online&&friends.size&&!autoMirya){
-    autoMirya=true; stopSignaling(); paintMirya();
+    autoMirya=true; stopSignaling(); paintMirya(); startLan();
     if(!miryaToastShown){ miryaToastShown=true;
       toast("ما في إنترنت — وضع الميريا اشتغل براهو. لو صاحبك على نفس الواي فاي، اضغط «اتصال» في محادثتو."); }
   }else if(online&&autoMirya){
-    autoMirya=false; miryaToastShown=false; paintMirya(); startSignaling();
+    autoMirya=false; miryaToastShown=false; paintMirya(); startSignaling(); startLan();
     toast("رجع الإنترنت — حتتصلوا براكم زي العادة.");
   }
 }
@@ -1197,6 +1197,46 @@ setInterval(()=>{ if(me&&(autoMirya||!signalWS)) checkMirya(); },30000);
 /* ============ تنبيه عام والتطبيق مقفول (Web Push) ============
    التنبيه ثابت: «في زول رسل ليك رسالة تعال التطبيق» — بدون اسم وبدون نص.
    الدفع بدون حمولة، فما في محتوى بيعدي على خادم التوصيل. */
+/* ============ الميريا في التطبيق: اكتشاف محلي بدون كود جديد ============
+   في نسخة APK، Rust بيبث حضورنا (hash بس) على الشبكة المحلية وبيستقبل
+   عروض/ردود موقعة من أصحاب معروفين، فالاتصال بيرجع براهو بعد الخروج
+   والرجوع بدون دعوة جديدة وبدون إنترنت. في المتصفح ما في اكتشاف محلي. */
+let lanStarted=false, lanBeacon=null, lanListening=false;
+function tauriInvoke(cmd,args){
+  const t=window.__TAURI__;
+  if(t&&t.core&&t.core.invoke) return t.core.invoke(cmd,args||{});
+  return null;
+}
+function lanSend(obj){
+  const p=tauriInvoke("lan_send",{payload:JSON.stringify(obj)});
+  if(p&&p.catch) p.catch(()=>{});
+}
+async function startLan(){
+  if(!me||!friends.size||!window.__TAURI__) return;
+  try{
+    if(!lanListening&&window.__TAURI__.event&&window.__TAURI__.event.listen){
+      lanListening=true;
+      await window.__TAURI__.event.listen("lan-message",async ev=>{
+        let m; try{ m=JSON.parse(ev.payload); }catch(e){ return; }
+        if(!me||!m||m.from===(await idHash(me.id))) return;
+        if(m.t==="lan-hello"){
+          for(const f of friends.values()) if(await idHash(f.id)===m.from) maybeAutoConnect(f,true);
+        }
+        else if(m.t==="offer"){ m.lan=true; await onAutoOffer(m); }
+        else if(m.t==="answer"){ m.lan=true; await onAutoAnswer(m); }
+      });
+    }
+    if(!lanStarted){ lanStarted=true; await tauriInvoke("lan_start"); }
+    const beacon=async()=>{ if(me) lanSend({t:"lan-hello",from:await idHash(me.id),ts:Date.now()}); };
+    beacon();
+    clearInterval(lanBeacon); lanBeacon=setInterval(beacon,3000);
+  }catch(e){ lanStarted=false; }
+}
+function stopLan(){
+  clearInterval(lanBeacon); lanBeacon=null;
+  if(lanStarted){ lanStarted=false; const p=tauriInvoke("lan_stop"); if(p&&p.catch)p.catch(()=>{}); }
+}
+
 const PUSH_HTTP="https://al-bayt-al-kabir-signal.fayzy856.workers.dev";
 const VAPID_PUBLIC="BMcm2Lv8JsPGp76176EQ_XssyfWPZzSVHT-uhFPL3-8ai92b-y89fqI1N8cwbxZoxq-DPMC2VE0VHYmYwlsUCwk";
 let swReg=null;
@@ -1284,8 +1324,8 @@ async function triggerPush(fid){
   }catch(e){}
 }
 
-async function maybeAutoConnect(f){
-  if(miryaOn()||!f||f.blocked||isOnline(f.id)||autoPCs.has(f.id)) return;
+async function maybeAutoConnect(f,viaLan){
+  if((miryaOn()&&!viaLan)||!f||f.blocked||isOnline(f.id)||autoPCs.has(f.id)) return;
   if(me.id>f.id) return; // واحد بس بيبدأ عشان ما يتصادموا: الأصغر معرفاً
   const pc=newPC(); autoPCs.set(f.id,pc);
   const dc=pc.createDataChannel("chat",{ordered:true}); dc._pc=pc; pc._dc=dc;
@@ -1295,8 +1335,9 @@ async function maybeAutoConnect(f){
     await pc.setLocalDescription(await pc.createOffer());
     await waitICE(pc);
     const sdp=shrinkSDP(pc.localDescription.sdp), ts=Date.now(), nonce=sigNonce(), toHash=await idHash(f.id);
-    signalSend({t:"offer",to:toHash,sdp,profile:publicMe(),ts,nonce,
-      sig:await signText("bayt-offer-v1:"+toHash+":"+JSON.stringify(sdp)+":"+ts+":"+nonce)});
+    const offerMsg={t:"offer",from:await idHash(me.id),to:toHash,sdp,profile:publicMe(),ts,nonce,lan:!!viaLan,
+      sig:await signText("bayt-offer-v1:"+toHash+":"+JSON.stringify(sdp)+":"+ts+":"+nonce)};
+    if(viaLan||miryaOn()) lanSend(offerMsg); else signalSend(offerMsg);
     setTimeout(()=>{ if(autoPCs.get(f.id)===pc&&!isOnline(f.id)){ autoPCs.delete(f.id); try{pc.close();}catch(e){} setConnState(f.id,"needs-code"); } },45000);
   }catch(e){ autoPCs.delete(f.id); setConnState(f.id,"needs-code"); }
 }
@@ -1316,8 +1357,9 @@ async function onAutoOffer(m){
     await pc.setLocalDescription(await pc.createAnswer());
     await waitICE(pc);
     const sdp=shrinkSDP(pc.localDescription.sdp), ts=Date.now(), nonce=sigNonce();
-    signalSend({t:"answer",to:m.from,sdp,profile:publicMe(),ts,nonce,
-      sig:await signText("bayt-answer-v1:"+m.from+":"+JSON.stringify(sdp)+":"+ts+":"+nonce)});
+    const ansMsg={t:"answer",from:await idHash(me.id),to:m.from,sdp,profile:publicMe(),ts,nonce,lan:!!m.lan,
+      sig:await signText("bayt-answer-v1:"+m.from+":"+JSON.stringify(sdp)+":"+ts+":"+nonce)};
+    if(m.lan||miryaOn()) lanSend(ansMsg); else signalSend(ansMsg);
     setTimeout(()=>{ if(autoPCs.get(f.id)===pc&&!isOnline(f.id)){ autoPCs.delete(f.id); try{pc.close();}catch(e){} setConnState(f.id,"needs-code"); } },45000);
   }catch(e){ autoPCs.delete(f.id); setConnState(f.id,"needs-code"); }
 }
@@ -2914,7 +2956,7 @@ function updateComposerButtons(){
 }
 
 /* ============ الكاميرا والمايك: بدائل آمنة ============ */
-async function getCameraStream(withAudio=false,hiRes=false){
+async function getCameraStream(withAudio=false,hiRes=false){ markSystemDialog(60000);
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia) throw new DOMException("no mediaDevices","NotFoundError");
   const tries=[
     {video:{facingMode:{ideal:"environment"},width:{ideal:hiRes?1920:1280},height:{ideal:hiRes?1080:720}},audio:withAudio},
@@ -3066,7 +3108,7 @@ function fallbackCopy(txt){
 }
 function shareText(txt){
   if(!txt){ toast("ما في كود لسه — اعمل الكود أول."); return; }
-  if(navigator.share) navigator.share({text:txt}).catch(()=>{});
+  if(navigator.share) (markSystemDialog(),navigator.share({text:txt})).catch(()=>{});
   else copyText(txt,"الكود");
 }
 /* ============ لوحة الإيموجي (بيانات Unicode + أسماء عربية CLDR) ============ */
@@ -3206,9 +3248,32 @@ async function clearChat(){
 
 /* ============ محرّر قبل الإرسال ============ */
 let ed=null; // {file,kind,img,rotation,filter,crop,draw,text,strokes,drawing}
+async function saveDraftAttach(file,kind){
+  try{ if(!currentFriend||file.size>MAX_FILE) return;
+    await dbPut("blobs",{id:"draft:attach",blob:file});
+    await dbPut("meta",{k:"draftAttach",v:{friend:currentFriend,kind,name:file.name,type:file.type,ts:Date.now()}});
+  }catch(e){}
+}
+async function clearDraftAttach(){
+  try{ await dbDel("blobs","draft:attach"); await dbDel("meta","draftAttach"); }catch(e){}
+}
+async function restoreDraftAttach(){
+  try{
+    const rec=await dbGet("meta","draftAttach"); if(!rec||!rec.v) return false;
+    if(Date.now()-rec.v.ts>86400000){ await clearDraftAttach(); return false; }
+    const b=await dbGet("blobs","draft:attach"); if(!b||!b.blob){ await clearDraftAttach(); return false; }
+    if(!friends.has(rec.v.friend)&&!groups.has(rec.v.friend)){ await clearDraftAttach(); return false; }
+    currentFriend=rec.v.friend; openChat(rec.v.friend);
+    const file=new File([b.blob],rec.v.name||"ملف",{type:rec.v.type||b.blob.type});
+    openEditor(file,rec.v.kind||"file");
+    toast("رجعنا ليك الملف الاخترتو — اضغط إرسال.");
+    return true;
+  }catch(e){ return false; }
+}
 function openEditor(file,kind){
   if(file.size>MAX_FILE){ toast("الملف أكبر من 200 ميغابايت — اختار ملف أصغر."); return; }
   ed={file,kind,rotation:0,filter:"none",crop:0,draw:false,strokes:[],img:null,edited:false};
+  saveDraftAttach(file,kind);
   $("#edTitle").textContent=kind==="image"?"تعديل الصورة قبل الإرسال":"إرسال "+(kind==="video"?"فيديو":kind==="audio"?"صوت":"ملف");
   $("#edName").value=file.name;
   $("#edCaption").value="";
@@ -3328,7 +3393,7 @@ async function editorSend(){
     toast("القص ما نفع في الجهاز ده — حنرسل الفيديو كامل.");
     file=ed.file;
   }
-  const kind=ed.kind; ed=null;
+  const kind=ed.kind; ed=null; clearDraftAttach();
   show("viewChat");
   await sendAttachment(file,kind,caption);
 }
@@ -3726,7 +3791,7 @@ function bind(){
     const sc=$("#supportCopy"), ss=$("#supportShare");
     if(sc) sc.onclick=()=>{ const t=$("#supportMsg").value.trim(); if(!t){ toast("اكتب ملاحظتك أول."); return; } copyText(t,"الملاحظة"); };
     if(ss) ss.onclick=async()=>{ const t=$("#supportMsg").value.trim(); if(!t){ toast("اكتب ملاحظتك أول."); return; }
-      if(navigator.share){ try{ await navigator.share({title:"ملاحظة للبيت الكبير",text:t}); }catch(e){} }
+      if(navigator.share){ try{ markSystemDialog(); await navigator.share({title:"ملاحظة للبيت الكبير",text:t}); }catch(e){} }
       else copyText(t,"الملاحظة"); }; }
   $("#welcomeSecurityLink").onclick=()=>openSecurity("viewWelcome");
   $("#settingsSecurityLink").onclick=()=>openSecurity("viewSettings");
@@ -3990,7 +4055,7 @@ function bind(){
     const extra={duration:Math.round(dur*10)/10,wave:Array(28).fill(.35)};
     if(audioFallbackDone){ const cb=audioFallbackDone; audioFallbackDone=null; await cb(f,extra); }
     else await sendAttachment(f,"voice",null,extra); };
-  $("#edCancel").onclick=()=>{ ed=null; show("viewChat"); };
+  $("#edCancel").onclick=()=>{ ed=null; clearDraftAttach(); show("viewChat"); };
   $("#edSend").onclick=editorSend;
   $("#edRotate").onclick=()=>{ if(ed){ ed.rotation=(ed.rotation+90)%360; ed.edited=true; ed.strokes=[]; drawEditor(); } };
   $("#edDraw").onclick=e=>{ if(ed){ ed.draw=!ed.draw; e.currentTarget.classList.toggle("on",ed.draw); toast(ed.draw?"ارسم بإصبعك على الصورة":"وقف الرسم"); } };
@@ -4379,7 +4444,7 @@ function bind(){
   $("#wipeBtn").onclick=async()=>{
     if(!confirm("تمسح كل البيانات وتبدأ من جديد؟")) return;
     try{ await disablePush(); }catch(e){}
-    stopSignaling(); stopScan();
+    stopSignaling(); stopLan(); stopScan();
     for(const c of conns.values()){ try{c.dc.close();c.pc.close();}catch(e){} } conns.clear();
     for(const pc of autoPCs.values()){ try{pc.close();}catch(e){} } autoPCs.clear();
     if(pendingPC){ try{pendingPC.close();}catch(e){} pendingPC=null; pendingKind=null; }
@@ -4485,7 +4550,7 @@ async function biometricUnlock(){
     await recordUnlockOk();
     await encryptPlainRecords();
     await loadAll(); await ensureIdentityKey();
-    show("viewHome"); renderFriends(); resetLockTimer(); startSignaling(); refreshPushRegistration(); checkMirya();
+    show("viewHome"); renderFriends(); resetLockTimer(); startSignaling(); startLan(); refreshPushRegistration(); checkMirya(); restoreDraftAttach();
     toast("اتفتح بالبصمة 👆 غيّر كلمة سرك هسي من الإعدادات ← الأمان، بدون ما تحتاج القديمة.");
   }catch(e){
     $("#lockError").textContent="فتح البصمة ما تم — جرّب تاني أو اكتب كلمة سرك.";
@@ -4518,9 +4583,17 @@ async function resetLockTimer(){
   if(mins<=0) return; // -1 فوراً عند الخروج، 0 أبداً
   lockTimer=setTimeout(lockApp,mins*60*1000);
 }
-function lockDeferred(){ // ما نقفل وسط دعوة/مسح/مشاركة عشان الاتصال ما يضيع
+let systemDialogUntil=0;
+function markSystemDialog(ms){ systemDialogUntil=Date.now()+(ms||180000); }
+function clearSystemDialogSoon(){ setTimeout(()=>{ systemDialogUntil=0; },2000); }
+document.addEventListener("click",e=>{ if(e.target&&e.target.matches&&e.target.matches('input[type="file"]')) markSystemDialog(); },true);
+document.addEventListener("change",e=>{ if(e.target&&e.target.matches&&e.target.matches('input[type="file"]')) clearSystemDialogSoon(); },true);
+document.addEventListener("cancel",e=>{ if(e.target&&e.target.matches&&e.target.matches('input[type="file"]')) clearSystemDialogSoon(); },true);
+window.addEventListener("focus",()=>{ if(!document.hidden) clearSystemDialogSoon(); });
+function lockDeferred(){ // ما نقفل وسط دعوة/مسح/مشاركة/منتقي ملفات أو كاميرا نظام
+  if(Date.now()<systemDialogUntil) return true;
   const active=document.querySelector(".view.active")?.id;
-  return active==="viewConnect"||active==="viewInviteAccept"||$("#scanOverlay").style.display==="flex";
+  return active==="viewConnect"||active==="viewInviteAccept"||active==="viewEditor"||$("#scanOverlay").style.display==="flex";
 }
 async function onAppHidden(){
   if(!pinProtected||!cryptoKey||lockDeferred()) return;
@@ -4539,7 +4612,7 @@ async function onAppVisible(){
     if(mins>0&&Date.now()-hiddenAt>=mins*60*1000){ hiddenAt=0; lockApp(); return; }
   }
   hiddenAt=0;
-  if(me){ renderFriends(); refreshConnUI(); startSignaling(); checkMirya(); resetLockTimer(); }
+  if(me){ renderFriends(); refreshConnUI(); startSignaling(); startLan(); checkMirya(); resetLockTimer(); }
 }
 document.addEventListener("visibilitychange",()=>{ document.hidden?onAppHidden():onAppVisible(); });
 window.addEventListener("pagehide",()=>{ onAppHidden(); });
@@ -4568,7 +4641,7 @@ async function unlockApp(){
   cryptoKey=key; pinProtected=true;
   await encryptPlainRecords();
   await loadAll(); await ensureIdentityKey();
-  show("viewHome"); renderFriends(); resetLockTimer(); startSignaling(); refreshPushRegistration(); checkMirya();
+  show("viewHome"); renderFriends(); resetLockTimer(); startSignaling(); startLan(); refreshPushRegistration(); checkMirya(); restoreDraftAttach();
   if(pendingLinkCode){ const l=pendingLinkCode; pendingLinkCode=null; location.hash=l.kind+"="+l.code; }
 }
 
@@ -4587,7 +4660,7 @@ async function unlockApp(){
     if(cryptoKey) await encryptPlainRecords(); // ترحيل أي سجلات قديمة plain
     else if(deviceKeyFailed) setTimeout(()=>toast("تنبيه: التشفير المحلي ما اشتغل في جهازك. فعّل كلمة مرور من الإعدادات عشان بياناتك تتقفل وتتشفر."),800);
     await loadAll(); await ensureIdentityKey(); cleanupExpiredPartials();
-    if(me){ show("viewHome"); renderFriends(); startSignaling(); refreshPushRegistration(); checkMirya(); } else show("viewWelcome");
+    if(me){ show("viewHome"); renderFriends(); startSignaling(); startLan(); refreshPushRegistration(); checkMirya(); restoreDraftAttach(); } else show("viewWelcome");
   }
   handleLinkFragment().catch(()=>{});
   // رسومات الإيموجي بتتحمّل بس لما لوحة الإيموجي تتفتح أول مرة (أخف على الذاكرة)
