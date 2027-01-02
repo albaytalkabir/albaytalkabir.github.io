@@ -1674,7 +1674,7 @@ function cleanMsg(m){
     mime:typeof m.mime==="string"&&/^[\w.+-]+\/[\w.+-]+$/.test(m.mime)?m.mime:undefined,
     size:cleanNum(m.size,MAX_FILE),duration:cleanNum(m.duration,86400),
     senderId:m.senderId||undefined,senderName:m.senderName?cleanStr(m.senderName,200):undefined,
-    groupId:m.groupId||undefined,forwarded:!!m.forwarded,edited:!!m.edited};
+    groupId:m.groupId||undefined,forwarded:!!m.forwarded,edited:!!m.edited,sticker:!!m.sticker};
   if(Array.isArray(m.wave)) out.wave=m.wave.slice(0,64).map(h=>Math.min(1,Math.max(0,Number(h)||0)));
   if(m.contact&&typeof m.contact==="object")
     out.contact={name:cleanStr(m.contact.name,200),phone:cleanStr(m.contact.phone,50)};
@@ -3137,7 +3137,7 @@ async function renderMsgs(){
   for(const m of msgs){
     const d=document.createElement("div");
     if(m.kind==="call"){ d.className="sysMsg"; d.textContent=m.text; box.appendChild(d); continue; }
-    d.className="bubble"+((m.from==="me"||m.senderId===me.id)?" me":""); d.dataset.id=m.id;
+    d.className="bubble"+((m.from==="me"||m.senderId===me.id)?" me":"")+(m.sticker?" stickerMsg":""); d.dataset.id=m.id;
     let inner="";
     if(m.groupId&&m.senderId&&m.senderId!==me.id) inner+=`<div class="small" style="color:var(--accent);font-weight:700">${avatarHTML(personOf(m.senderId),20).replace('class="avatar','class="avatar miniAv')}${esc(m.senderName||"عضو")}${groupNickHTML(groups.get(m.groupId),m.senderId)}</div>`;
     if(m.forwarded&&!m.deleted) inner+=`<div class="fwdLabel">↪️ مُعاد توجيهها</div>`;
@@ -3169,7 +3169,7 @@ async function renderMsgs(){
       else if(m.kind==="video"&&url) inner+=`<video src="${url}" controls playsinline></video>`;
       else if(m.kind==="audio"&&url) inner+=`<audio src="${url}" controls></audio>`;
       if(m.caption) inner+=`<div class="caption">${emojify(m.caption)}</div>`;
-      if(m.kind!=="voice") inner+=`<div class="filecard"><div class="ic">${m.kind==="voice"?"🎤":m.kind==="image"?"🖼️":m.kind==="video"?"🎬":m.kind==="audio"?"🎵":"📄"}</div>
+      if(m.kind!=="voice"&&!m.sticker) inner+=`<div class="filecard"><div class="ic">${m.kind==="voice"?"🎤":m.kind==="image"?"🖼️":m.kind==="video"?"🎬":m.kind==="audio"?"🎵":"📄"}</div>
         <div style="flex:1;min-width:0">${esc(m.fileName||"ملف")}<br><span class="small">${fmtSize(m.size||0)}</span></div>
         ${url?`<a href="${url}" download="${esc(m.fileName||"file")}"><button>⬇️</button></a>`:""}</div>`;
       inner+=`<div class="progress" data-prog="${esc(m.id)}" style="display:none"><div></div></div>
@@ -3458,6 +3458,80 @@ function emojify(text){
   return out;
 }
 let emojiCat=0;
+
+/* ============ الملصقات ============ */
+async function blobToDataURL(blob){return new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.onerror=()=>r(null);fr.readAsDataURL(blob);});}
+async function saveSticker(kind,mime,data){
+  prefs.stickers=prefs.stickers||[];
+  if(prefs.stickers.some(x=>x.data===data)){toast("الملصق ده محفوظ عندك أصلاً.");return;}
+  prefs.stickers.unshift({id:uuid(),kind,mime,data}); prefs.stickers=prefs.stickers.slice(0,60);
+  await savePrefs(); toast("اتحفظ الملصق — تلقاهو في لوحة الملصقات.");
+}
+async function saveMsgAsSticker(m){
+  const rec=await dbGet("blobs",m.blobId); const blob=rec&&(rec.blob||rec.v);
+  if(!blob){toast("الملصق ما اتنزّل لسه.");return;}
+  if(blob.size>3*1024*1024){toast("الملف كبير على ملصق — اختار أصغر من 3 ميغابايت.");return;}
+  const data=await blobToDataURL(blob); if(data) await saveSticker(m.kind,m.mime||blob.type,data);
+}
+async function sendSticker(st){
+  const blob=await (await fetch(st.data)).blob();
+  const ext=st.kind==="video"?"mp4":(st.mime==="image/svg+xml"?"svg":"jpg");
+  const file=new File([blob],"sticker."+ext,{type:st.mime||blob.type});
+  await sendAttachment(file,st.kind,null,{sticker:true});
+}
+async function downloadStickerPack(btn){
+  if(btn){btn.disabled=true;btn.textContent="بينزّل الملصقات…";}
+  try{
+    const res=await fetch("https://albaytalkabir.github.io/stickers/pack.json",{cache:"no-store"});
+    if(!res.ok) throw new Error("pack");
+    const pack=await res.json(); let added=0;
+    prefs.stickers=prefs.stickers||[];
+    for(const it of pack.stickers||[]){
+      const r=await fetch(it.url); if(!r.ok) continue;
+      const svg=await r.text();
+      const data="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+      if(!prefs.stickers.some(x=>x.data===data)){prefs.stickers.push({id:uuid(),kind:"image",mime:"image/svg+xml",data});added++;}
+    }
+    await savePrefs(); buildEmojiPanel(); toast(added?"اتنزّلت حزمة الملصقات.":"الحزمة موجودة عندك أصلاً.");
+  }catch(e){ buildEmojiPanel(); toast("تنزيل الملصقات ما تم — اتأكد من النت وجرّب تاني."); }
+}
+function createStickerFromPhoto(){
+  const inp=document.createElement("input");inp.type="file";inp.accept="image/*";inp.style.display="none";
+  document.body.appendChild(inp);markSystemDialog(180000);
+  inp.onchange=()=>{const f=inp.files[0];inp.remove();clearSystemDialogSoon();if(!f)return;
+    openCropEditor(f,"قص الملصق",async dataURL=>{await saveSticker("image","image/jpeg",dataURL);buildEmojiPanel();});};
+  inp.click();
+}
+function createStickerFromVideo(){
+  const inp=document.createElement("input");inp.type="file";inp.accept="video/*";inp.style.display="none";
+  document.body.appendChild(inp);markSystemDialog(180000);
+  inp.onchange=async()=>{const f=inp.files[0];inp.remove();clearSystemDialogSoon();if(!f)return;
+    if(f.size>3*1024*1024){toast("فيديو الملصق لازم يكون أصغر من 3 ميغابايت وقصير.");return;}
+    const data=await blobToDataURL(f);
+    if(data){await saveSticker("video",f.type||"video/mp4",data);buildEmojiPanel();
+      toast("اتحفظ ملصق الفيديو بصوتو — اضغطو للإرسال.");}};
+  inp.click();
+}
+function renderStickerGrid(grid){
+  const list=prefs.stickers||[];
+  grid.innerHTML='<div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap">'
+    +'<button id="stickerDownloadBtn">تنزيل حزمة ملصقات</button>'
+    +'<button id="stickerPhotoBtn">ملصق من صورة</button>'
+    +'<button id="stickerVideoBtn">ملصق فيديو بصوت</button></div>'
+    +(list.length?"":'<div class="muted" style="grid-column:1/-1;padding:12px">ما عندك ملصقات لسه — نزّل حزمة أو اعمل ملصقك.</div>');
+  grid.querySelector("#stickerDownloadBtn").onclick=e=>downloadStickerPack(e.target);
+  grid.querySelector("#stickerPhotoBtn").onclick=createStickerFromPhoto;
+  grid.querySelector("#stickerVideoBtn").onclick=createStickerFromVideo;
+  for(const st of list){
+    const b=document.createElement("button");b.type="button";b.title="إرسال الملصق";
+    b.innerHTML=st.kind==="video"
+      ?'<video src="'+st.data+'" muted playsinline loop style="width:72px;height:72px;object-fit:cover;border-radius:12px"></video>'
+      :'<img src="'+st.data+'" style="width:72px;height:72px;object-fit:contain" alt="ملصق">';
+    b.onclick=async()=>{await sendSticker(st);};
+    b.onmouseenter=()=>{const v=b.querySelector("video");if(v)v.play().catch(()=>{});};
+    grid.appendChild(b);
+  }
+}
 function buildEmojiPanel(){
   const panel=$("#emojiPanel");
   panel.innerHTML=`<input id="emojiSearch" placeholder="🔍 ابحث عن إيموجي… (مثال: قلب، سيارة، cat)">
@@ -3476,6 +3550,10 @@ function buildEmojiPanel(){
     if(!q){ renderEmojis(EMOJI_DATA.filter(d=>d[3]===emojiCat)); return; }
     renderEmojis(EMOJI_DATA.filter(d=>d[1].includes(q)||d[2].includes(q)).slice(0,240));
   });
+  const stb=document.createElement("button");stb.type="button";stb.textContent="ملصقات";stb.title="الملصقات";
+  stb.onclick=()=>{tabs.querySelectorAll("button").forEach(x=>x.classList.remove("on"));stb.classList.add("on");
+    renderStickerGrid(panel.querySelector("#emojiGrid"));};
+  tabs.appendChild(stb);
   renderEmojis(EMOJI_DATA.filter(d=>d[3]===emojiCat));
 }
 function renderEmojis(list){
@@ -3781,6 +3859,7 @@ function openMsgMenu(m){
       $("#replyBar").style.display="block"; closeMsgMenu(); $("#msgInput").focus();
     });
     addOpt("↪️ إعادة توجيه",showForwardList);
+    if((m.kind==="image"||m.kind==="video")&&m.blobId) addOpt("حفظ كملصق",async()=>{closeMsgMenu();await saveMsgAsSticker(m);});
     if(m.kind==="text"||m.caption) addOpt("نسخ",()=>{
       copyText(m.kind==="text"?m.text:m.caption,"النص"); closeMsgMenu();
     });
