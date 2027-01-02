@@ -8,8 +8,13 @@ node "$(dirname "$0")/../@tauri-apps/cli/tauri.js" "$@" > /tmp/tauri-build.log 2
 code=$?
 cat /tmp/tauri-build.log
 if [ $code -ne 0 ]; then
-  grep -iE "error|failed|exception|caused by" /tmp/tauri-build.log | tail -6 | while IFS= read -r line; do echo "::error::TAURIERR $line"; done
-  tail -4 /tmp/tauri-build.log | while IFS= read -r line; do echo "::error::TAURITAIL $line"; done
+  python3 - <<'PYEOF'
+import pathlib
+lines=pathlib.Path('/tmp/tauri-build.log').read_text(errors='replace').splitlines()
+keep=[l for l in lines if any(k in l.lower() for k in ('error','failed','exception','caused by','what went wrong','> task'))][-25:]
+msg='\n'.join(keep).replace('%','%25').replace('\r','').replace('\n','%0A')
+print('::error::TAURIERR '+msg)
+PYEOF
 fi
 exit $code
 EOF
