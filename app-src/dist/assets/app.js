@@ -1183,23 +1183,33 @@ async function internetReachable(){
    الفحص بيتم بس والتطبيق متصل بالإنترنت ونجح جلب ملف الإصدار؛ لو ما في
    إنترنت (ميريا) التطبيق بيشتغل عادي وما بيتحظر. لو في إصدار أحدث، شاشة
    التحديث بتقفل التطبيق لحدي ما ينزّل ويتثبّت التحديث بنفس مفتاح التوقيع. */
-const APP_VERSION_CODE=1000002;
+const APP_VERSION_CODE=1000003;
 const UPDATE_URL="https://albaytalkabir.github.io/version.json";
-let updateChecked=false;
+let updateChecked=false,updateTimer=null;
 async function checkForUpdate(){
-  if(!window.__TAURI__||updateChecked) return;
+  if(updateChecked) return;
+  const native=!!(window.__TAURI__||window.AndroidUpdate||window.AndroidBio||location.protocol==="tauri:"||location.hostname==="tauri.localhost");
+  if(!native) return;
   if(!navigator.onLine) return;
   try{
-    const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(),6000);
-    const res=await fetch(UPDATE_URL,{cache:"no-store",signal:ctl.signal});
+    const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(),8000);
+    const res=await fetch(UPDATE_URL+"?t="+Date.now(),{cache:"no-store",signal:ctl.signal});
     clearTimeout(t);
     if(!res.ok) return;
     const info=await res.json();
-    updateChecked=true;
-    if(info&&Number(info.versionCode)>APP_VERSION_CODE&&typeof info.apkUrl==="string"&&info.apkUrl.startsWith("https://"))
-      showForcedUpdate(info);
-  }catch(e){/* بدون إنترنت: ما في حظر، الميريا تشتغل */}
+    if(info&&Number(info.versionCode)>APP_VERSION_CODE&&typeof info.apkUrl==="string"&&info.apkUrl.startsWith("https://")){
+      updateChecked=true; showForcedUpdate(info);
+    }
+  }catch(e){/* فشل مؤقت: إعادة المحاولة دورياً، بدون حظر أوفلاين */}
 }
+function startUpdateChecks(){
+  checkForUpdate();
+  if(updateTimer) return;
+  updateTimer=setInterval(checkForUpdate,60000);
+  window.addEventListener("online",checkForUpdate);
+  document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkForUpdate(); });
+}
+setTimeout(startUpdateChecks,1500);
 function showForcedUpdate(info){
   if(document.querySelector("#forcedUpdate")) return;
   const d=document.createElement("div");
