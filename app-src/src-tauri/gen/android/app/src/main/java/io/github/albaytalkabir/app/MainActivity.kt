@@ -14,6 +14,96 @@ import android.webkit.WebView
 import android.view.View
 import android.view.ViewGroup
 class MainActivity : TauriActivity() {
+  inner class BioBridge {
+    private fun keyStoreKey(): javax.crypto.SecretKey {
+      val ks = java.security.KeyStore.getInstance("AndroidKeyStore"); ks.load(null)
+      (ks.getEntry("bayt_bio", null) as? java.security.KeyStore.SecretKeyEntry)?.let { return it.secretKey }
+      val gen = javax.crypto.KeyGenerator.getInstance(android.security.keystore.KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
+      val spec = android.security.keystore.KeyGenParameterSpec.Builder("bayt_bio",
+        android.security.keystore.KeyProperties.PURPOSE_ENCRYPT or android.security.keystore.KeyProperties.PURPOSE_DECRYPT)
+        .setBlockModes(android.security.keystore.KeyProperties.BLOCK_MODE_GCM)
+        .setEncryptionPaddings(android.security.keystore.KeyProperties.ENCRYPTION_PADDING_NONE)
+        .setUserAuthenticationRequired(true)
+        .setInvalidatedByBiometricEnrollment(true)
+        .build()
+      gen.init(spec); return gen.generateKey()
+    }
+    private fun webView(): WebView? {
+      fun find(view: View): WebView? {
+        if (view is WebView) return view
+        if (view is ViewGroup) for (i in 0 until view.childCount) {
+          val found = find(view.getChildAt(i)); if (found != null) return found
+        }
+        return null
+      }
+      return find(window.decorView)
+    }
+    @android.webkit.JavascriptInterface
+    fun isAvailable(): Boolean {
+      if (Build.VERSION.SDK_INT < 28) return false
+      val bm = getSystemService(android.hardware.biometrics.BiometricManager::class.java) ?: return false
+      return bm.canAuthenticate(android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_STRONG) ==
+        android.hardware.biometrics.BiometricManager.BIOMETRIC_SUCCESS
+    }
+    private fun prompt(cipher: javax.crypto.Cipher, onOk: (javax.crypto.Cipher) -> Unit, onFail: () -> Unit) {
+      if (Build.VERSION.SDK_INT < 28) { onFail(); return }
+      val executor = java.util.concurrent.Executors.newSingleThreadExecutor()
+      val prompt = android.hardware.biometrics.BiometricPrompt.Builder(this@MainActivity)
+        .setTitle("البيت الكبير").setSubtitle("أكّد بصمتك")
+        .setNegativeButton("إلغاء", executor) { _, _ -> runOnUiThread { onFail() } }
+        .build()
+      prompt.authenticate(android.hardware.biometrics.BiometricPrompt.CryptoObject(cipher),
+        android.os.CancellationSignal(), executor,
+        object : android.hardware.biometrics.BiometricPrompt.AuthenticationCallback() {
+          override fun onAuthenticationSucceeded(result: android.hardware.biometrics.BiometricPrompt.AuthenticationResult) {
+            runOnUiThread { val c = result.cryptoObject?.cipher; if (c != null) onOk(c) else onFail() }
+          }
+          override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+            runOnUiThread { onFail() }
+          }
+        })
+    }
+    @android.webkit.JavascriptInterface
+    fun enroll(rawKeyB64: String) {
+      runOnUiThread {
+        try {
+          val cipher = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding")
+          cipher.init(javax.crypto.Cipher.ENCRYPT_MODE, keyStoreKey())
+          prompt(cipher, { c ->
+            val wrapped = c.doFinal(android.util.Base64.decode(rawKeyB64, android.util.Base64.DEFAULT))
+            val iv = android.util.Base64.encodeToString(c.iv, android.util.Base64.NO_WRAP)
+            val w = android.util.Base64.encodeToString(wrapped, android.util.Base64.NO_WRAP)
+            webView()?.evaluateJavascript("window.__bioEnrollResult && window.__bioEnrollResult(JSON.stringify({iv:'" + iv + "',wrapped:'" + w + "'}))", null)
+          }, {
+            webView()?.evaluateJavascript("window.__bioEnrollResult && window.__bioEnrollResult('null')", null)
+          })
+        } catch (e: Exception) {
+          webView()?.evaluateJavascript("window.__bioEnrollResult && window.__bioEnrollResult('null')", null)
+        }
+      }
+    }
+    @android.webkit.JavascriptInterface
+    fun unlock(ivB64: String, wrappedB64: String) {
+      runOnUiThread {
+        try {
+          val cipher = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding")
+          val iv = android.util.Base64.decode(ivB64, android.util.Base64.DEFAULT)
+          cipher.init(javax.crypto.Cipher.DECRYPT_MODE, keyStoreKey(),
+            javax.crypto.spec.GCMParameterSpec(128, iv))
+          prompt(cipher, { c ->
+            val raw = c.doFinal(android.util.Base64.decode(wrappedB64, android.util.Base64.DEFAULT))
+            val b64 = android.util.Base64.encodeToString(raw, android.util.Base64.NO_WRAP)
+            webView()?.evaluateJavascript("window.__bioUnlockResult && window.__bioUnlockResult('" + b64 + "')", null)
+          }, {
+            webView()?.evaluateJavascript("window.__bioUnlockResult && window.__bioUnlockResult(null)", null)
+          })
+        } catch (e: Exception) {
+          webView()?.evaluateJavascript("window.__bioUnlockResult && window.__bioUnlockResult(null)", null)
+        }
+      }
+    }
+  }
+
   inner class UpdateBridge {
     @android.webkit.JavascriptInterface
     fun downloadAndInstall(url: String) {
@@ -81,6 +171,7 @@ class MainActivity : TauriActivity() {
         return null
       }
       findWebView(window.decorView)?.addJavascriptInterface(UpdateBridge(), "AndroidUpdate")
+      findWebView(window.decorView)?.addJavascriptInterface(BioBridge(), "AndroidBio")
     }, 1500)
     ViewCompat.setOnApplyWindowInsetsListener(window.decorView) { v, insets ->
       val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
