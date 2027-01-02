@@ -16,7 +16,7 @@ jobs:
         with: {node-version: '22'}
       - uses: dtolnay/rust-toolchain@stable
         with: {targets: 'aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android'}
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4
       - name: Install NDK and Gradle
         run: |
           sdkmanager "ndk;27.2.12479018" "platforms;android-35" "build-tools;35.0.0"
