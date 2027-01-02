@@ -55,11 +55,16 @@ class MainActivity : TauriActivity() {
       return find(window.decorView)
     }
     @android.webkit.JavascriptInterface
-    fun isAvailable(): Boolean {
-      if (Build.VERSION.SDK_INT < 28) return false
-      val bm = getSystemService(android.hardware.biometrics.BiometricManager::class.java) ?: return false
-      return bm.canAuthenticate(android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_STRONG) ==
-        android.hardware.biometrics.BiometricManager.BIOMETRIC_SUCCESS
+    fun status(): Int {
+      if (Build.VERSION.SDK_INT < 28) return 12
+      val bm = getSystemService(android.hardware.biometrics.BiometricManager::class.java) ?: return 12
+      return bm.canAuthenticate(android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_STRONG)
+    }
+    @android.webkit.JavascriptInterface
+    fun isAvailable(): Boolean = status() ==
+      android.hardware.biometrics.BiometricManager.BIOMETRIC_SUCCESS
+    private fun deleteKey() {
+      try { val ks = java.security.KeyStore.getInstance("AndroidKeyStore"); ks.load(null); ks.deleteEntry("bayt_bio") } catch (e: Exception) {}
     }
     private fun prompt(cipher: javax.crypto.Cipher, onOk: (javax.crypto.Cipher) -> Unit, onFail: () -> Unit) {
       if (Build.VERSION.SDK_INT < 28) { onFail(); return }
@@ -84,7 +89,10 @@ class MainActivity : TauriActivity() {
       runOnUiThread {
         try {
           val cipher = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding")
-          cipher.init(javax.crypto.Cipher.ENCRYPT_MODE, keyStoreKey())
+          try { cipher.init(javax.crypto.Cipher.ENCRYPT_MODE, keyStoreKey()) }
+          catch (e: android.security.keystore.KeyPermanentlyInvalidatedException) {
+            deleteKey(); cipher.init(javax.crypto.Cipher.ENCRYPT_MODE, keyStoreKey())
+          }
           prompt(cipher, { c ->
             val wrapped = c.doFinal(android.util.Base64.decode(rawKeyB64, android.util.Base64.DEFAULT))
             val iv = android.util.Base64.encodeToString(c.iv, android.util.Base64.NO_WRAP)
@@ -113,11 +121,19 @@ class MainActivity : TauriActivity() {
           }, {
             webView()?.evaluateJavascript("window.__bioUnlockResult && window.__bioUnlockResult(null)", null)
           })
+        } catch (e: android.security.keystore.KeyPermanentlyInvalidatedException) {
+          deleteKey()
+          webView()?.evaluateJavascript("window.__bioUnlockResult && window.__bioUnlockResult('invalidated')", null)
         } catch (e: Exception) {
           webView()?.evaluateJavascript("window.__bioUnlockResult && window.__bioUnlockResult(null)", null)
         }
       }
     }
+  }
+
+  inner class AppBridge {
+    @android.webkit.JavascriptInterface
+    fun exit() { runOnUiThread { finish() } }
   }
 
   inner class UpdateBridge {
@@ -169,6 +185,21 @@ class MainActivity : TauriActivity() {
     }
   }
 
+  @Deprecated("Deprecated in Java")
+  override fun onBackPressed() {
+    fun findWebView(view: View): WebView? {
+      if (view is WebView) return view
+      if (view is ViewGroup) for (i in 0 until view.childCount) {
+        val found = findWebView(view.getChildAt(i)); if (found != null) return found
+      }
+      return null
+    }
+    val wv = findWebView(window.decorView)
+    if (wv != null && wv.canGoBack()) wv.goBack()
+    else if (wv != null) wv.evaluateJavascript("history.back()", null)
+    else super.onBackPressed()
+  }
+
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
     try {
@@ -178,6 +209,7 @@ class MainActivity : TauriActivity() {
       lock.acquire()
     } catch (e: Exception) {}
     super.onCreate(savedInstanceState)
+    var bridgesReloaded = false
     fun injectBridges() {
       fun findWebView(view: View): WebView? {
         if (view is WebView) return view
@@ -187,9 +219,16 @@ class MainActivity : TauriActivity() {
         return null
       }
       val wv = findWebView(window.decorView) ?: return
+      wv.addJavascriptInterface(AppBridge(), "AndroidApp")
       wv.addJavascriptInterface(UpdateBridge(), "AndroidUpdate")
       wv.addJavascriptInterface(BioBridge(), "AndroidBio")
       wv.addJavascriptInterface(IconBridge(), "AndroidIcon")
+      // addJavascriptInterface بعد تحميل الصفحة ما بيظهر للجافاسكربت إلا بعد إعادة تحميل:
+      // ده كان سبب عدم تفعيل البصمة في 1.0.1 رغم وجود الجسر في الـAPK.
+      if (!bridgesReloaded) {
+        bridgesReloaded = true
+        if (wv.url != null) { wv.reload(); return }
+      }
       wv.evaluateJavascript("window.renderBioState && window.renderBioState()", null)
     }
     window.decorView.post { injectBridges() }

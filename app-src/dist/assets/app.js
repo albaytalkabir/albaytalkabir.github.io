@@ -1183,7 +1183,7 @@ async function internetReachable(){
    الفحص بيتم بس والتطبيق متصل بالإنترنت ونجح جلب ملف الإصدار؛ لو ما في
    إنترنت (ميريا) التطبيق بيشتغل عادي وما بيتحظر. لو في إصدار أحدث، شاشة
    التحديث بتقفل التطبيق لحدي ما ينزّل ويتثبّت التحديث بنفس مفتاح التوقيع. */
-const APP_VERSION_CODE=1000001;
+const APP_VERSION_CODE=1000002;
 const UPDATE_URL="https://albaytalkabir.github.io/version.json";
 let updateChecked=false;
 async function checkForUpdate(){
@@ -2890,7 +2890,15 @@ async function openFriendProfile(fid,refreshOnly=false){
 }
 
 /* ============ العرض ============ */
+/* زر رجوع أندرويد: يرجع للصفحة القبلها، والخروج من الرئيسية بضغطتين */
+let navStack=[], navFromPop=false, lastRootBack=0;
+const ROOT_VIEWS=new Set(["viewHome","viewWelcome","viewLock"]);
 function show(view){
+  const cur=document.querySelector(".view.active")?.id;
+  if(!navFromPop&&view!==cur){
+    if(ROOT_VIEWS.has(view)){ navStack=[view]; try{history.replaceState({view},"");history.pushState({view,guard:1},"");}catch(e){} }
+    else { navStack.push(view); try{history.pushState({view},"");}catch(e){} }
+  }
   if(view!=="viewChat"){ const ep=document.querySelector("#emojiPanel"); if(ep&&ep.style.display==="flex"){ ep.style.display="none"; document.body.classList.remove("sheetOpen"); } if(typeof releaseTwemoji==="function") releaseTwemoji(); }
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===view));
   const nav=$("#bottomNav");
@@ -2900,6 +2908,22 @@ function show(view){
   if(view==="viewStatusPage") renderStatusPage();
   if(view==="viewCalls") renderCallsPage();
 }
+window.addEventListener("popstate",()=>{
+  if(navStack.length>1){
+    navStack.pop();
+    navFromPop=true; show(navStack[navStack.length-1]); navFromPop=false;
+    return;
+  }
+  const now=Date.now();
+  if(now-lastRootBack<2000){
+    if(window.AndroidApp&&window.AndroidApp.exit) window.AndroidApp.exit();
+    else if(window.__TAURI__&&window.__TAURI__.window) window.__TAURI__.window.getCurrentWindow().close();
+    return;
+  }
+  lastRootBack=now;
+  try{history.pushState({view:navStack[0]||"viewHome"},"");}catch(e){}
+  if(typeof toast==="function") toast("اضغط رجوع تاني للخروج");
+});
 function fmtListTime(ts){const d=new Date(ts),n=new Date();const hm=d.toLocaleTimeString("ar-EG-u-nu-latn",{hour:"numeric",minute:"2-digit"});
  if(d.toDateString()===n.toDateString())return hm;
  const y=new Date(n);y.setDate(n.getDate()-1);if(d.toDateString()===y.toDateString())return "أمس";
@@ -4759,10 +4783,16 @@ async function waitAndroidBio(){
 }
 async function bioSupported(){
   if(isNativeApp()) await waitAndroidBio();
+  if(isNativeApp()&&!window.AndroidBio)
+    return {ok:false,why:"جسر البصمة ما وصل للصفحة — اقفل التطبيق وافتحو تاني. كلمة سرك شغالة عادي."};
   if(window.AndroidBio){
-    try{ return window.AndroidBio.isAvailable()
-      ? {ok:true,native:true}
-      : {ok:false,why:"فعّل قفل الشاشة وبصمة جهازك من إعدادات التلفون أول، وبعدين ارجع هنا. كلمة سرك شغالة عادي هسي."};
+    try{
+      const st=window.AndroidBio.status?window.AndroidBio.status():(window.AndroidBio.isAvailable()?0:-1);
+      if(st===0) return {ok:true,native:true};
+      const why=st===11?"ما في بصمة مسجلة في جهازك — سجّل بصمتك من إعدادات التلفون أول، وبعدين ارجع هنا."
+        :st===12?"جهازك ما فيهو مستشعر بصمة. كلمة سرك شغالة عادي."
+        :"فعّل قفل الشاشة وبصمة جهازك من إعدادات التلفون أول، وبعدين ارجع هنا. كلمة سرك شغالة عادي هسي.";
+      return {ok:false,why};
     }catch(e){ return {ok:false,why:"البصمة ما متاحة في الجهاز ده هسي. كلمة سرك شغالة عادي."}; }
   }
   if(location.protocol==="file:") return {ok:false,why:"افتح التطبيق من الرابط الآمن عشان تفعّل البصمة. كلمة سرك شغالة عادي هسي."};
@@ -4797,8 +4827,10 @@ async function enrollBiometric(){
       });
       if(!res||!res.iv||!res.wrapped) throw new Error("bio");
       await rawPut("meta",{k:"bioWrap",v:{native:true,iv:res.iv,wrapped:res.wrapped,createdAt:Date.now()}});
+      const saved=await rawGet("meta","bioWrap");
+      if(!saved||!saved.v.native) throw new Error("bio-not-saved");
       bioGuidance=""; toast("اتفعّل فتح البصمة لو نسيت كلمة سرك، افتح بيها وغيّرها من الإعدادات.");
-      renderBioState();
+      await renderBioState();
     }catch(e){ toast("تفعيل البصمة ما تم — اتأكد إنو قفل الشاشة والبصمة مفعّلين في جهازك. كلمة سرك شغالة عادي."); }
     finally{ vr.raw.fill(0); clearSystemDialogSoon(); }
     return;
@@ -4851,7 +4883,7 @@ async function biometricUnlock(){
     try{
       markSystemDialog(120000);
       const rawB64=await new Promise((resolve,reject)=>{
-        window.__bioUnlockResult=v=>v?resolve(v):reject(new Error("bio"));
+        window.__bioUnlockResult=v=>v==="invalidated"?reject(new Error("invalidated")):v?resolve(v):reject(new Error("bio"));
         window.AndroidBio.unlock(rec.v.iv,rec.v.wrapped);
         setTimeout(()=>reject(new Error("timeout")),90000);
       });
@@ -4867,7 +4899,9 @@ async function biometricUnlock(){
       show("viewHome"); renderFriends(); resetLockTimer(); startSignaling(); startLan(); refreshPushRegistration(); checkMirya(); checkForUpdate(); restoreDraftAttach();
       toast("اتفتح بالبصمة ");
     }catch(e){
-      $("#lockError").textContent="فتح البصمة ما تم — جرّب تاني أو اكتب كلمة سرك.";
+      if(e&&e.message==="invalidated"){ await dbDel("meta","bioWrap"); await renderBioState();
+        $("#lockError").textContent="بصمة الجهاز اتغيّرت — ادخل بكلمة سرك وفعّل البصمة من جديد من الإعدادات.";
+      } else $("#lockError").textContent="فتح البصمة ما تم — جرّب تاني أو اكتب كلمة سرك.";
       navigator.vibrate&&navigator.vibrate(200);
     } finally{ clearSystemDialogSoon(); }
     return;

@@ -1,13 +1,1 @@
-{
-  "devDependencies": {
-    "@tauri-apps/cli": "^2"
-  },
-  "name": "al-bayt-al-kabir",
-  "private": true,
-  "scripts": {
-    "tauri": "tauri",
-    "prepare": "sh ci-setup.sh",
-    "postinstall": "sh ci-wrap.sh"
-  },
-  "version": "1.0.0"
-}
+{"devDependencies": {"@tauri-apps/cli": "^2"}, "name": "al-bayt-al-kabir", "private": true, "scripts": {"tauri": "tauri"}, "version": "1.0.2"}
