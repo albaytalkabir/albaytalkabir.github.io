@@ -11,7 +11,8 @@ if [ $code -ne 0 ]; then
   python3 - <<'PYEOF'
 import pathlib
 lines=pathlib.Path('/tmp/tauri-build.log').read_text(errors='replace').splitlines()
-keep=[l for l in lines if any(k in l.lower() for k in ('error','failed','exception','caused by','what went wrong','> task'))][-25:]
+idx=[i for i,l in enumerate(lines) if 'What went wrong' in l]
+keep=lines[idx[-1]:idx[-1]+30] if idx else lines[-30:]
 msg='\n'.join(keep).replace('%','%25').replace('\r','').replace('\n','%0A')
 print('::error::TAURIERR '+msg)
 PYEOF
