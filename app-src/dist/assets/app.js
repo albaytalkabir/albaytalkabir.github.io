@@ -1874,6 +1874,39 @@ function groupEnforcement(g,senderId){
 }
 
 /* ============ إنشاء الرسائل ============ */
+
+/* ============ الشفت: جهة ذكاء اصطناعي داخل التطبيق ============ */
+const AI_ID="alshafat-ai";
+async function ensureAiContact(){
+  if(!friends.has(AI_ID)){
+    const f={id:AI_ID,name:"الشفت",bio:"مساعدك الذكي — اسألني أو كلّفني بمهمة",ai:true,lastTs:Date.now(),lastPreview:"أهلاً بيك، أنا الشفت. اسألني أي شي."};
+    friends.set(AI_ID,f); await saveFriend(f);
+  }
+}
+async function aiReply(userText){
+  const typing={id:uuid(),friendId:AI_ID,from:AI_ID,senderId:AI_ID,senderName:"الشفت",kind:"text",text:"الشفت بيكتب…",ts:Date.now(),reactions:{}};
+  await dbPut("messages",typing); renderMsgs();
+  try{
+    const hist=(await dbByFriend(AI_ID)).filter(m=>m.kind==="text"&&m.id!==typing.id).slice(-10)
+      .map(m=>({role:m.from==="me"?"user":"assistant",content:m.text}));
+    const res=await fetch("https://gen.pollinations.ai/v1/chat/completions",{method:"POST",
+      headers:{"content-type":"application/json"},
+      body:JSON.stringify({model:"openai",messages:[
+        {role:"system",content:"إنت الشفت، مساعد أحمد الذكي داخل تطبيق البيت الكبير السوداني. رد باللهجة السودانية ببساطة ووضوح وخطوات مرقمة قصيرة. نفّذ المهمات الكتابية: صياغة، تلخيص، خطط، أفكار، حسابات. لو المهمة محتاجة تنفيذ خارجي ما بتقدر عليه، قول بصراحة وادّي أقرب خطوة عملية."},
+        ...hist]})});
+    if(!res.ok) throw new Error("ai "+res.status);
+    const data=await res.json();
+    const reply=data.choices?.[0]?.message?.content?.trim();
+    if(!reply) throw new Error("empty");
+    typing.text=reply; typing.ts=Date.now();
+    await dbPut("messages",typing);
+    const f=friends.get(AI_ID); if(f) await saveFriend({...f,lastTs:typing.ts,lastPreview:reply.slice(0,80)});
+  }catch(e){
+    typing.text="ما قدرت أرد هسي — اتأكد من النت وجرّب تاني. رسالتك محفوظة هنا.";
+    await dbPut("messages",typing);
+  }
+  renderMsgs(); renderFriends();
+}
 async function addMyMsg(fid,m){
   m.id=m.id||uuid(); m.friendId=fid; m.from="me"; m.ts=Date.now(); m.status="queued"; m.reactions={};
   if(replyingTo){ m.replyTo=replyingTo; }
@@ -1897,10 +1930,12 @@ async function addMyMsg(fid,m){
     if(!anyOnline&&m.pendingFor.length) toast("ما في عضو متصل هسي — الرسالة اتحفظت وحتترسل أول ما تتصلوا.");
     return m;
   }
+  if(fid===AI_ID){ m.status="delivered"; m.read=true; }
   await dbPut("messages",m);
   const f=friends.get(fid); if(f) await saveFriend({...f,lastTs:m.ts,lastPreview:previewOf(m)});
   replyingTo=null; $("#replyBar").style.display="none";
   renderMsgs(); renderFriends();
+  if(fid===AI_ID){ if(m.kind==="text") aiReply(m.text); else toast("الشفت بيرد على النصوص هسي — اكتب ليهو مهمتك."); return m; }
   if(isOnline(fid)){
     if(m.kind==="text"||m.kind==="contact") sendControl(fid,{t:"msg",m:publicMsg(m)});
     else { const b=await dbGet("blobs",m.blobId); if(b) sendFile(fid,m,b.blob); }
@@ -3025,7 +3060,7 @@ function openListEditor(id){
   setTimeout(()=>$("#listNameInput").focus(),60);
 }
 function closeListEditor(){ $("#listEditor").style.display="none"; editingListId=null; }
-function renderFriends(){
+function renderFriends(){ ensureAiContact();
   const list=$("#friendList"); list.innerHTML="";
   const q=(window.__homeQ||"").trim();
   const custom=chatLists().find(l=>l.id===activeChatFilter);
