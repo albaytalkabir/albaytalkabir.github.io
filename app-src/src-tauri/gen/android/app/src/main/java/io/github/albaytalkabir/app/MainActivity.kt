@@ -14,6 +14,7 @@ import android.webkit.WebView
 import android.view.View
 import android.view.ViewGroup
 class MainActivity : TauriActivity() {
+  private var bridgesReloaded = false
   inner class IconBridge {
     @android.webkit.JavascriptInterface
     fun setIcon(key: String) {
@@ -185,21 +186,6 @@ class MainActivity : TauriActivity() {
     }
   }
 
-  @Deprecated("Deprecated in Java")
-  override fun onBackPressed() {
-    fun findWebView(view: View): WebView? {
-      if (view is WebView) return view
-      if (view is ViewGroup) for (i in 0 until view.childCount) {
-        val found = findWebView(view.getChildAt(i)); if (found != null) return found
-      }
-      return null
-    }
-    val wv = findWebView(window.decorView)
-    if (wv != null && wv.canGoBack()) wv.goBack()
-    else if (wv != null) wv.evaluateJavascript("history.back()", null)
-    else super.onBackPressed()
-  }
-
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
     try {
@@ -209,7 +195,20 @@ class MainActivity : TauriActivity() {
       lock.acquire()
     } catch (e: Exception) {}
     super.onCreate(savedInstanceState)
-    var bridgesReloaded = false
+    onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+      override fun handleOnBackPressed() {
+        fun findWebView(view: View): WebView? {
+          if (view is WebView) return view
+          if (view is ViewGroup) for (i in 0 until view.childCount) {
+            val found = findWebView(view.getChildAt(i)); if (found != null) return found
+          }
+          return null
+        }
+        val wv = findWebView(window.decorView)
+        if (wv != null && wv.canGoBack()) wv.goBack()
+        else wv?.evaluateJavascript("history.back()", null)
+      }
+    })
     fun injectBridges() {
       fun findWebView(view: View): WebView? {
         if (view is WebView) return view
