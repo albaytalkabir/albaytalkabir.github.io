@@ -105,6 +105,7 @@ function notifyBodyOf(m){
 /* تنبيه وارد: داخل التطبيق (toast) + إشعار جهاز. مع الإخفاء بيظهر النص بس في الاتنين. */
 const GENERIC_NOTICE="في زول رسل ليك رسالة تعال التطبيق";
 function alertIncoming(sender,body,legacyToast,legacyBody){
+  playTone(chatPref(currentFriend).tone);
   if(senderHidden()){ toast(GENERIC_NOTICE); notify(sender,GENERIC_NOTICE); }
   else { toast(legacyToast); notify(sender,legacyBody||body); }
 }
@@ -2061,16 +2062,76 @@ async function loadPrefs(){
   return prefs;
 }
 async function savePrefs(){ await dbPut("meta",{k:"prefs",v:prefs}); try{ await rawPut("meta",{k:"appIconVariant",v:prefs.appIcon||"quttiyaFlag"}); }catch(e){} applyPrefs(); }
+
+/* سمات + إعدادات لكل محادثة */
+const CHAT_TONES={default:[880,660],soft:[520,390],bright:[1180,880,1180],deep:[330,247],none:[]};
+function chatPref(fid){ return (prefs.chatPrefs&&prefs.chatPrefs[fid])||{}; }
+async function setChatPref(fid,patch){
+  prefs.chatPrefs=prefs.chatPrefs||{};
+  prefs.chatPrefs[fid]={...chatPref(fid),...patch};
+  await savePrefs(); applyChatTheme(fid);
+}
+function applyChatTheme(fid){
+  const cp=chatPref(fid||currentFriend);
+  const box=$("#chatMsgs");
+  if(box){ const wp=cp.wallpaper||prefs.wallpaper;
+    box.style.background=WALLPAPERS[wp]||""; box.style.backgroundSize=wp==="dots"?"22px 22px":""; }
+  const acc=cp.accent||prefs.accent;
+  document.documentElement.style.setProperty("--accent",acc);
+  document.documentElement.style.setProperty("--accent2",acc);
+}
+function playTone(tone){
+  const notes=CHAT_TONES[tone||"default"]||[];
+  if(!notes.length) return;
+  try{
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    notes.forEach((freq,i)=>{
+      const o=ctx.createOscillator(),g=ctx.createGain();
+      o.frequency.value=freq;o.type="sine";
+      g.gain.setValueAtTime(.12,ctx.currentTime+i*.16);
+      g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+i*.16+.15);
+      o.connect(g);g.connect(ctx.destination);
+      o.start(ctx.currentTime+i*.16);o.stop(ctx.currentTime+i*.16+.16);
+    });
+  }catch(e){}
+}
+function renderChatThemeCard(fid){
+  let card=$("#csThemeCard");
+  if(!card){
+    card=document.createElement("div");card.className="card";card.id="csThemeCard";
+    const main=document.querySelector("#viewChatSettings main");
+    main.insertBefore(card,main.children[2]||null);
+  }
+  const cp=chatPref(fid);
+  card.innerHTML="<b>مظهر المحادثة دي</b>"+
+    '<div class="muted small">خلفية ولون ونغمة خاصة بالمحادثة دي بس.</div><div style="height:8px"></div>'+
+    '<b class="small">الخلفية</b><div class="segRow" id="csWp">'+
+    [["","الافتراضية"],["none","بدون"],["night","ليلي"],["sea","بحري"],["forest","أخضر"],["dots","نقط"]]
+      .map(([v,l])=>'<button data-cswp="'+v+'" class="'+((cp.wallpaper||"")===v?"on":"")+'">'+l+"</button>").join("")+"</div>"+
+    '<b class="small">لون المحادثة</b><div class="accentSwatches" id="csAccent"></div>'+
+    '<b class="small">نغمة الإشعار</b><div class="segRow" id="csTone">'+
+    [["default","عادية"],["soft","هادية"],["bright","واضحة"],["deep","عميقة"],["none","بدون صوت"]]
+      .map(([v,l])=>'<button data-cstone="'+v+'" class="'+((cp.tone||"default")===v?"on":"")+'">'+l+"</button>").join("")+"</div>";
+  card.querySelectorAll("[data-cswp]").forEach(b=>b.onclick=async()=>{ await setChatPref(fid,{wallpaper:b.dataset.cswp||undefined}); renderChatThemeCard(fid); });
+  const acc=card.querySelector("#csAccent");
+  for(const c of ACCENTS){
+    const b=document.createElement("button");b.style.background=c;b.className=c===(cp.accent||prefs.accent)?"on":"";
+    b.onclick=async()=>{ await setChatPref(fid,{accent:c}); renderChatThemeCard(fid); };
+    acc.appendChild(b);
+  }
+  card.querySelectorAll("[data-cstone]").forEach(b=>b.onclick=async()=>{ await setChatPref(fid,{tone:b.dataset.cstone}); playTone(b.dataset.cstone); renderChatThemeCard(fid); });
+}
+
 function applyPrefs(){
   notifyHideSender=prefs.hideSenderInNotifications!==false;
-  const light=prefs.theme==="light"||(prefs.theme==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches);
+  const light=["light","emerald","gold","ivory"].includes(prefs.theme)||(prefs.theme==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches);
   document.body.classList.toggle("light",!!light);
+  for(const t of ["emerald","petroleum","gold","ivory"]) document.body.classList.toggle("theme-"+t,prefs.theme===t);
   document.body.classList.toggle("font-cairo",prefs.uiFont==="cairo");
   document.documentElement.style.setProperty("--accent",prefs.accent);
   document.documentElement.style.setProperty("--accent2",prefs.accent);
   document.documentElement.style.setProperty("--msgFont",(prefs.fontSize||16)+"px");
-  const box=$("#chatMsgs");
-  if(box){ box.style.background=WALLPAPERS[prefs.wallpaper]||""; box.style.backgroundSize=prefs.wallpaper==="dots"?"22px 22px":""; }
+  applyChatTheme(currentFriend);
   applyAppIcon();
 }
 function renderPrefsUI(){
@@ -3271,7 +3332,7 @@ async function openChatSettings(){
   $("#csNickInput").value=f.nick||"";
   const msgs=await dbByFriend(fid);
   $("#csInfo").innerHTML=(f.username?"<span dir=\"ltr\">@"+esc(f.username)+"</span><br>":"")+(f.bio?esc(f.bio)+"<br>":"")+(isOnline(fid)?"متصل هسي":"ما متصل")+" • "+msgs.length+" رسالة<br>رمز الأمان: <b dir=\"ltr\">"+await fingerprint(f.pub)+"</b>";
-  $("#csMute").checked=!!f.muted;
+  $("#csMute").checked=!!f.muted; renderChatThemeCard(fid);
   const media=msgs.filter(m=>["image","video","audio","file"].includes(m.kind)&&m.blobId);
   const grid=$("#csMedia"); grid.innerHTML="";
   $("#csMediaEmpty").style.display=media.length?"none":"block";

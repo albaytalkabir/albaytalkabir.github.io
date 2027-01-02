@@ -780,6 +780,14 @@ input[type=checkbox]{accent-color:#075B50;width:20px;height:20px}::-webkit-scrol
 header{padding-top:calc(max(env(safe-area-inset-top,0px),var(--sat,0px)) + 14px)!important}
 #settingsBtn{min-width:48px!important;min-height:48px!important;position:relative;z-index:10;touch-action:manipulation}header{position:relative;z-index:5}
 .setFooter{position:sticky;bottom:0;display:flex;gap:10px;padding:14px 4px calc(14px + env(safe-area-inset-bottom));background:var(--bg,#F1EEE6);z-index:6}.setFooter button{flex:1;min-height:50px;border-radius:999px;font-weight:700}
+
+body.theme-emerald{--bg:#E7F0EC;--panel:#F7FBF8;--accent:#075B50;--accent2:#075B50;--mine:#075B50}
+body.theme-petroleum{--bg:#0E2236;--panel:#142D46;--text:#F1EEE6;--accent:#C5A46D;--accent2:#1D6FD1;--mine:#1D4E79;--theirs:rgba(241,238,230,.1)}
+body.theme-gold{--bg:#F7F0DF;--panel:#FFF9EC;--accent:#C5A46D;--accent2:#9A7B45;--mine:#C5A46D}
+body.theme-ivory{--bg:#F1EEE6;--panel:#FFFFFF;--accent:#075B50;--accent2:#075B50;--mine:#DCE9E3}
+body.theme-petroleum header{background:#0B1C2E!important;color:#F1EEE6}
+body.theme-emerald header{background:#DDEAE4!important}
+body.theme-gold header{background:#F1E4C8!important}
 </style>
 <style>
 .filterChips{display:flex;gap:8px;overflow-x:auto;padding:8px 14px 4px;scrollbar-width:none}
@@ -1249,7 +1257,7 @@ header{padding-top:calc(max(env(safe-area-inset-top,0px),var(--sat,0px)) + 14px)
       <div class="segRow" id="prefTheme">
         <button data-theme="dark">داكن</button>
         <button data-theme="light">فاتح</button>
-        <button data-theme="auto">حسب الجهاز</button>
+        <button data-theme="auto">حسب الجهاز</button><button data-theme="emerald">زمردي</button><button data-theme="petroleum">بترولي</button><button data-theme="gold">ذهبي</button><button data-theme="ivory">عاجي</button>
       </div>
       <b>لون التمييز</b>
       <div class="accentSwatches" id="prefAccent"></div>
