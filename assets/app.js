@@ -1182,7 +1182,7 @@ async function internetReachable(){
    الفحص بيتم بس والتطبيق متصل بالإنترنت ونجح جلب ملف الإصدار؛ لو ما في
    إنترنت (ميريا) التطبيق بيشتغل عادي وما بيتحظر. لو في إصدار أحدث، شاشة
    التحديث بتقفل التطبيق لحدي ما ينزّل ويتثبّت التحديث بنفس مفتاح التوقيع. */
-const APP_VERSION_CODE=1001000;
+const APP_VERSION_CODE=1000001;
 const UPDATE_URL="https://albaytalkabir.github.io/version.json";
 let updateChecked=false;
 async function checkForUpdate(){
@@ -4513,6 +4513,12 @@ function bind(){
    بيشتغل بس لو اتفعّل قبل نسيان الرقم، وفي متصفح/جهاز بيدعم PRF. */
 let bioUnlockedSession=false;
 async function bioSupported(){
+  if(window.__TAURI__&&window.AndroidBio){
+    try{ return window.AndroidBio.isAvailable()
+      ? {ok:true,native:true}
+      : {ok:false,why:"فعّل قفل الشاشة وبصمة جهازك من إعدادات التلفون أول، وبعدين ارجع هنا. كلمة سرك شغالة عادي هسي."};
+    }catch(e){ return {ok:false,why:"البصمة ما متاحة في الجهاز ده هسي. كلمة سرك شغالة عادي."}; }
+  }
   if(location.protocol==="file:") return {ok:false,why:"البصمة بتشتغل لما تفتح التطبيق من الرابط في كروم، وبتكون أساسية في نسخة التطبيق. كلمة سرك شغالة عادي هسي."};
   if(!window.isSecureContext||!window.PublicKeyCredential||!navigator.credentials)
     return {ok:false,why:"البصمة بتشتغل في نسخة التطبيق. كلمة سرك شغالة عادي هسي."};
@@ -4535,6 +4541,22 @@ async function enrollBiometric(){
   const vr=await attemptVerifyPIN(pin,true);
   if(vr&&vr.wait){ toast("استنى "+Math.ceil(vr.wait/1000)+" ثانية وحاول تاني."); return; }
   if(!vr){ toast("اكتب كلمة سرك الحالية في خانة «كلمة السر الحالية» أول عشان نفعّل البصمة."); return; }
+  if(window.__TAURI__&&window.AndroidBio){
+    try{
+      markSystemDialog(120000);
+      const res=await new Promise((resolve,reject)=>{
+        window.__bioEnrollResult=j=>{ try{resolve(JSON.parse(j));}catch(e){reject(e);} };
+        window.AndroidBio.enroll(bytesToB64(vr.raw));
+        setTimeout(()=>reject(new Error("timeout")),90000);
+      });
+      if(!res||!res.iv||!res.wrapped) throw new Error("bio");
+      await rawPut("meta",{k:"bioWrap",v:{native:true,iv:res.iv,wrapped:res.wrapped,createdAt:Date.now()}});
+      toast("اتفعّل فتح البصمة 👆 لو نسيت كلمة سرك، افتح بيها وغيّرها من الإعدادات.");
+      renderBioState();
+    }catch(e){ toast("تفعيل البصمة ما تم — اتأكد إنو قفل الشاشة والبصمة مفعّلين في جهازك. كلمة سرك شغالة عادي."); }
+    finally{ vr.raw.fill(0); clearSystemDialogSoon(); }
+    return;
+  }
   try{
     const prfSalt=crypto.getRandomValues(new Uint8Array(32));
     const cred=await navigator.credentials.create({publicKey:{
@@ -4579,6 +4601,31 @@ async function biometricUnlock(){
   if(!rec){ toast("فتح البصمة ما مفعّل في الجهاز ده."); return; }
   const sup=await bioSupported();
   if(!sup.ok){ $("#lockError").textContent=sup.why; return; }
+  if(rec.v.native&&window.AndroidBio){
+    try{
+      markSystemDialog(120000);
+      const rawB64=await new Promise((resolve,reject)=>{
+        window.__bioUnlockResult=v=>v?resolve(v):reject(new Error("bio"));
+        window.AndroidBio.unlock(rec.v.iv,rec.v.wrapped);
+        setTimeout(()=>reject(new Error("timeout")),90000);
+      });
+      const rawKey=b64ToBytes(rawB64);
+      const key=await importDataKey(rawKey);
+      const verRec=await rawGet("meta","verifier");
+      const v=await decJSON(key,verRec.v);
+      if(v.check!=="localchat-ok"){ rawKey.fill(0); throw new Error("verifier mismatch"); }
+      cryptoKey=key; bioUnlockedSession=true; bioRawKey=rawKey; pinProtected=true;
+      await recordUnlockOk();
+      await encryptPlainRecords();
+      await loadAll(); await ensureIdentityKey();
+      show("viewHome"); renderFriends(); resetLockTimer(); startSignaling(); startLan(); refreshPushRegistration(); checkMirya(); checkForUpdate(); restoreDraftAttach();
+      toast("اتفتح بالبصمة 👆");
+    }catch(e){
+      $("#lockError").textContent="فتح البصمة ما تم — جرّب تاني أو اكتب كلمة سرك.";
+      navigator.vibrate&&navigator.vibrate(200);
+    } finally{ clearSystemDialogSoon(); }
+    return;
+  }
   try{
     const assertion=await navigator.credentials.get({publicKey:{
       challenge:crypto.getRandomValues(new Uint8Array(32)),
@@ -4617,7 +4664,7 @@ async function renderBioState(){
       ? "فتح البصمة ما مفعّل لسه."
       : sup.why;
   const eb=$("#bioEnrollBtn"); eb.disabled=!sup.ok||!!rec;
-  eb.textContent=rec?"البصمة مفعّلة ✓":sup.ok?"تفعيل فتح البصمة":"البصمة في نسخة التطبيق";
+  eb.textContent=rec?"البصمة مفعّلة ✓":sup.ok?"تفعيل فتح البصمة":"البصمة ما متاحة هسي";
   $("#bioRemoveBtn").disabled=!rec;
   const lockBtn=$("#bioUnlockBtn");
   if(lockBtn) lockBtn.style.display=rec?"block":"none";
